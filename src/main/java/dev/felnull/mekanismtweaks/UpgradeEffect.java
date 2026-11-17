@@ -73,7 +73,7 @@ public class UpgradeEffect {
         int x = tile.getComponent().getUpgrades(upgrade);
         double s = upgrade == Upgrade.ENERGY ? MekanismTweaks.sustEnergy : MekanismTweaks.sustGas;
 
-        double sustainRate = s == 0 ? 0 : 1 / Math.max(1, Math.pow(n, Math.log(1 / s) / Math.log(2)) - 1);
+        double sustainRate = s == 0 ? 0 : 1 / Math.max(1, Math.pow(m, Math.log(1 / s) / Math.log(2)) - 1);
         return (x <= n ? x : n + (x - n) * sustainRate) / 8;
     }
 
@@ -99,4 +99,5 @@ public class UpgradeEffect {
         if (Math.abs(exp) > 3) return new DecimalFormat("0.000E0").format(d);
         return new DecimalFormat(exp >= 3 ? "0" : "0." + "000".substring(Math.max(exp, 0))).format(d);
     }
+
 }

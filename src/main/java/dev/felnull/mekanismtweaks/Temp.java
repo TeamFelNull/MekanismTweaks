@@ -19,7 +19,7 @@ public class Temp {
     /**
      * Perform excess operations.
      *
-     * @deprecated Use {@link #injectProgress(IOperationData, Runnable)}.
+     * @deprecated Use {@link #injectProgress(IProgressData, Runnable)}.
      */
     @Deprecated
     public static void inject(int reqTime, Runnable operation) {
@@ -41,7 +41,7 @@ public class Temp {
     /**
      * For Homoo. For she has no apparent operation method.
      *
-     * @deprecated Digital Miner now uses {@link #injectProgress(IOperationData, Runnable)}.
+     * @deprecated Digital Miner now uses {@link #injectProgress(IProgressData, Runnable)}.
      */
     @Deprecated
     public static void injectHomoo(int reqTime, Runnable operation) {
@@ -60,36 +60,43 @@ public class Temp {
         }
     }
 
-    public static void injectProgress(IOperationData data, Runnable operation) {
+    public static void injectProgress(IProgressData data, Runnable operation) {
         if (!isInjecting.get() && hasOperated.get()) {
             if (data.reqTime() < 0) {
 
-                // Excessive accumulation in machines that hold opeTime is NG.
-                if(data.opeTime() >= 20)
-                    data.setOpeTime(data.opeTime() % 20);
+                // Excessive accumulation in machines that hold progress is NG.
+                if(data.progress() >= 20)
+                    data.setProgress(data.progress() % 20);
 
-                data.addOpeTime(-data.reqTime()); //add excess progress
+                data.addProgress(-data.reqTime()); //add excess progress
                 isInjecting.set(true);
-                while (hasOperated.get() && data.opeTime() >= 20) {
+                while (hasOperated.get() && data.progress() >= 20) {
                     hasOperated.set(false);
-                    data.subOpeTime(20); // consume 20 progress per operation
+                    data.subProgress(20); // consume 20 progress per operation
                     operation.run();
                 }
                 data.postProcessing();
                 isInjecting.set(false);
-            } else if (data.opeTime() > 0) {
-                data.setOpeTime(0);
+            } else if (data.progress() > 0) {
+                data.setProgress(0);
             }
             hasOperated.set(false);
         }
     }
 
     /**
+     * Limit the required time so the initial operation plus excess operations stays within the configured count.
+     */
+    public static int limitReqTime(int requiredTime, int maxOperations) {
+        return Math.max(requiredTime, -20 * (maxOperations - 1));
+    }
+
+    /**
      * Avoid initializing excess progress.
      */
-    public static void modifyOperatingTicksLater(IOperationData data, int value) {
-        value = data.toOpeTime(value);
-        if (!(value == 0 && data.reqTime() < 0)) data.setOpeTime(value);
+    public static void modifyOperatingTicksLater(IProgressData data, int value) {
+        value = data.toProgress(value);
+        if (!(value == 0 && data.reqTime() < 0)) data.setProgress(value);
     }
 
     /**
@@ -98,4 +105,5 @@ public class Temp {
     public static double correctEnergyPerTick(TileEntityMachine instance) {
         return isInjecting.get() ? 0 : instance.energyPerTick;
     }
+
 }

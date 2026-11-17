@@ -1,0 +1,3 @@
+[*.java]
+ij_java_blank_lines_after_class_header = 1
+ij_java_blank_lines_before_class_end = 1

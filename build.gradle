@@ -55,7 +55,13 @@ repositories {
     }
 }
 
+configurations {
+    ideDecompiler
+}
+
 dependencies {
+    ideDecompiler 'org.vineflower:vineflower:1.10.1'
+
     String mixin = modUtils.enableMixins('zone.rong:mixinbooter:11.17', mod_mixin_refmap.replace('${mod_id}', mod_id))
     implementation(mixin) {
         transitive = false
@@ -64,10 +70,23 @@ dependencies {
 
     api(rfg.deobf('curse.maven:Mekanism-268560:2835175'))
     compileOnly files('libs/compile-api-stubs.jar')
+    compileOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
+    compileOnly(rfg.deobf('curse.maven:mekanism-generators-268566:2835177'))
+    runtimeOnly(rfg.deobf('curse.maven:mekanism-generators-268566:2835177'))
+    runtimeOnly(rfg.deobf('curse.maven:mekanism-tools-268567:2835178'))
     runtimeOnly 'mezz.jei:jei_1.12.2:4.16.1.302'
-    // Test-world utilities only; neither dependency is bundled into MekanismTweaks.
+    // Test-world utilities only; these dependencies are not bundled into MekanismTweaks.
     runtimeOnly(rfg.deobf('curse.maven:supermartijn642s-core-lib-454372:4660085'))
     runtimeOnly(rfg.deobf('curse.maven:trash-cans-394535:4606884'))
+    runtimeOnly(rfg.deobf('curse.maven:hwyla-253449:2568751'))
+    runtimeOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
+    runtimeOnly(rfg.deobf('curse.maven:redstone-flux-270789:2920436'))
+    runtimeOnly(rfg.deobf('curse.maven:codechicken-lib-1-8-242818:2779848'))
+    runtimeOnly(rfg.deobf('curse.maven:cofh-world-271384:2920434'))
+    runtimeOnly(rfg.deobf('curse.maven:thermal-foundation-222880:2926428'))
+    runtimeOnly(rfg.deobf('curse.maven:thermal-expansion-69163:2926431'))
+    runtimeOnly(rfg.deobf('curse.maven:jei-integration-265917:2951731'))
+    runtimeOnly(rfg.deobf('curse.maven:just-enough-resources-jer-240630:2728585'))
 }
 
 processResources {
@@ -91,21 +110,84 @@ jar {
     }
 }
 
-def mekanismSourcesCommit = '321afd497c19e0051143035cfdc7de999aef8c3d'
-def mekanismSourcesArchive = file("${gradle.gradleUserHomeDir}/caches/mekanism-sources/Mekanism-${mekanism_version}-${mekanismSourcesCommit}.zip")
+def modReferenceSources = file("${buildDir}/rfg/mod-reference-src/java")
 
-tasks.register('prepareMekanismSources') {
-    description = 'Downloads the matching Mekanism sources for IntelliJ library search/navigation.'
+// Reference sources are indexed by IntelliJ but are never compiled into the mod.
+sourceSets {
+    modReference {
+        java.srcDir modReferenceSources
+        resources.setSrcDirs([])
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.patchedMc.output
+    }
+}
+
+// Decompiled reference sources are for searching, not compilation.
+tasks.named('compileModReferenceJava') {
+    enabled = false
+}
+
+def directModCoordinates = providers.provider {
+    ['api', 'implementation', 'compileOnly', 'runtimeOnly']
+            .collectMany { name ->
+                configurations[name].dependencies.findAll { it instanceof org.gradle.api.artifacts.ModuleDependency }
+                        .collect { "${it.group}:${it.name}:${it.version}" }
+            }.toSet()
+}
+
+def modReferenceArtifacts = providers.provider {
+    def direct = directModCoordinates.get()
+    [configurations.compileClasspath, configurations.runtimeClasspath]
+            .collectMany { it.resolvedConfiguration.resolvedArtifacts }
+            .findAll { artifact ->
+                def id = artifact.moduleVersion.id
+                artifact.file.name.endsWith('.jar') && direct.contains("${id.group}:${id.name}:${id.version}")
+            }
+            .unique { it.file.absolutePath }
+}
+
+tasks.register('prepareModReferenceSources') {
+    description = 'Decompiles direct mod dependencies for IntelliJ project-wide search.'
     group = 'IDE'
-    outputs.file mekanismSourcesArchive
+    inputs.files { modReferenceArtifacts.get()*.file }
+    inputs.files configurations.ideDecompiler
+    outputs.dir modReferenceSources
 
     doLast {
-        if (!mekanismSourcesArchive.exists()) {
-            mekanismSourcesArchive.parentFile.mkdirs()
-            ant.get(
-                    src: "https://github.com/mekanism/Mekanism/archive/${mekanismSourcesCommit}.zip",
-                    dest: mekanismSourcesArchive,
-                    usetimestamp: true)
+        def workDir = file("${buildDir}/rfg/mod-reference-work")
+        def lockFile = file("${buildDir}/rfg/mod-reference.lock")
+        def stamp = file("${buildDir}/rfg/mod-reference.stamp")
+        lockFile.parentFile.mkdirs()
+        def artifacts = modReferenceArtifacts.get()
+        def fingerprint = (artifacts*.file + configurations.ideDecompiler.files).collect { "${it.absolutePath}:${it.length()}:${it.lastModified()}" }.sort().join('\n')
+        synchronized (System.getProperties()) {
+          new RandomAccessFile(lockFile, 'rw').withCloseable { lockHandle ->
+            lockHandle.channel.lock().withCloseable {
+                if (stamp.exists() && modReferenceSources.exists() && stamp.getText('UTF-8') == fingerprint) return
+                delete stamp
+                delete modReferenceSources, workDir
+                modReferenceSources.mkdirs()
+                workDir.mkdirs()
+                artifacts.eachWithIndex { artifact, index ->
+                    def destination = file("${workDir}/${index}")
+                    destination.mkdirs()
+                    javaexec {
+                        executable = javaToolchains.launcherFor {
+                            languageVersion = JavaLanguageVersion.of(17)
+                        }.get().executablePath.asFile.absolutePath
+                        classpath = configurations.ideDecompiler
+                        mainClass = 'org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler'
+                        args '--folder', '--skip-extra-files', '--thread-count=4',
+                                artifact.file.absolutePath, destination.absolutePath
+                    }
+                    copy {
+                        from destination
+                        include '**/*.java'
+                        into modReferenceSources
+                    }
+                }
+                stamp.setText(fingerprint, 'UTF-8')
+            }
+          }
         }
     }
 }
@@ -117,16 +199,6 @@ idea {
         inheritOutputDirs = true
         iml {
             withXml {
-                def sourceUrl = "jar://${mekanismSourcesArchive.absolutePath.replace('\\', '/')}!/Mekanism-${mekanismSourcesCommit}/src/main/java/"
-                def libraries = it.asNode().component.orderEntry.library
-                def mekanismLibrary = libraries.find { library ->
-                    library.CLASSES.root.any { root -> root.@url.toString().contains('Mekanism-268560-2835175') }
-                }
-                if (mekanismLibrary) {
-                    mekanismLibrary.SOURCES[0].children().clear()
-                    mekanismLibrary.SOURCES[0].appendNode('root', [url: sourceUrl])
-                }
-
                 // RFG's generated .iml omits the Minecraft/Forge classes that compileJava uses.
                 def minecraftJar = file("${buildDir}/rfg/recompiled_minecraft-${minecraft_version}.jar")
                 def minecraftSources = file("${buildDir}/rfg/mcp_patched_ated_minecraft-sources.jar")
@@ -142,25 +214,28 @@ idea {
     }
     project {
         settings {
+            taskTriggers {
+                afterSync tasks.named('prepareModReferenceSources').get()
+            }
             runConfigurations {
                 '0. Setup Decomp Workspace'(Gradle) {
-                    projectPath = rootProject.projectDir.absolutePath
+                    projectPath = rootProject.projectDir.absolutePath.replace('\\', '/')
                     taskNames = ['setupDecompWorkspace']
                 }
                 '1. Run Client'(Gradle) {
-                    projectPath = rootProject.projectDir.absolutePath
+                    projectPath = rootProject.projectDir.absolutePath.replace('\\', '/')
                     taskNames = ['runClient']
                 }
                 '2. Run Server'(Gradle) {
-                    projectPath = rootProject.projectDir.absolutePath
+                    projectPath = rootProject.projectDir.absolutePath.replace('\\', '/')
                     taskNames = ['runServer']
                 }
                 '3. Run Obfuscated Client'(Gradle) {
-                    projectPath = rootProject.projectDir.absolutePath
+                    projectPath = rootProject.projectDir.absolutePath.replace('\\', '/')
                     taskNames = ['runObfClient']
                 }
                 '4. Run Obfuscated Server'(Gradle) {
-                    projectPath = rootProject.projectDir.absolutePath
+                    projectPath = rootProject.projectDir.absolutePath.replace('\\', '/')
                     taskNames = ['runObfServer']
                 }
             }
@@ -177,9 +252,5 @@ idea {
 }
 
 tasks.named('ideaModule').configure {
-    dependsOn tasks.named('prepareMekanismSources'), tasks.named('packagePatchedMc')
-}
-
-tasks.named('processIdeaSettings').configure {
-    dependsOn tasks.named('prepareMekanismSources')
+    dependsOn tasks.named('prepareModReferenceSources'), tasks.named('packagePatchedMc')
 }
