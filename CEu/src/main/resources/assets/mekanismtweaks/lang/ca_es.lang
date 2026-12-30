@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Configuració de millores
+mekanismtweaks.config.enchant=Configuració d'encanteris
+mekanismtweaks.config.misc=Configuració diversa
+mekanismtweaks.config.render=Configuració de renderitzat
+mekanismtweaks.module.fortune_level=Nivell de fortuna
+mekanismtweaks.module.luck_level=Nivell de sort de pesca
+mekanismtweaks.module.frosting_radius=Radi de congelació
+mekanismtweaks.module.counter_damage=Dany de contraatac
+mekanismtweaks.module.attack_players=Ataca jugadors
+mekanismtweaks.module.attack_hostile=Ataca criatures hostils
+mekanismtweaks.module.attack_neutral=Ataca criatures neutrals
+mekanismtweaks.module.attack_friendly=Ataca criatures amistoses
+mekanismtweaks.module.attack_other=Ataca altres criatures
+mekanismtweaks.module.attack_nonliving=Ataca altres entitats
+mekanismtweaks.module.attack_delay=Interval d'atac

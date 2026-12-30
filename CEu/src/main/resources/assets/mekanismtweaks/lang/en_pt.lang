@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Upgrade Settin's
+mekanismtweaks.config.enchant=Enchantin' Settin's
+mekanismtweaks.config.misc=Odds an' Ends Settin's
+mekanismtweaks.config.render=Render Settin's
+mekanismtweaks.module.fortune_level=Treasure Level
+mekanismtweaks.module.luck_level=Luck Level
+mekanismtweaks.module.frosting_radius=Freezin' Radius
+mekanismtweaks.module.counter_damage=Counter Damage
+mekanismtweaks.module.attack_players=Attack Players
+mekanismtweaks.module.attack_hostile=Attack Hostile Mobs
+mekanismtweaks.module.attack_neutral=Attack Neutral Mobs
+mekanismtweaks.module.attack_friendly=Attack Friendly Mobs
+mekanismtweaks.module.attack_other=Attack Other Mobs
+mekanismtweaks.module.attack_nonliving=Attack Other Entities
+mekanismtweaks.module.attack_delay=Attack Delay

@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Uppgraderingsinställningar
+mekanismtweaks.config.enchant=Förtrollningsinställningar
+mekanismtweaks.config.misc=Övriga inställningar
+mekanismtweaks.config.render=Renderingsinställningar
+mekanismtweaks.module.fortune_level=Rikedomsnivå
+mekanismtweaks.module.luck_level=Fiskelyckenivå
+mekanismtweaks.module.frosting_radius=Frysradie
+mekanismtweaks.module.counter_damage=Motattacksskada
+mekanismtweaks.module.attack_players=Attackera spelare
+mekanismtweaks.module.attack_hostile=Attackera fientliga varelser
+mekanismtweaks.module.attack_neutral=Attackera neutrala varelser
+mekanismtweaks.module.attack_friendly=Attackera vänliga varelser
+mekanismtweaks.module.attack_other=Attackera andra varelser
+mekanismtweaks.module.attack_nonliving=Attackera andra entiteter
+mekanismtweaks.module.attack_delay=Attackintervall

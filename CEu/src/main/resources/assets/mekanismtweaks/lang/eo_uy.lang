@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Agordoj de plibonigoj
+mekanismtweaks.config.enchant=Agordoj de sorĉoj
+mekanismtweaks.config.misc=Diversaj agordoj
+mekanismtweaks.config.render=Agordoj de bildigo
+mekanismtweaks.module.fortune_level=Nivelo de fortuno
+mekanismtweaks.module.luck_level=Nivelo de fiŝkapta bonŝanco
+mekanismtweaks.module.frosting_radius=Radiuso de frostigo
+mekanismtweaks.module.counter_damage=Damaĝo de kontraŭatako
+mekanismtweaks.module.attack_players=Ataki ludantojn
+mekanismtweaks.module.attack_hostile=Ataki malamikajn estaĵojn
+mekanismtweaks.module.attack_neutral=Ataki neŭtralajn estaĵojn
+mekanismtweaks.module.attack_friendly=Ataki amikajn estaĵojn
+mekanismtweaks.module.attack_other=Ataki aliajn estaĵojn
+mekanismtweaks.module.attack_nonliving=Ataki aliajn entojn
+mekanismtweaks.module.attack_delay=Ataka intervalo

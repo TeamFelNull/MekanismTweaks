@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=การตั้งค่าการอัปเกรด
+mekanismtweaks.config.enchant=การตั้งค่าการร่ายมนตร์
+mekanismtweaks.config.misc=การตั้งค่าอื่นๆ
+mekanismtweaks.config.render=การตั้งค่าการเรนเดอร์
+mekanismtweaks.module.fortune_level=ระดับโชคลาภ
+mekanismtweaks.module.luck_level=ระดับโชคการตกปลา
+mekanismtweaks.module.frosting_radius=รัศมีการแช่แข็ง
+mekanismtweaks.module.counter_damage=ความเสียหายจากการโต้กลับ
+mekanismtweaks.module.attack_players=โจมตีผู้เล่น
+mekanismtweaks.module.attack_hostile=โจมตีม็อบที่เป็นศัตรู
+mekanismtweaks.module.attack_neutral=โจมตีม็อบที่เป็นกลาง
+mekanismtweaks.module.attack_friendly=โจมตีม็อบที่เป็นมิตร
+mekanismtweaks.module.attack_other=โจมตีม็อบอื่น
+mekanismtweaks.module.attack_nonliving=โจมตีเอนทิตีอื่น
+mekanismtweaks.module.attack_delay=ช่วงเวลาการโจมตี

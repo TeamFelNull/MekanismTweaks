@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Настройки на подобренията
+mekanismtweaks.config.enchant=Настройки на омагьосването
+mekanismtweaks.config.misc=Други настройки
+mekanismtweaks.config.render=Настройки на изобразяването
+mekanismtweaks.module.fortune_level=Ниво на късмета
+mekanismtweaks.module.luck_level=Ниво на риболовния късмет
+mekanismtweaks.module.frosting_radius=Радиус на замразяване
+mekanismtweaks.module.counter_damage=Щети от контраатака
+mekanismtweaks.module.attack_players=Атакуване на играчи
+mekanismtweaks.module.attack_hostile=Атакуване на враждебни същества
+mekanismtweaks.module.attack_neutral=Атакуване на неутрални същества
+mekanismtweaks.module.attack_friendly=Атакуване на дружелюбни същества
+mekanismtweaks.module.attack_other=Атакуване на други същества
+mekanismtweaks.module.attack_nonliving=Атакуване на други обекти
+mekanismtweaks.module.attack_delay=Интервал на атака

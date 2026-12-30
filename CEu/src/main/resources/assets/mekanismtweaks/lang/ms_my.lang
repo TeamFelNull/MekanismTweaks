@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Tetapan Naik Taraf
+mekanismtweaks.config.enchant=Tetapan Pesona
+mekanismtweaks.config.misc=Tetapan Pelbagai
+mekanismtweaks.config.render=Tetapan Pemaparan
+mekanismtweaks.module.fortune_level=Tahap Tuah
+mekanismtweaks.module.luck_level=Tahap Tuah Memancing
+mekanismtweaks.module.frosting_radius=Jejari Pembekuan
+mekanismtweaks.module.counter_damage=Kecederaan Serangan Balas
+mekanismtweaks.module.attack_players=Serang pemain
+mekanismtweaks.module.attack_hostile=Serang makhluk ganas
+mekanismtweaks.module.attack_neutral=Serang makhluk neutral
+mekanismtweaks.module.attack_friendly=Serang makhluk mesra
+mekanismtweaks.module.attack_other=Serang makhluk lain
+mekanismtweaks.module.attack_nonliving=Serang entiti lain
+mekanismtweaks.module.attack_delay=Selang serangan

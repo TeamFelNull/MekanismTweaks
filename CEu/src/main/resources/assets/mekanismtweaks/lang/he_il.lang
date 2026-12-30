@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=הגדרות שדרוגים
+mekanismtweaks.config.enchant=הגדרות כישופים
+mekanismtweaks.config.misc=הגדרות שונות
+mekanismtweaks.config.render=הגדרות עיבוד
+mekanismtweaks.module.fortune_level=רמת עושר
+mekanismtweaks.module.luck_level=רמת מזל בדיג
+mekanismtweaks.module.frosting_radius=רדיוס הקפאה
+mekanismtweaks.module.counter_damage=נזק מתקפת נגד
+mekanismtweaks.module.attack_players=תקיפת שחקנים
+mekanismtweaks.module.attack_hostile=תקיפת יצורים עוינים
+mekanismtweaks.module.attack_neutral=תקיפת יצורים ניטרליים
+mekanismtweaks.module.attack_friendly=תקיפת יצורים ידידותיים
+mekanismtweaks.module.attack_other=תקיפת יצורים אחרים
+mekanismtweaks.module.attack_nonliving=תקיפת ישויות אחרות
+mekanismtweaks.module.attack_delay=מרווח תקיפה

@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Настройки улучшений
+mekanismtweaks.config.enchant=Настройки зачарований
+mekanismtweaks.config.misc=Прочие настройки
+mekanismtweaks.config.render=Настройки отрисовки
+mekanismtweaks.module.fortune_level=Уровень удачи
+mekanismtweaks.module.luck_level=Уровень рыбацкой удачи
+mekanismtweaks.module.frosting_radius=Радиус заморозки
+mekanismtweaks.module.counter_damage=Урон контратаки
+mekanismtweaks.module.attack_players=Атаковать игроков
+mekanismtweaks.module.attack_hostile=Атаковать враждебных мобов
+mekanismtweaks.module.attack_neutral=Атаковать нейтральных мобов
+mekanismtweaks.module.attack_friendly=Атаковать дружелюбных мобов
+mekanismtweaks.module.attack_other=Атаковать других мобов
+mekanismtweaks.module.attack_nonliving=Атаковать другие сущности
+mekanismtweaks.module.attack_delay=Интервал атаки

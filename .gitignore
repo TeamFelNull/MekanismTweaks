@@ -20,5 +20,18 @@ build
 # other
 eclipse
 run
-.codex/
-/AGENTS.md
+.claude/
+
+# Extracted Ikisugi development mods; the encrypted archive is kept in each libs/.
+/v9/libs/ido-1.12.2-1.1.0-MORIMORIEdition.jar
+/v9/libs/StepUp-1.0.1-mc1.10-1.12-MORIMORIEdition.jar
+/v9/libs/walljump-1.12.2-1.2.3-MORIMORIedition.jar
+/CE/libs/ido-1.12.2-1.1.0-MORIMORIEdition.jar
+/CE/libs/StepUp-1.0.1-mc1.10-1.12-MORIMORIEdition.jar
+/CE/libs/walljump-1.12.2-1.2.3-MORIMORIedition.jar
+/CEu/libs/ido-1.12.2-1.1.0-MORIMORIEdition.jar
+/CEu/libs/StepUp-1.0.1-mc1.10-1.12-MORIMORIEdition.jar
+/CEu/libs/walljump-1.12.2-1.2.3-MORIMORIedition.jar
+
+# What compose.py last wrote, to keep hand edits
+.composed.json

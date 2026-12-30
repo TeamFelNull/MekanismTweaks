@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=升级设定
+mekanismtweaks.config.enchant=附魔设定
+mekanismtweaks.config.misc=其他设定
+mekanismtweaks.config.render=渲染设定
+mekanismtweaks.module.fortune_level=时运等级
+mekanismtweaks.module.luck_level=钓鱼幸运等级
+mekanismtweaks.module.frosting_radius=结冰半径
+mekanismtweaks.module.counter_damage=反击伤害
+mekanismtweaks.module.attack_players=攻击玩家
+mekanismtweaks.module.attack_hostile=攻击敌对生物
+mekanismtweaks.module.attack_neutral=攻击中立生物
+mekanismtweaks.module.attack_friendly=攻击友好生物
+mekanismtweaks.module.attack_other=攻击其他生物
+mekanismtweaks.module.attack_nonliving=攻击其他实体
+mekanismtweaks.module.attack_delay=攻击间隔

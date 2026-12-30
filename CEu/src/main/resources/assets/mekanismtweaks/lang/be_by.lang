@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Налады паляпшэнняў
+mekanismtweaks.config.enchant=Налады зачаравання
+mekanismtweaks.config.misc=Іншыя налады
+mekanismtweaks.config.render=Налады адлюстравання
+mekanismtweaks.module.fortune_level=Узровень удачы
+mekanismtweaks.module.luck_level=Узровень рыбацкай удачы
+mekanismtweaks.module.frosting_radius=Радыус замарожвання
+mekanismtweaks.module.counter_damage=Пашкоджанні контратакі
+mekanismtweaks.module.attack_players=Атакаваць гульцоў
+mekanismtweaks.module.attack_hostile=Атакаваць варожых мобаў
+mekanismtweaks.module.attack_neutral=Атакаваць нейтральных мобаў
+mekanismtweaks.module.attack_friendly=Атакаваць дружалюбных мобаў
+mekanismtweaks.module.attack_other=Атакаваць іншых мобаў
+mekanismtweaks.module.attack_nonliving=Атакаваць іншыя сутнасці
+mekanismtweaks.module.attack_delay=Інтэрвал атакі

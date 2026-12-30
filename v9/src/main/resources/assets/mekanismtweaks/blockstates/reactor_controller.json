@@ -1,0 +1,25 @@
+{
+  "forge_marker": 1,
+  "defaults": {
+    "model": "mekanism:machine",
+    "textures": {
+      "sides": "mekanismgenerators:blocks/reactor_frame",
+      "front": "mekanismgenerators:blocks/reactor_frame",
+      "up": "mekanismgenerators:blocks/reactor_controller"
+    }
+  },
+  "variants": {
+    "active": {
+      "false": {},
+      "true": {"textures": {"up": "mekanismgenerators:blocks/reactor_controller_on"}}
+    },
+    "facing": {
+      "up": {},
+      "down": {"x": 180},
+      "north": {"x": 90},
+      "south": {"x": 90, "y": 180},
+      "west": {"x": 90, "y": 270},
+      "east": {"x": 90, "y": 90}
+    }
+  }
+}

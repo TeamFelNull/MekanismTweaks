@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=업그레이드 설정
+mekanismtweaks.config.enchant=마법 부여 설정
+mekanismtweaks.config.misc=기타 설정
+mekanismtweaks.config.render=렌더링 설정
+mekanismtweaks.module.fortune_level=행운 레벨
+mekanismtweaks.module.luck_level=낚시 행운 레벨
+mekanismtweaks.module.frosting_radius=결빙 반경
+mekanismtweaks.module.counter_damage=반격 피해
+mekanismtweaks.module.attack_players=플레이어 공격
+mekanismtweaks.module.attack_hostile=적대적 몹 공격
+mekanismtweaks.module.attack_neutral=중립 몹 공격
+mekanismtweaks.module.attack_friendly=우호적 몹 공격
+mekanismtweaks.module.attack_other=기타 몹 공격
+mekanismtweaks.module.attack_nonliving=기타 개체 공격
+mekanismtweaks.module.attack_delay=공격 간격

@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Nastavitve nadgradenj
+mekanismtweaks.config.enchant=Nastavitve urokov
+mekanismtweaks.config.misc=Druge nastavitve
+mekanismtweaks.config.render=Nastavitve upodabljanja
+mekanismtweaks.module.fortune_level=Stopnja bogastva
+mekanismtweaks.module.luck_level=Stopnja ribiške sreče
+mekanismtweaks.module.frosting_radius=Polmer zamrzovanja
+mekanismtweaks.module.counter_damage=Škoda protinapada
+mekanismtweaks.module.attack_players=Napadi igralce
+mekanismtweaks.module.attack_hostile=Napadi sovražna bitja
+mekanismtweaks.module.attack_neutral=Napadi nevtralna bitja
+mekanismtweaks.module.attack_friendly=Napadi prijazna bitja
+mekanismtweaks.module.attack_other=Napadi druga bitja
+mekanismtweaks.module.attack_nonliving=Napadi druge entitete
+mekanismtweaks.module.attack_delay=Interval napada

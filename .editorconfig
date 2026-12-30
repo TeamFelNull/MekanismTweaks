@@ -1,3 +1,13 @@
 [*.java]
 ij_java_blank_lines_after_class_header = 1
 ij_java_blank_lines_before_class_end = 1
+ij_java_field_annotation_wrap = off
+ij_java_method_annotation_wrap = off
+ij_java_doc_do_not_wrap_if_one_line = true
+# Options of the Idea Mixin Tools plugin; IntelliJ without it ignores them.
+mixin_right_align_names = true
+mixin_field_annotations_on_one_line = true
+mixin_keep_one_line_statements = true
+mixin_always_show_parameter_types = false
+mixin_ignore_missing_opcode = true
+mixin_disabled_inspections = LocalMayUseName, ModifyVariableMayUseName, RawUseOfParameterizedType

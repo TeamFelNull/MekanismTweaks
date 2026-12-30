@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Settings of Betterment
+mekanismtweaks.config.enchant=Settings of Enchantment
+mekanismtweaks.config.misc=Settings of Sundry Matters
+mekanismtweaks.config.render=Settings of thy Rendering
+mekanismtweaks.module.fortune_level=Level of Fortune
+mekanismtweaks.module.luck_level=Level of Luck
+mekanismtweaks.module.frosting_radius=Radius of Frost
+mekanismtweaks.module.counter_damage=Counter-strike Damage
+mekanismtweaks.module.attack_players=Attack Players
+mekanismtweaks.module.attack_hostile=Attack Hostile Mobs
+mekanismtweaks.module.attack_neutral=Attack Neutral Mobs
+mekanismtweaks.module.attack_friendly=Attack Friendly Mobs
+mekanismtweaks.module.attack_other=Attack Other Mobs
+mekanismtweaks.module.attack_nonliving=Attack Other Entities
+mekanismtweaks.module.attack_delay=Attack Delay

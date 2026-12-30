@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=إعدادات الترقيات
+mekanismtweaks.config.enchant=إعدادات السحر
+mekanismtweaks.config.misc=إعدادات متنوعة
+mekanismtweaks.config.render=إعدادات العرض
+mekanismtweaks.module.fortune_level=مستوى الثروة
+mekanismtweaks.module.luck_level=مستوى حظ الصيد
+mekanismtweaks.module.frosting_radius=نصف قطر التجميد
+mekanismtweaks.module.counter_damage=ضرر الهجوم المضاد
+mekanismtweaks.module.attack_players=مهاجمة اللاعبين
+mekanismtweaks.module.attack_hostile=مهاجمة الكائنات العدائية
+mekanismtweaks.module.attack_neutral=مهاجمة الكائنات المحايدة
+mekanismtweaks.module.attack_friendly=مهاجمة الكائنات الودودة
+mekanismtweaks.module.attack_other=مهاجمة الكائنات الأخرى
+mekanismtweaks.module.attack_nonliving=مهاجمة الكيانات الأخرى
+mekanismtweaks.module.attack_delay=الفاصل بين الهجمات

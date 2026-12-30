@@ -1,0 +1,129 @@
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.tree.ClassNode
+
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+buildscript {
+    repositories { mavenCentral() }
+    dependencies { classpath 'org.ow2.asm:asm-tree:9.8' }
+}
+
+def deobfuscated = Attribute.of('rfgDeobfuscatorTransformed', Boolean)
+def collisionsFixed = Attribute.of('mekanismtweaksMcpMethodCollisionsFixed', Boolean)
+dependencies {
+    attributesSchema.attribute(collisionsFixed)
+    registerTransform(FixMcpMethodCollisions) {
+        from.attribute(collisionsFixed, false)
+        to.attribute(collisionsFixed, true)
+        parameters.originals.from({
+            [configurations.compileClasspath, configurations.runtimeClasspath].collect { configuration ->
+                configuration.incoming.artifactView {
+                    attributes { attribute(deobfuscated, false); attribute(collisionsFixed, false) }
+                }.files
+            }
+        })
+    }
+}
+
+afterEvaluate { // RFG sets the deobfuscated attribute first.
+    dependencies.artifactTypes.getByName('jar').attributes.attribute(collisionsFixed, false)
+    configurations.configureEach { configuration ->
+        if (configuration.attributes.getAttribute(deobfuscated) == true) configuration.attributes.attribute(collisionsFixed, true)
+    }
+}
+
+/** If RFG maps a method onto a declaration that already had the MCP name, keep that original declaration. */
+abstract class FixMcpMethodCollisions implements TransformAction<Parameters> {
+
+    interface Parameters extends TransformParameters {
+
+        @InputFiles
+        @PathSensitive(PathSensitivity.NAME_ONLY)
+        ConfigurableFileCollection getOriginals()
+
+    }
+
+    @InputArtifact
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract Provider<FileSystemLocation> getInputArtifact()
+
+    @Override
+    void transform(TransformOutputs outputs) {
+        File jar = inputArtifact.get().asFile
+        if (!jar.name.endsWith('-deobf.jar')) {
+            outputs.file(jar)
+            return
+        }
+
+        new ZipFile(jar).withCloseable { zip ->
+            Map<String, byte[]> fixed = [:]
+            zip.entries().findAll { it.name.endsWith('.class') }.each { entry ->
+                ClassReader reader = new ClassReader(zip.getInputStream(entry).withCloseable { it.bytes })
+                ClassNode signatures = new ClassNode()
+                reader.accept(signatures, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+                def groups = signatures.methods.indices.groupBy { index ->
+                    def method = signatures.methods[index]
+                    [method.name, method.desc]
+                }.values().findAll { it.size() > 1 }
+                if (!groups.isEmpty()) fixed[entry.name] = keepOriginalNames(jar, entry.name, reader, groups)
+            }
+            if (fixed.isEmpty()) {
+                outputs.file(jar)
+                return
+            }
+
+            File output = outputs.file(jar.name - '.jar' + '-fixed.jar')
+            new ZipOutputStream(output.newOutputStream()).withCloseable { out ->
+                zip.entries().each { entry ->
+                    out.putNextEntry(new ZipEntry(entry.name))
+                    if (fixed.containsKey(entry.name)) out.write(fixed[entry.name])
+                    else if (!entry.directory) zip.getInputStream(entry).withCloseable { it.transferTo(out) }
+                    out.closeEntry()
+                }
+            }
+        }
+    }
+
+    byte[] keepOriginalNames(File jar, String entryName, ClassReader reader, Collection<List<Integer>> groups) {
+        String originalName = jar.name - '-deobf.jar' + '.jar'
+        def matches = parameters.originals.findAll { it.name == originalName }
+        if (matches.size() != 1) throw new GradleException("Cannot identify the original jar for ${jar.name}: ${matches}")
+
+        ClassNode original = new ClassNode()
+        new ZipFile(matches.first()).withCloseable { zip ->
+            def entry = zip.getEntry(entryName)
+            if (entry == null) throw new GradleException("${originalName} does not contain ${entryName}")
+            zip.getInputStream(entry).withCloseable { input ->
+                new ClassReader(input).accept(original, ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+            }
+        }
+
+        ClassNode mapped = new ClassNode()
+        reader.accept(mapped, 0)
+        // RFG's ClassRemapper preserves the method order and descriptors.
+        if (original.methods*.desc != mapped.methods*.desc) {
+            throw new GradleException("Methods in ${entryName} do not match their order in ${originalName}")
+        }
+        Set<Integer> remove = [] as Set
+        for (def group : groups) {
+            def method = mapped.methods[group.first()]
+            def keep = group.findAll { original.methods[it].name == method.name }
+            if (keep.size() != 1) {
+                throw new GradleException("Cannot choose an original MCP declaration for ${entryName}.${method.name}${method.desc} in ${jar.name}")
+            }
+            remove.addAll(group - keep)
+        }
+        mapped.methods = mapped.methods.indices.findAll { !remove.contains(it) }.collect { mapped.methods[it] }
+        ClassWriter writer = new ClassWriter(reader, 0)
+        mapped.accept(writer)
+        return writer.toByteArray()
+    }
+
+}

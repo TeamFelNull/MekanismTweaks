@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Nastavenia vylepšení
+mekanismtweaks.config.enchant=Nastavenia očarovaní
+mekanismtweaks.config.misc=Ostatné nastavenia
+mekanismtweaks.config.render=Nastavenia vykresľovania
+mekanismtweaks.module.fortune_level=Úroveň šťastia
+mekanismtweaks.module.luck_level=Úroveň rybárskeho šťastia
+mekanismtweaks.module.frosting_radius=Polomer zmrazenia
+mekanismtweaks.module.counter_damage=Poškodenie protiútokom
+mekanismtweaks.module.attack_players=Útočiť na hráčov
+mekanismtweaks.module.attack_hostile=Útočiť na nepriateľské stvorenia
+mekanismtweaks.module.attack_neutral=Útočiť na neutrálne stvorenia
+mekanismtweaks.module.attack_friendly=Útočiť na priateľské stvorenia
+mekanismtweaks.module.attack_other=Útočiť na ostatné stvorenia
+mekanismtweaks.module.attack_nonliving=Útočiť na ostatné entity
+mekanismtweaks.module.attack_delay=Interval útoku

@@ -1,0 +1,35 @@
+{
+  "required": false,
+  "compatibilityLevel": "JAVA_8",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "minVersion": "0.8.7",
+  "package": "dev.felnull.mekanismtweaks.module.mixin",
+  "plugin": "dev.felnull.mekanismtweaks.MixinPlugin",
+  "mixins": [
+    "ModuleLimits",
+    "ModuleTypeStackLimit",
+    "TrackedEntities",
+    "TrackedPosition",
+    "mekasuit.BreathingLevels",
+    "mekasuit.ChargeDistribution",
+    "mekasuit.FrostingRadius",
+    "mekasuit.GeothermalGenerator",
+    "mekasuit.JetpackLevels",
+    "mekasuit.MagneticAttraction",
+    "mekasuit.MobilityLevels",
+    "mekasuit.SneakingStride",
+    "mekasuit.SoulSurfer",
+    "mekasuit.SoulSurferSand",
+    "mekasuit.SwimBoost",
+    "mekasuit.SwimBoostDepthStrider",
+    "mekasuit.SwimBoostFromFirst",
+    "mekasuit.Vision",
+    "mekatool.FortuneEnergy",
+    "mekatool.ModuleLevels"
+  ],
+  "client": [
+    "MagneticMotion"
+  ]
+}

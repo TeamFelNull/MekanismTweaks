@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Yükseltme Ayarları
+mekanismtweaks.config.enchant=Büyü Ayarları
+mekanismtweaks.config.misc=Diğer Ayarlar
+mekanismtweaks.config.render=İşleme Ayarları
+mekanismtweaks.module.fortune_level=Servet Seviyesi
+mekanismtweaks.module.luck_level=Balık Şansı Seviyesi
+mekanismtweaks.module.frosting_radius=Dondurma Yarıçapı
+mekanismtweaks.module.counter_damage=Karşı Saldırı Hasarı
+mekanismtweaks.module.attack_players=Oyunculara saldır
+mekanismtweaks.module.attack_hostile=Düşman yaratıklara saldır
+mekanismtweaks.module.attack_neutral=Tarafsız yaratıklara saldır
+mekanismtweaks.module.attack_friendly=Dost yaratıklara saldır
+mekanismtweaks.module.attack_other=Diğer yaratıklara saldır
+mekanismtweaks.module.attack_nonliving=Diğer varlıklara saldır
+mekanismtweaks.module.attack_delay=Saldırı aralığı

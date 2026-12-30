@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=تنظیمات ارتقاها
+mekanismtweaks.config.enchant=تنظیمات افسون‌ها
+mekanismtweaks.config.misc=تنظیمات متفرقه
+mekanismtweaks.config.render=تنظیمات رندر
+mekanismtweaks.module.fortune_level=سطح اقبال
+mekanismtweaks.module.luck_level=سطح بخت ماهیگیری
+mekanismtweaks.module.frosting_radius=شعاع انجماد
+mekanismtweaks.module.counter_damage=آسیب ضدحمله
+mekanismtweaks.module.attack_players=حمله به بازیکنان
+mekanismtweaks.module.attack_hostile=حمله به موجودات متخاصم
+mekanismtweaks.module.attack_neutral=حمله به موجودات خنثی
+mekanismtweaks.module.attack_friendly=حمله به موجودات دوستانه
+mekanismtweaks.module.attack_other=حمله به سایر موجودات
+mekanismtweaks.module.attack_nonliving=حمله به سایر موجودیت‌ها
+mekanismtweaks.module.attack_delay=فاصلهٔ حمله

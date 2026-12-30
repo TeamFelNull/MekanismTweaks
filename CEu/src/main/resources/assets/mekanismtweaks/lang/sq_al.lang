@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Cilësimet e përmirësimeve
+mekanismtweaks.config.enchant=Cilësimet e magjive
+mekanismtweaks.config.misc=Cilësime të ndryshme
+mekanismtweaks.config.render=Cilësimet e paraqitjes
+mekanismtweaks.module.fortune_level=Niveli i pasurisë
+mekanismtweaks.module.luck_level=Niveli i fatit në peshkim
+mekanismtweaks.module.frosting_radius=Rrezja e ngrirjes
+mekanismtweaks.module.counter_damage=Dëmi i kundërsulmit
+mekanismtweaks.module.attack_players=Sulmo lojtarët
+mekanismtweaks.module.attack_hostile=Sulmo krijesat armiqësore
+mekanismtweaks.module.attack_neutral=Sulmo krijesat neutrale
+mekanismtweaks.module.attack_friendly=Sulmo krijesat miqësore
+mekanismtweaks.module.attack_other=Sulmo krijesat e tjera
+mekanismtweaks.module.attack_nonliving=Sulmo entitetet e tjera
+mekanismtweaks.module.attack_delay=Intervali i sulmit

@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Upgrade-Einstellungen
+mekanismtweaks.config.enchant=Verzauberungseinstellungen
+mekanismtweaks.config.misc=Sonstige Einstellungen
+mekanismtweaks.config.render=Render-Einstellungen
+mekanismtweaks.module.fortune_level=Glückslevel
+mekanismtweaks.module.luck_level=Angelglückslevel
+mekanismtweaks.module.frosting_radius=Gfrierradius
+mekanismtweaks.module.counter_damage=Gägeagriffsschadä
+mekanismtweaks.module.attack_players=Spieler agriife
+mekanismtweaks.module.attack_hostile=Findlichi Kreature agriife
+mekanismtweaks.module.attack_neutral=Neutrali Kreature agriife
+mekanismtweaks.module.attack_friendly=Fründlichi Kreature agriife
+mekanismtweaks.module.attack_other=Anderi Kreature agriife
+mekanismtweaks.module.attack_nonliving=Anderi Objekt agriife
+mekanismtweaks.module.attack_delay=Agriffsintervall

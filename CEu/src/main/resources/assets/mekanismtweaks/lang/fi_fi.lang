@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Päivitysasetukset
+mekanismtweaks.config.enchant=Lumousasetukset
+mekanismtweaks.config.misc=Muut asetukset
+mekanismtweaks.config.render=Renderöintiasetukset
+mekanismtweaks.module.fortune_level=Onnen taso
+mekanismtweaks.module.luck_level=Kalastusonnen taso
+mekanismtweaks.module.frosting_radius=Jäädytyssäde
+mekanismtweaks.module.counter_damage=Vastahyökkäyksen vahinko
+mekanismtweaks.module.attack_players=Hyökkää pelaajien kimppuun
+mekanismtweaks.module.attack_hostile=Hyökkää vihamielisten olentojen kimppuun
+mekanismtweaks.module.attack_neutral=Hyökkää neutraalien olentojen kimppuun
+mekanismtweaks.module.attack_friendly=Hyökkää ystävällisten olentojen kimppuun
+mekanismtweaks.module.attack_other=Hyökkää muiden olentojen kimppuun
+mekanismtweaks.module.attack_nonliving=Hyökkää muiden entiteettien kimppuun
+mekanismtweaks.module.attack_delay=Hyökkäysväli

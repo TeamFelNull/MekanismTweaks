@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Upgrade-instellingen
+mekanismtweaks.config.enchant=Betoveringsinstellingen
+mekanismtweaks.config.misc=Overige instellingen
+mekanismtweaks.config.render=Renderinstellingen
+mekanismtweaks.module.fortune_level=Gelukniveau
+mekanismtweaks.module.luck_level=Visgelukniveau
+mekanismtweaks.module.frosting_radius=Bevriezingsstraal
+mekanismtweaks.module.counter_damage=Tegenaanvalsschade
+mekanismtweaks.module.attack_players=Val spelers aan
+mekanismtweaks.module.attack_hostile=Val vijandige wezens aan
+mekanismtweaks.module.attack_neutral=Val neutrale wezens aan
+mekanismtweaks.module.attack_friendly=Val vriendelijke wezens aan
+mekanismtweaks.module.attack_other=Val andere wezens aan
+mekanismtweaks.module.attack_nonliving=Val andere entiteiten aan
+mekanismtweaks.module.attack_delay=Aanvalsinterval

@@ -1,0 +1,30 @@
+{
+  "required": false,
+  "compatibilityLevel": "JAVA_8",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "minVersion": "0.8.7",
+  "package": "dev.felnull.mekanismtweaks.render.mixin",
+  "plugin": "dev.felnull.mekanismtweaks.MixinPlugin",
+  "mixins": [],
+  "client": [
+    "FlameBatching",
+    "FusionPlasma",
+    "GatheredFlame",
+    "Glint",
+    "GlintArmor",
+    "GlintAtlas",
+    "GlintAtlasIcons",
+    "GlintAtlasList",
+    "GlintBlend",
+    "GlintModelBox",
+    "GlintTexture",
+    "GlintTextureSize",
+    "GlintVanilla",
+    "LightingFlamethrower",
+    "LightingNaquadahReactor",
+    "LightingReactor",
+    "NaquadahPlasma"
+  ]
+}

@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Impostazioni dei potenziamenti
+mekanismtweaks.config.enchant=Impostazioni degli incantesimi
+mekanismtweaks.config.misc=Impostazioni varie
+mekanismtweaks.config.render=Impostazioni di rendering
+mekanismtweaks.module.fortune_level=Livello di fortuna
+mekanismtweaks.module.luck_level=Livello di fortuna nella pesca
+mekanismtweaks.module.frosting_radius=Raggio di congelamento
+mekanismtweaks.module.counter_damage=Danno da contrattacco
+mekanismtweaks.module.attack_players=Attacca i giocatori
+mekanismtweaks.module.attack_hostile=Attacca le creature ostili
+mekanismtweaks.module.attack_neutral=Attacca le creature neutrali
+mekanismtweaks.module.attack_friendly=Attacca le creature amichevoli
+mekanismtweaks.module.attack_other=Attacca le altre creature
+mekanismtweaks.module.attack_nonliving=Attacca le altre entità
+mekanismtweaks.module.attack_delay=Intervallo di attacco

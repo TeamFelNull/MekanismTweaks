@@ -1,0 +1,15 @@
+mekanismtweaks.config.upgrade=Uzlabojumu iestatījumi
+mekanismtweaks.config.enchant=Burvestību iestatījumi
+mekanismtweaks.config.misc=Citi iestatījumi
+mekanismtweaks.config.render=Renderēšanas iestatījumi
+mekanismtweaks.module.fortune_level=Bagātības līmenis
+mekanismtweaks.module.luck_level=Zvejas laimes līmenis
+mekanismtweaks.module.frosting_radius=Sasaldēšanas rādiuss
+mekanismtweaks.module.counter_damage=Pretuzbrukuma bojājums
+mekanismtweaks.module.attack_players=Uzbrukt spēlētājiem
+mekanismtweaks.module.attack_hostile=Uzbrukt naidīgām būtnēm
+mekanismtweaks.module.attack_neutral=Uzbrukt neitrālām būtnēm
+mekanismtweaks.module.attack_friendly=Uzbrukt draudzīgām būtnēm
+mekanismtweaks.module.attack_other=Uzbrukt citām būtnēm
+mekanismtweaks.module.attack_nonliving=Uzbrukt citām entītijām
+mekanismtweaks.module.attack_delay=Uzbrukuma intervāls
