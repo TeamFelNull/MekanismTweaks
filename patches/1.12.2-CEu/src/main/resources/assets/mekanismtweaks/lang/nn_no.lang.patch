@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/nn_no.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/nn_no.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Teikneinnstillingar
++mekanismtweaks.module.fortune_level=Hellnivå
++mekanismtweaks.module.luck_level=Fiskelukkenivå
++mekanismtweaks.module.frosting_radius=Fryseradius
++mekanismtweaks.module.counter_damage=Motåtaksskade
++mekanismtweaks.module.attack_players=Angrip spelarar
++mekanismtweaks.module.attack_hostile=Angrip fiendtlege skapningar
++mekanismtweaks.module.attack_neutral=Angrip nøytrale skapningar
++mekanismtweaks.module.attack_friendly=Angrip vennlege skapningar
++mekanismtweaks.module.attack_other=Angrip andre skapningar
++mekanismtweaks.module.attack_nonliving=Angrip andre einingar
++mekanismtweaks.module.attack_delay=Angrepsintervall

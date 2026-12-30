@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/SecondaryGasLookup.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/SecondaryGasLookup.java
+@@ -5 +5 @@
+-import mekanism.api.gas.GasTank;
++import mekanism.common.capabilities.gas.BasicGasTank;
+@@ -19 +19 @@
+-    @Shadow public GasTank gasTank;
++    @Shadow public BasicGasTank gasTank;

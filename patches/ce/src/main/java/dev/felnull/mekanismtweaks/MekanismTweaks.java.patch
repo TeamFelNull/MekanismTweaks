@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -413 +413 @@
+-                "Maximum step height multiplier while wearing Free Runners.\n" +
++                "Maximum step height multiplier for Free Runners and Hydraulic Propulsion Unit.\n" +

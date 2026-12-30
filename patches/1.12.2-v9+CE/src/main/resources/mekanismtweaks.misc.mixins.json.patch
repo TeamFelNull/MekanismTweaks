@@ -1,0 +1,28 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -24 +23,0 @@
+-    "BoilerWalls",
+@@ -47 +45,0 @@
+-    "InductionPortOutput",
+@@ -54,2 +51,0 @@
+-    "MultiblockGlass",
+-    "MultiblockWall",
+@@ -66,2 +61,0 @@
+-    "TurbineValveOutput",
+-    "UnlimitedBox",
+@@ -71 +64,0 @@
+-    "UnlimitedNodeCount",
+@@ -76 +68,0 @@
+-    "multiblock.AnyShapeReactorBlock",
+@@ -83 +75,2 @@
+-    "multiblock.TurbineBladesTile"
++    "multiblock.TurbineBladesTile",
++    "multiblock.UnlimitedThermalEvaporationPlant"
+@@ -95 +87,0 @@
+-    "multiblock.AnyRateFusionFuel",
+@@ -99,2 +90,0 @@
+-    "multiblock.TurbineBladesLength",
+-    "multiblock.TurbineBladesModel",
+@@ -103 +93 @@
+-    "multiblock.TurbineStatsScreen",
++    "multiblock.UnlimitedEvaporationWater",

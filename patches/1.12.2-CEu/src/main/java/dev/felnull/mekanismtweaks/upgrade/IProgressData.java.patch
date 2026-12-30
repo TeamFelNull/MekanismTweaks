@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/IProgressData.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/IProgressData.java
+@@ -26 +26 @@
+-    /** Ejects the outputs, giving whether any left, which makes room for the operations to go on. */
++    /** The laps of IExcessOperations eject instead. */
+@@ -28 +28 @@
+-        return OutputEjector.eject(this);
++        return false;

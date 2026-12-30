@@ -1,0 +1,17 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricPumpNodes.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricPumpNodes.java
+@@ -2,0 +3 @@
++import com.jerry.mekextras.common.tile.machine.TileEntityAdvancedElectricPump;
+@@ -9 +10,2 @@
+-import mekanism.common.tile.TileEntityElectricPump;
++import mekanism.common.tile.machine.TileEntityElectricPump;
++import mekceumoremachine.common.tile.machine.TileEntityTierElectricPump;
+@@ -10,0 +13 @@
++import org.spongepowered.asm.mixin.Pseudo;
+@@ -20 +23,2 @@
+-@Mixin(value = TileEntityElectricPump.class, remap = false)
++@Pseudo // The add-ons' may not be there.
++@Mixin(value = {TileEntityElectricPump.class, TileEntityAdvancedElectricPump.class, TileEntityTierElectricPump.class}, remap = false)
+@@ -23 +27 @@
+-    @Shadow public Set<Coord4D> recurringNodes;
++    @Shadow(remap = false) public Set<Coord4D> recurringNodes;

@@ -1,0 +1,112 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/Holding.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/Holding.java
+@@ -3,2 +3,8 @@
+ import cofh.core.init.CoreEnchantments;
++import dev.felnull.mekanismtweaks.enchant.mixin.cofh.holding.ItemCapabilityStack;
++import dev.felnull.mekanismtweaks.enchant.mixin.cofh.holding.ItemInventoryStack;
++import mekanism.api.IContentsListener;
++import mekanism.common.capabilities.ItemCapabilityWrapper;
++import mekanism.common.inventory.ItemStackMekanismInventory;
++import mekanism.common.inventory.slot.BasicInventorySlot;
+ import net.minecraft.block.Block;
+@@ -7,2 +12,0 @@
+-import net.minecraft.inventory.IInventory;
+-import net.minecraft.inventory.Slot;
+@@ -11 +14,0 @@
+-import net.minecraft.nbt.NBTTagCompound;
+@@ -13 +15,0 @@
+-import net.minecraft.util.NonNullList;
+@@ -21 +23 @@
+-import java.util.function.BooleanSupplier;
++import java.util.function.IntSupplier;
+@@ -42,2 +44,23 @@
+         if (level > 0) stack.addEnchantment(CoreEnchantments.holding, level);
++    }
++
++    /** A capacity or a rate of a tank of CEu's item handler, under the item's Holding. */
++    public static int holdingCapacity(int capacity, IContentsListener handler) {
++        return (int) Math.min(Integer.MAX_VALUE, holdingCapacity((double) capacity, handler));
++    }
++
++    public static double holdingCapacity(double capacity, IContentsListener handler) {
++        ItemStack stack = stackOf(handler);
++        return stack == null ? capacity : EnchantmentEffect.holdingCapacity(capacity, stack);
++    }
++
++    public static void restoreHolding(ItemStack stack, TileEntity tile) {
++        if (tile instanceof PlacedTile) ((PlacedTile) tile).nin$setHoldingLevel(stack);
++    }
++
++    /** The stack of CEu's item handler or item inventory, a container's or a slot's listener, or null for another listener or while the handler is being made. */
++    public static ItemStack stackOf(IContentsListener handler) {
++        if (handler instanceof ItemStackMekanismInventory) return ((ItemInventoryStack) handler).nin$getStack();
++        if (!(handler instanceof ItemCapabilityWrapper.ItemCapability) || ((ItemCapabilityStack) handler).nin$getWrapper() == null) return null;
++        return ((ItemCapabilityWrapper.ItemCapability) handler).getStack();
+     }
+@@ -96,2 +119,32 @@
+ 
++    /** Extra storage items whose native energy accessor has Holding support. */
++    public interface StorageItem {
++    }
++
++    /** A storage block whose item uses a shared machine item class. */
++    public interface StorageBlock {
++    }
++
++    /** An add-on's transmitter block that is not Mekanism's BlockTransmitter. */
++    public interface TransmitterBlock {
++    }
++
++    /** A tile whose Holding level the shared placement (MekanismPlacementData.restoreCommon) puts in, and the block's or the add-on's shared drop takes back. */
++    public interface PlacedTile extends Tile {
++    }
++
++    /** Storage that CEu sizes by the tier alone, told whose Holding level it takes: its tile's or its item's. */
++    public interface Part {
++
++        void nin$setHolding(IntSupplier level);
++
++    }
++
++    /** A tile whose slots CEu makes before the level comes, so the level makes them again. */
++    public interface Slots {
++
++        void nin$remakeSlots();
++
++    }
++
+     /** Slots shown a page at a time, which the one looking at them turns. */
+@@ -110,2 +163,2 @@
+-        default <S extends Slot> S nin$onPage(int page, S slot) {
+-            ((PageSlot) slot).nin$setShown(() -> nin$getPage() == page);
++        default <S extends BasicInventorySlot> S nin$onPage(int page, S slot) {
++            slot.setEnabledSupplier(() -> nin$getPage() == page);
+@@ -115,28 +167,0 @@
+-    }
+-
+-    /** A container's slot, which can be told when it shows. */
+-    public interface PageSlot {
+-
+-        void nin$setShown(BooleanSupplier shown);
+-
+-    }
+-
+-    /** The slots, longer or shorter, with the items there is room for. */
+-    public static NonNullList<ItemStack> resize(NonNullList<ItemStack> slots, int size) {
+-        if (slots.size() == size) return slots;
+-        NonNullList<ItemStack> resized = NonNullList.withSize(size, ItemStack.EMPTY);
+-        for (int slot = 0; slot < Math.min(size, slots.size()); slot++) resized.set(slot, slots.get(slot));
+-        return resized;
+-    }
+-
+-    /** Mekanism saves the slot of an item as a byte, and leaves out negative ones when it loads them. That of a slot past a byte is saved here instead. */
+-    public static void saveSlot(NBTTagCompound item, int slot) {
+-        if (slot <= Byte.MAX_VALUE) return;
+-        item.setByte("Slot", (byte) -1);
+-        item.setInteger("LargeSlot", slot);
+-    }
+-
+-    public static NBTTagCompound loadSlot(NBTTagCompound item, IInventory inventory) {
+-        int slot = item.getInteger("LargeSlot");
+-        if (slot > Byte.MAX_VALUE && slot < inventory.getSizeInventory()) inventory.setInventorySlotContents(slot, new ItemStack(item));
+-        return item;

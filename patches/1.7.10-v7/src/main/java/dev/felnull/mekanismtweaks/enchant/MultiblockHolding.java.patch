@@ -1,0 +1,73 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
+@@ -5 +4,0 @@
+-import dev.felnull.mekanismtweaks.misc.ReactorShape;
+@@ -8,3 +7,2 @@
+-import mekanism.common.content.tank.SynchronizedTankData;
+-import mekanism.common.content.tank.TankUpdateProtocol;
+-import mekanism.common.multiblock.SynchronizedData;
++import mekanism.common.tank.SynchronizedTankData;
++import mekanism.common.tank.TankUpdateProtocol;
+@@ -20,3 +17,0 @@
+-    // What the factors are of: the whole's walls, the walls around the lower and the upper of its rooms, and its parts.
+-    public static final int WALLS = 0, LOWER = 1, UPPER = 2, DISPERSERS = 3;
+-
+@@ -25 +20 @@
+-        double[] nin$getFactors();
++        double nin$getWalls();
+@@ -27,5 +22 @@
+-        void nin$setFactors(double[] factors);
+-
+-        default double nin$factor(int of) {
+-            return nin$getFactors()[of];
+-        }
++        void nin$setWalls(double factor);
+@@ -49,4 +39,0 @@
+-    public static double factor(Object structure, int of) {
+-        return ((Structure) structure).nin$factor(of);
+-    }
+-
+@@ -58 +45 @@
+-        return multiply((double) structure.volume * TankUpdateProtocol.FLUID_PER_TANK, factor(structure, WALLS));
++        return multiply((double) structure.volume * TankUpdateProtocol.FLUID_PER_TANK, ((Structure) structure).nin$getWalls());
+@@ -76,4 +63,4 @@
+-    /** Around the part of the structure's room between two heights. */
+-    private static double walls(World world, SynchronizedData<?> structure, int bottom, int top) {
+-        int[] min = WorldBlocks.of(structure.minLocation), max = WorldBlocks.of(structure.maxLocation);
+-        return walls(world, new int[]{min[0] + 1, bottom, min[2] + 1}, new int[]{max[0] - 1, top, max[2] - 1});
++    /** Around the tank's room. */
++    public static double walls(World world, SynchronizedTankData structure) {
++        int[] floor = WorldBlocks.of(structure.renderLocation);
++        return walls(world, new int[]{floor[0] + 1, floor[1], floor[2] + 1}, new int[]{floor[0] + structure.volLength - 2, floor[1] + structure.volHeight - 3, floor[2] + structure.volWidth - 2});
+@@ -82,18 +69,2 @@
+-    /** Around the room of a structure that is a box. */
+-    public static double walls(World world, SynchronizedData<?> structure) {
+-        return walls(world, structure, WorldBlocks.y(structure.minLocation) + 1, WorldBlocks.y(structure.maxLocation) - 1);
+-    }
+-
+-    public static double walls(World world, ReactorShape shape) {
+-        return walls(world, new int[]{shape.getMin(0) + 1, shape.getMin(1) + 1, shape.getMin(2) + 1}, new int[]{shape.getMax(0) - 1, shape.getMax(1) - 1, shape.getMax(2) - 1});
+-    }
+-
+-    public static void averageWalls(World world, SynchronizedData<?> structure) {
+-        if (structure instanceof Structure) ((Structure) structure).nin$getFactors()[WALLS] = walls(world, structure);
+-    }
+-
+-    /** Those around the rooms under and over the height, whose blocks are the ceiling of the one and the floor of the other. */
+-    public static void averageRooms(World world, SynchronizedData<?> structure, int between) {
+-        double[] factors = ((Structure) structure).nin$getFactors();
+-        factors[LOWER] = walls(world, structure, WorldBlocks.y(structure.minLocation) + 1, between - 1);
+-        factors[UPPER] = walls(world, structure, between + 1, WorldBlocks.y(structure.maxLocation) - 1);
++    public static void averageWalls(World world, SynchronizedTankData structure) {
++        if (structure instanceof Structure) ((Structure) structure).nin$setWalls(walls(world, structure));
+@@ -125,10 +95,0 @@
+-    /** As many of the parts as theirs do the work of. */
+-    public static double count(World world, Iterable<Coord4D> parts, Class<? extends TileEntity> kind, boolean allowed) {
+-        double count = 0;
+-        for (Coord4D part : parts) {
+-            TileEntity tile = part.getTileEntity(world);
+-            if (kind.isInstance(tile)) count += Holding.factor(tile, allowed);
+-        }
+-        return count;
+-    }
+-

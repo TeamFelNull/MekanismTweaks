@@ -1,0 +1,28 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
+@@ -294 +294 @@
+-            return position.x == x && position.y == y && position.z == z;
++            return position.xCoord == x && position.yCoord == y && position.zCoord == z;
+@@ -543 +543 @@
+-            window = new Window(reach, directions, world, start.x, start.y, start.z, profile);
++            window = new Window(reach, directions, world, start.xCoord, start.yCoord, start.zCoord, profile);
+@@ -642,2 +642,2 @@
+-                ActiveSection section = window.section(position.x, position.y, position.z);
+-                if (section != null) section.remove(ActiveSection.slot(position.x, position.y, position.z), profile);
++                ActiveSection section = window.section(position.xCoord, position.yCoord, position.zCoord);
++                if (section != null) section.remove(ActiveSection.slot(position.xCoord, position.yCoord, position.zCoord), profile);
+@@ -682,3 +682,3 @@
+-                probe.x = x;
+-                probe.y = y;
+-                probe.z = z;
++                probe.xCoord = x;
++                probe.yCoord = y;
++                probe.zCoord = z;
+@@ -757 +757 @@
+-            return new Frame<>(candidate, pos, pos.x, pos.y, pos.z);
++            return new Frame<>(candidate, pos, pos.xCoord, pos.yCoord, pos.zCoord);
+@@ -767,2 +767,2 @@
+-                    if (Math.abs(pos.x - origin.x) <= originRange && Math.abs(pos.y - origin.y) <= originRange
+-                            && Math.abs(pos.z - origin.z) <= originRange) nearby.add(start);
++                    if (Math.abs(pos.xCoord - origin.xCoord) <= originRange && Math.abs(pos.yCoord - origin.yCoord) <= originRange
++                            && Math.abs(pos.zCoord - origin.zCoord) <= originRange) nearby.add(start);

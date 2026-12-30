@@ -1,0 +1,6 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -71,2 +71,3 @@
+     "cofh.holding.tile.GeneratorsMultiblockTile",
++    "cofh.holding.tile.HeatTransmitterTile",
+     "cofh.holding.tile.InductionCellTile",

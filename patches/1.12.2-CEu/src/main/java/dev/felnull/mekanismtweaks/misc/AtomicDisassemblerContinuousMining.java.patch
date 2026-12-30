@@ -1,0 +1,202 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
+@@ -5 +5,5 @@
+-import mekanism.api.energy.IEnergizedItem;
++import it.unimi.dsi.fastutil.doubles.DoubleArrayList;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
++import mekanism.api.energy.IEnergyContainer;
++import mekanism.common.util.StorageUtils;
+@@ -10,2 +14,3 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.network.play.server.SPacketEffect;
+ import net.minecraft.util.math.BlockPos;
+@@ -23,2 +28,3 @@
+ import java.util.function.BooleanSupplier;
++import java.util.function.DoubleFunction;
+ 
+@@ -28,2 +34,3 @@
+     private static final Map<EntityPlayerMP, Burst> bursts = new WeakHashMap<>();
++    private static final ThreadLocal<Burst> mining = new ThreadLocal<>();
+ 
+@@ -39 +46,7 @@
+-        private final MiningPower.BurstCharge charge = new MiningPower.BurstCharge();
++        private IEnergyContainer energy;
++        private ItemStack tool;
++        private int limit;
++        private int successful;
++        private double paid;
++        private double veinEnergy;
++        private RayTraceResult hit;
+@@ -43 +56,4 @@
+-            charge.finish();
++            if (energy != null && successful > 0 && paid > 0) {
++                double extra = MiningPower.extraBurstCost(paid, successful, limit, energy.getEnergy());
++                if (extra > 0) energy.extract(extra, Action.EXECUTE, AutomationType.MANUAL);
++            }
+@@ -47,2 +63,6 @@
+             spent = 0;
++            successful = 0;
++            paid = 0;
++            energy = null;
++            tool = null;
+         }
+@@ -50,14 +69,0 @@
+-    }
+-
+-    public static void finishPreviousTick(EntityPlayerMP player) {
+-        Burst burst = bursts.get(player);
+-        if (burst != null) burst.reset(player.world.getTotalWorldTime());
+-    }
+-
+-    public static boolean measureHarvest(EntityPlayerMP player, BooleanSupplier original) {
+-        Burst burst = bursts.get(player);
+-        ItemStack stack = player.getHeldItemMainhand();
+-        int limit = limit(stack);
+-        if (burst == null || burst.tick != player.world.getTotalWorldTime() || limit <= 1 || player.isCreative()) return original.getAsBoolean();
+-        IEnergizedItem tool = (IEnergizedItem) stack.getItem();
+-        return burst.charge.measure(stack, limit, () -> tool.getEnergy(stack), stored -> tool.setEnergy(stack, stored), original);
+@@ -73,2 +79,58 @@
+             burst.mined = limit;
++            burst.eye = player.getPositionEyes(1);
++            burst.eyeWorld = player.world;
++        }
++    }
++
++    public static void finishPreviousTick(EntityPlayerMP player) {
++        Burst burst = bursts.get(player);
++        if (burst != null) burst.reset(player.world.getTotalWorldTime());
++    }
++
++    public static void excludeVeinEnergy(double energy) {
++        Burst burst = mining.get();
++        if (burst != null) burst.veinEnergy += energy;
++    }
++
++    public static RayTraceResult burstHit(BlockPos pos) {
++        Burst burst = mining.get();
++        RayTraceResult hit = burst == null ? null : burst.hit;
++        return hit != null && pos.equals(hit.getBlockPos()) ? hit : null;
++    }
++
++    public static boolean firstHarvest(EntityPlayerMP player, BlockPos pos, BooleanSupplier harvest) {
++        Burst burst = bursts.get(player);
++        if (burst == null || burst.working || burst.tick != player.world.getTotalWorldTime() || burst.successful != 0) return harvest.getAsBoolean();
++        ItemStack tool = player.getHeldItemMainhand();
++        int limit = limit(tool);
++        if (limit <= 1 || player.isCreative() || burst.mined != limit) return harvest.getAsBoolean();
++        IBlockState state = player.world.getBlockState(pos);
++        double work = work(player, tool, state, pos);
++        if (work > 1 || !bindEnergy(burst, tool, limit)) return harvest.getAsBoolean();
++        return measureHarvest(burst, work, harvest);
++    }
++
++    private static boolean bindEnergy(Burst burst, ItemStack tool, int limit) {
++        if (burst.tool != null) return burst.tool == tool;
++        burst.energy = StorageUtils.getEnergyContainer(tool, 0);
++        if (burst.energy == null) return false;
++        burst.tool = tool;
++        burst.limit = limit;
++        return true;
++    }
++
++    private static boolean measureHarvest(Burst burst, double work, BooleanSupplier harvest) {
++        double stored = burst.energy.getEnergy();
++        burst.veinEnergy = 0;
++        Burst previous = mining.get();
++        mining.set(burst);
++        try {
++            if (!harvest.getAsBoolean()) return false;
++            burst.paid += Math.max(0, stored - burst.energy.getEnergy() - burst.veinEnergy);
++            burst.successful++;
++            burst.spent += work;
++            return true;
++        } finally {
++            if (previous == null) mining.remove();
++            else mining.set(previous);
+         }
+@@ -98,2 +160,3 @@
+         if (reach <= 0 || burst.mined >= limit) return;
++        if (!bindEnergy(burst, stack, limit)) return;
+         float previousYaw = player.rotationYaw, previousPitch = player.rotationPitch;
+@@ -107,3 +170,14 @@
+-        double distance = movement.length();
+-        boolean swept = turn != 0 || tilt != 0 || distance != 0;
+-        int samples = MiningAim.samples(turn, tilt, distance, requested, limit, burst.traced);
++        boolean swept = turn != 0 || tilt != 0 || movement.lengthSquared() != 0;
++        int available = Math.max(256, limit) - burst.traced;
++        if (available <= 0) return;
++        DoubleArrayList path = null;
++        if (swept) {
++            path = new DoubleArrayList();
++            if (available > 1) {
++                DoubleFunction<Vec3d> tip = time -> previousEye.add(movement.scale(time))
++                        .add(Vec3d.fromPitchYaw((float) (fromPitch + tilt * time), (float) (fromYaw + turn * time)).scale(reach));
++                traceSweep(path, tip, 0, tip.apply(0), 1, tip.apply(1), available - 1);
++            }
++            path.add(1);
++        }
++        int stationarySamples = Math.min(available, requested);
+@@ -112 +186,2 @@
+-            for (int i = 0; i < samples && burst.mined < limit && player.world == world && player.getHeldItemMainhand() == stack; i++) {
++            for (int i = 0; i < (path == null ? stationarySamples : path.size()) && burst.mined < limit
++                    && player.world == world && player.getHeldItemMainhand() == stack; i++) {
+@@ -114 +189 @@
+-                float fraction = (i + 1F) / samples;
++                float fraction = path == null ? 1F : (float) path.getDouble(i);
+@@ -122 +197,2 @@
+-                if (!mined && !swept || player.rotationYaw != yaw || player.rotationPitch != pitch) break;
++                if (player.rotationYaw != yaw || player.rotationPitch != pitch || !mined && path == null) break;
++                if (mined && path != null && path.size() < available) path.add(fraction);
+@@ -130,2 +206,32 @@
+         }
++    }
++
++    private static void traceSweep(DoubleArrayList path, DoubleFunction<Vec3d> tip, double start, Vec3d from, double end, Vec3d to, int limit) {
++        if (path.size() >= limit) return;
++        double middle = (start + end) / 2;
++        Vec3d midpoint = tip.apply(middle);
++        // Walk curved sweeps in voxel order, approximating the arc only within a fraction of a block.
++        if (midpoint.squareDistanceTo(from.add(to).scale(0.5)) > 1D / 64) {
++            traceSweep(path, tip, start, from, middle, midpoint, limit);
++            traceSweep(path, tip, middle, midpoint, end, to, limit);
++            return;
++        }
++        Vec3d delta = to.subtract(from);
++        double dx = 1 / Math.abs(delta.x), dy = 1 / Math.abs(delta.y), dz = 1 / Math.abs(delta.z);
++        double x = firstBoundary(from.x, delta.x), y = firstBoundary(from.y, delta.y), z = firstBoundary(from.z, delta.z);
++        double cellStart = 0;
++        while (cellStart < 1 && path.size() < limit) {
++            double next = Math.min(1, Math.min(x, Math.min(y, z)));
++            if (next > cellStart) path.add(start + (end - start) * (cellStart + next) / 2);
++            if (x == next) x += dx;
++            if (y == next) y += dy;
++            if (z == next) z += dz;
++            cellStart = next;
++        }
++    }
++
++    private static double firstBoundary(double position, double delta) {
++        if (delta == 0) return Double.POSITIVE_INFINITY;
++        double boundary = delta > 0 ? Math.floor(position) + 1 : Math.ceil(position) - 1;
++        return (boundary - position) / delta;
+     }
+@@ -146,3 +252,10 @@
+-        player.interactionManager.onBlockClicked(pos, hit.sideHit);
+-        if (world.getBlockState(pos) == state) return false;
+-        BlockBreakEffects.show(player, pos, state);
++        burst.hit = hit;
++        try {
++            if (!measureHarvest(burst, work, () -> {
++                player.interactionManager.onBlockClicked(pos, hit.sideHit);
++                return world.getBlockState(pos) != state;
++            })) return false;
++        } finally {
++            burst.hit = null;
++        }
++        if (!MekanismTweaks.enableGabaAna) player.connection.sendPacket(new SPacketEffect(2001, pos, Block.getStateId(state), false));
+@@ -150 +262,0 @@
+-        burst.spent += work;
+@@ -163 +275 @@
+-        return ((IEnergizedItem) stack.getItem()).getEnergy(stack) >= ((MiningTool) stack.getItem()).nin$breakEnergy(player, stack, state, pos);
++        return StorageUtils.getStoredEnergy(stack) >= ((MiningTool) stack.getItem()).nin$breakEnergy(player, stack, state, pos);

@@ -1,0 +1,50 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/LargeTankGauges.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/LargeTankGauges.java
+@@ -5 +4,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -10,5 +8,0 @@
+-import mekanism.common.content.boiler.SynchronizedBoilerData;
+-import mekanism.common.tile.TileEntityBoilerCasing;
+-import mekanism.common.tile.TileEntityMultiblock;
+-import mekanism.generators.common.content.turbine.SynchronizedTurbineData;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
+@@ -54,39 +47,0 @@
+-
+-@Mixin(value = TileEntityBoilerCasing.class, remap = false)
+-abstract class LargeBoilerGauges extends TileEntityMultiblock<SynchronizedBoilerData> {
+-
+-    @Shadow public int clientWaterCapacity, clientSteamCapacity;
+-
+-    LargeBoilerGauges() {
+-        super(null);
+-    }
+-
+-    @Expression("? * ? / ?")
+-    @ModifyExpressionValue(method = "getScaledWaterLevel", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int scaleLargeWater(int level, int i) {
+-        return (int) ((long) structure.waterStored.amount * i / clientWaterCapacity);
+-    }
+-
+-    @Expression("? * ? / ?")
+-    @ModifyExpressionValue(method = "getScaledSteamLevel", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int scaleLargeSteam(int level, int i) {
+-        return (int) ((long) structure.steamStored.amount * i / clientSteamCapacity);
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityTurbineCasing.class, remap = false)
+-abstract class LargeTurbineGauge extends TileEntityMultiblock<SynchronizedTurbineData> {
+-
+-    LargeTurbineGauge() {
+-        super(null);
+-    }
+-
+-    @Expression("? * ? / ?")
+-    @ModifyExpressionValue(method = "getScaledFluidLevel", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int scaleLarge(int level, int i) {
+-        return (int) ((long) structure.fluidStored.amount * i / structure.getFluidCapacity());
+-    }
+-
+-}

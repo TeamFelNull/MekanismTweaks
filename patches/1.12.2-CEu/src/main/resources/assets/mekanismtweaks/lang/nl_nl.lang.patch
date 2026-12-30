@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/nl_nl.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/nl_nl.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Renderinstellingen
++mekanismtweaks.module.fortune_level=Gelukniveau
++mekanismtweaks.module.luck_level=Visgelukniveau
++mekanismtweaks.module.frosting_radius=Bevriezingsstraal
++mekanismtweaks.module.counter_damage=Tegenaanvalsschade
++mekanismtweaks.module.attack_players=Val spelers aan
++mekanismtweaks.module.attack_hostile=Val vijandige wezens aan
++mekanismtweaks.module.attack_neutral=Val neutrale wezens aan
++mekanismtweaks.module.attack_friendly=Val vriendelijke wezens aan
++mekanismtweaks.module.attack_other=Val andere wezens aan
++mekanismtweaks.module.attack_nonliving=Val andere entiteiten aan
++mekanismtweaks.module.attack_delay=Aanvalsinterval

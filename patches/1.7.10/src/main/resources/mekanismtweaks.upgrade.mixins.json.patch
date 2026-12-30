@@ -1,0 +1,10 @@
+--- a/src/main/resources/mekanismtweaks.upgrade.mixins.json
++++ b/src/main/resources/mekanismtweaks.upgrade.mixins.json
+@@ -27,2 +27,3 @@
+     "machine.operational.AdvancedElectricMachine",
++    "machine.operational.BasicMachine",
+     "machine.operational.ChanceMachine",
+@@ -31 +31,0 @@
+-    "machine.operational.DoubleElectricMachine",
+@@ -34 +33,0 @@
+-    "machine.operational.OperationalMachine",

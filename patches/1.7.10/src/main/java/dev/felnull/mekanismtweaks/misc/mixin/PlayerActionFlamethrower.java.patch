@@ -1,0 +1,24 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionFlamethrower.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionFlamethrower.java
+@@ -10 +10 @@
+-import net.minecraft.block.state.IBlockState;
++import net.minecraft.block.Block;
+@@ -13 +12,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -30 +29 @@
+-        return isRemote || !nin$canBreak(((Entity) (Object) this).world, block.getPos());
++        return isRemote || !nin$canBreak(((Entity) (Object) this).worldObj, block.xCoord, block.yCoord, block.zCoord);
+@@ -33,3 +32,3 @@
+-    @WrapOperation(method = "calculateVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockState(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)Z", remap = true))
+-    private boolean setFireOnlyWhereOwnerBreaks(World instance, BlockPos pos, IBlockState newState, Operation<Boolean> original) {
+-        return nin$canBreak(instance, pos) && original.call(instance, pos, newState);
++    @WrapOperation(method = "calculateVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlock(IIILnet/minecraft/block/Block;)Z", remap = true))
++    private boolean setFireOnlyWhereOwnerBreaks(World instance, int x, int y, int z, Block block, Operation<Boolean> original) {
++        return nin$canBreak(instance, x, y, z) && original.call(instance, x, y, z, block);
+@@ -39 +38 @@
+-    private boolean nin$canBreak(World world, BlockPos pos) {
++    private boolean nin$canBreak(World world, int x, int y, int z) {
+@@ -41 +40,2 @@
+-        return !MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(world, pos, world.getBlockState(pos), (EntityPlayer) owner));
++        BlockEvent.BreakEvent event = new BlockEvent.BreakEvent(x, y, z, world, world.getBlock(x, y, z), world.getBlockMetadata(x, y, z), (EntityPlayer) owner);
++        return !MinecraftForge.EVENT_BUS.post(event);

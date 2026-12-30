@@ -1,0 +1,120 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -8,3 +8,7 @@
+ import dev.felnull.mekanismtweaks.misc.Ikistep;
++import dev.felnull.mekanismtweaks.misc.Lightning;
++import dev.felnull.mekanismtweaks.misc.MiningEffects;
++import dev.felnull.mekanismtweaks.misc.OreVisualScan;
+ import dev.felnull.mekanismtweaks.misc.PickBlockMessage;
++import dev.felnull.mekanismtweaks.module.MekanismTextureTweaks;
+ import dev.felnull.mekanismtweaks.module.Magnet;
+@@ -14,2 +18,3 @@
+ import net.minecraftforge.fml.common.FMLCommonHandler;
++import net.minecraftforge.fml.common.Loader;
+ import net.minecraftforge.fml.common.Mod;
+@@ -26,2 +31,3 @@
+ import net.minecraftforge.fml.relauncher.Side;
++import zone.rong.mixinbooter.IEarlyMixinLoader;
+ 
+@@ -30,2 +36,4 @@
+ import java.util.Arrays;
++import java.util.Collections;
++import java.util.List;
+ import java.util.Map;
+@@ -36 +44 @@
+-public class MekanismTweaks implements IFMLLoadingPlugin {
++public class MekanismTweaks implements IFMLLoadingPlugin, IEarlyMixinLoader {
+@@ -56 +64,2 @@
+-    public static int maxOperationsFactory;
++    public static int maxOperationsVoidMineralExcavator;
++    public static int maxOperationsRecipe;
+@@ -58 +66,0 @@
+-    public static int maxOperationsOther;
+@@ -105,2 +113,3 @@
+     public static int atomicDisassemblerNeighborRange;
++    public static int atomicDisassemblerMiningRange;
+     public static boolean atomicDisassemblerUnifiedVeinCalc;
+@@ -152,3 +161,5 @@
+         if (!event.getModID().equals("mekanismtweaks")) return;
++        boolean previousRadialMenuTweaks = radialMenuTweaks, previousModuleTweakerTweaks = moduleTweakerTweaks;
+         loadConfig();
++        if ((radialMenuTweaks != previousRadialMenuTweaks || moduleTweakerTweaks != previousModuleTweakerTweaks) && FMLCommonHandler.instance().getSide().isClient()) MekanismTextureTweaks.refresh();
+         ServerSettings.apply(); // Still the server's over this client's own while it plays on one.
+@@ -168 +179,3 @@
+-                        "Disabled, at most 1 operation per tick. Restart to apply.");
++                        "Maximum ThreadUpgrades installed in a large machines is set by multiblock/MAXThreadUpgrade in MekanismMultiblockMachine.cfg.\n" +
++                        "Overrides mekce/MAX*Upgrade, MAX*UpgradeSize, EnableUpgradeConfigure and Maximumspeedmultiplierforsomemachines in MekanismCE.cfg.\n" +
++                        "Disabled, follow CEu settings. Restart to apply.");
+@@ -202,2 +215,2 @@
+-                "When secondary fuel is insufficient, machines operate using unconverted gas and infuse items or gas in gastanks.\n" +
+-                        "Disabled, convert one item per tick as in Mekanism.");
++                "When secondary fuel is insufficient, machines operate using unconverted gas and infuse items or liquid/gas in liquid/gas tanks.\n" +
++                        "Disabled, convert as set by general/BulkSlotItemConversion in Mekanism.cfg.");
+@@ -213,2 +226,4 @@
+-        maxOperationsFactory = config.getInt("MaxOperationsFactory", category, 4096, 1, Integer.MAX_VALUE / 20,
+-                "Maximum operations per Factory lane per tick.");
++        maxOperationsVoidMineralExcavator = config.getInt("MaxOperationsVoidMineralExcavator", category, 4096, 1, Integer.MAX_VALUE / 20,
++                "Maximum void ore mining operations per Void Mineral Excavator per tick.");
++        maxOperationsRecipe = config.getInt("MaxOperationsRecipe", category, 4096, 1, Integer.MAX_VALUE / 20,
++                "Maximum recipe batches per machine per tick, at most slot-limit operations per batch.");
+@@ -217,2 +231,0 @@
+-        maxOperationsOther = config.getInt("MaxOperationsOther", category, 4096, 1, Integer.MAX_VALUE / 20,
+-                "Maximum operations per other supported machine per tick.");
+@@ -285 +298 @@
+-                "Allow Holding on Fusion Reactor Controller, multiplying fuel tanks and maximum configurable injection rate.");
++                "Allow Holding on Fusion Reactor Controller and Naquadah Reactor Controller, multiplying fuel tanks and maximum configurable injection rate.");
+@@ -331 +344 @@
+-                "Relieve Fusion Reactor of shape restrictions to allow any sealed shape forming the plasma to fit the largest inscribed sphere, scaling fuel tanks, maximum configurable injection rate and plasma heat capacity with plasma volume, heat transfer with internal surface area, and water, steam and energy capacities with housing blocks, with also Reactor Controller and Laser Focus Matrix placeable anywhere on the faces in any direction, scaling display gauges with the two-tick average of configured injection rate or actual burn rate.\n" +
++                "Relieve Fusion Reactor and Naquadah Reactor of shape restrictions to allow any sealed shape forming the plasma to fit the largest inscribed sphere, scaling fuel tanks, maximum configurable injection rate and plasma heat capacity with plasma volume, heat transfer with internal surface area, and water, steam and energy capacities with housing blocks, with also Reactor Controller and Laser Focus Matrix placeable anywhere on the faces in any direction, scaling display gauges with the two-tick average of configured injection rate or actual burn rate.\n" +
+@@ -345,2 +358,2 @@
+-                "Atomic Disassembler mines veins as its user, with its enchantments.\n" +
+-                        "Disabled, mines veins except origins bypassing protection and without enchantments as in Mekanism.");
++                "Atomic Disassembler and Meka-Tool mine veins as their user, with their enchantments.\n" +
++                        "Disabled, mine veins except origins bypassing protection and without enchantments as in Mekanism.");
+@@ -357 +370,4 @@
+-                        "The maximum blocks per vein and the reach of vein mining are set by general/DisassemblerMiningCount and general/DisassemblerMiningRange in mekanism.cfg.");
++                        "The maximum blocks per vein is set by general/DisassemblerMiningCount in mekanism.cfg.");
++        atomicDisassemblerMiningRange = config.getInt("AtomicDisassemblerMiningRange", category, 10, 1, Integer.MAX_VALUE,
++                "How far from the origin Atomic Disassembler can form veins.\n" +
++                        "Incidentally, general/DisassemblerVeinMiningMode in mekanism.cfg now defaults to true and Extended Vein has been restored, so Atomic Disassembler can mine veins in new worlds as in Mekanism 1.12.2 (set to true in existing worlds).");
+@@ -364 +380 @@
+-                "Enable GabaAna features for Atomic Disassembler.\n" +
++                "Enable GabaAna features for Atomic Disassembler and Meka-Tool.\n" +
+@@ -367 +383 @@
+-                "Atomic Disassembler forms veins by recursively chaining neighboring blocks.\n" +
++                "Atomic Disassembler and Meka-Tool form veins by recursively chaining neighboring blocks.\n" +
+@@ -394 +410 @@
+-                "Free Runners use energy for the actual fall damage: less with Protection enchantments and Resistance, and none with creative flight capability.\n" +
++                "Free Runners and MekaSuit Boots use energy for the actual fall damage: less with Protection enchantments and Resistance, and none with creative flight capability.\n" +
+@@ -397 +413 @@
+-                "Enable Ikistep features for Free Runners.\n" +
++                "Enable Ikistep features for Free Runners and Hydraulic Propulsion Unit.\n" +
+@@ -403,2 +419,2 @@
+-                "When several places fit a step up, Free Runners land at the hill's bottom.\n" +
+-                        "Disabled, lands on the highest like treetops, as in IkisugiStepUp. Configurable on each client.");
++                "When several places fit a step up, Ikistep lands at the hill's bottom.\n" +
++                        "Disabled, lands on the highest like treetops, as in IkisugiStepUp. Configurable on each client.");
+@@ -505,2 +521,3 @@
+     public void preInit(FMLPreInitializationEvent event) {
++        if (event.getSide().isClient()) MekanismTextureTweaks.register();
+         if (enableMiscFeatures && enableAdditionalBlockTags) AdditionalBlockTags.register();
+@@ -514,3 +531,9 @@
+         network.registerMessage(AtomicDisassemblerContinuousMining.Message.class, AtomicDisassemblerContinuousMining.Message.class, id++, Side.SERVER);
++        network.registerMessage(MiningEffects.Particles.Handler.class, MiningEffects.Particles.class, id++, Side.CLIENT);
+         network.registerMessage(Magnet.Pulled.class, Magnet.Pulled.class, id++, Side.CLIENT);
++        network.registerMessage(Lightning.Message.Handler.class, Lightning.Message.class, id++, Side.CLIENT);
++        if (Loader.isModLoaded("moremekasuitmodules")) {
++            network.registerMessage(OreVisualScan.Message.Handler.class, OreVisualScan.Message.class, id++, Side.CLIENT);
++            network.registerMessage(OreVisualScan.Mined.Handler.class, OreVisualScan.Mined.class, id++, Side.CLIENT);
++        }
+     }
+@@ -547,2 +570,9 @@
+     @Override
++    public List<String> getMixinConfigs() {
++        // MoreMekaSuitModules 1.3.0 ships its early config but omits the loader from the jar manifest.
++        String config = "mixins.moremekasuitmodules.json";
++        return getClass().getClassLoader().getResource(config) == null ? Collections.emptyList() : Collections.singletonList(config);
++    }
++
++    @Override
+     public String getModContainerClass() {

@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/ElectricBow.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/ElectricBow.java
+@@ -7 +6,0 @@
+-import mekanism.common.util.ItemDataUtils;
+@@ -21 +20 @@
+-        EnchantmentEffect.enchantArrow(arrow, itemstack, ItemDataUtils.getBoolean(itemstack, "fireState") ? 1 : 0);
++        EnchantmentEffect.enchantArrow(arrow, itemstack, ((ItemElectricBow) (Object) this).getFireState(itemstack) ? 1 : 0);

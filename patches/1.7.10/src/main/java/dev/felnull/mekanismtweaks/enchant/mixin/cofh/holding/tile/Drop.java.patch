@@ -1,0 +1,58 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
+@@ -3 +3 @@
+-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -4,2 +4,3 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.Holding;
+@@ -10,2 +11,2 @@
+-import mekanism.common.tile.TileEntityPersonalChest;
+-import net.minecraft.block.state.IBlockState;
++import mekanism.generators.common.block.BlockGenerator;
++import net.minecraft.entity.player.EntityPlayer;
+@@ -13,3 +14,2 @@
+-import net.minecraft.tileentity.TileEntity;
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.world.IBlockAccess;
++import net.minecraft.util.MovingObjectPosition;
++import net.minecraft.world.World;
+@@ -25,10 +25,3 @@
+-    @Inject(method = "getDropItem", at = @At(value = "INVOKE", target = "Lmekanism/common/base/ITierItem;setBaseTier(Lnet/minecraft/item/ItemStack;Lmekanism/common/tier/BaseTier;)V", shift = At.Shift.AFTER))
+-    private void dropHolding(IBlockState state, IBlockAccess world, BlockPos pos, CallbackInfoReturnable<ItemStack> cir, @Local(ordinal = 0) ItemStack itemStack) {
+-        Holding.dropHolding(world.getTileEntity(pos), itemStack);
+-    }
+-
+-    @ModifyReturnValue(method = "getDropItem", at = @At("RETURN"))
+-    private ItemStack dropChestHolding(ItemStack original, IBlockState state, IBlockAccess world, BlockPos pos) {
+-        TileEntity tile = world.getTileEntity(pos);
+-        if (tile instanceof TileEntityPersonalChest) Holding.dropHolding(tile, original); // Its items are not limited, and it has no tier to set.
+-        return original;
++    @Inject(method = "getPickBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;setTagCompound(Lnet/minecraft/nbt/NBTTagCompound;)V", shift = At.Shift.AFTER, remap = true))
++    private void dropHolding(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player, CallbackInfoReturnable<ItemStack> cir, @Local ItemStack itemStack) {
++        Holding.dropHolding(world.getTileEntity(x, y, z), itemStack);
+@@ -39 +31,0 @@
+-/** Mekanism sets the tier on the drop through the item's class here. */
+@@ -43,3 +35,4 @@
+-    @Inject(method = "getDropItem", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemBlockBasic;setBaseTier(Lnet/minecraft/item/ItemStack;Lmekanism/common/tier/BaseTier;)V", shift = At.Shift.AFTER))
+-    private void dropHolding(IBlockState state, IBlockAccess world, BlockPos pos, CallbackInfoReturnable<ItemStack> cir, @Local(ordinal = 0) ItemStack ret) {
+-        Holding.dropHolding(world.getTileEntity(pos), ret);
++    @ModifyExpressionValue(method = "getPickBlock", at = @At(value = "NEW", target = "net/minecraft/item/ItemStack"))
++    private ItemStack dropHolding(ItemStack ret, @Local(argsOnly = true) World world, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
++        Holding.dropHolding(world.getTileEntity(x, y, z), ret);
++        return ret;
+@@ -48 +41,13 @@
+ }
++
++@RequiresMod("mekanismgenerators")
++@Mixin(value = BlockGenerator.class, remap = false)
++class DropGenerator {
++
++    @ModifyExpressionValue(method = "getPickBlock", at = @At(value = "NEW", target = "net/minecraft/item/ItemStack"))
++    private ItemStack dropHolding(ItemStack itemStack, @Local(argsOnly = true) World world, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
++        Holding.dropHolding(world.getTileEntity(x, y, z), itemStack);
++        return itemStack;
++    }
++
++}

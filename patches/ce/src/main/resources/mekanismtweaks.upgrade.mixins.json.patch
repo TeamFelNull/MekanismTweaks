@@ -1,0 +1,13 @@
+--- a/src/main/resources/mekanismtweaks.upgrade.mixins.json
++++ b/src/main/resources/mekanismtweaks.upgrade.mixins.json
+@@ -10,2 +10,3 @@
+   "mixins": [
++    "DimensionalStabilizerEnergy",
+     "EnumUpgrade",
+@@ -24,3 +25,6 @@
+     "machine.MaxOperationsExpScaled",
++    "machine.MaxOperationsExpScaledCentrifuge",
++    "machine.MaxOperationsExpScaledPigmentMixer",
+     "machine.MixinChargeUtils",
++    "machine.PigmentMachineSpeed",
+     "machine.operational.AdvancedElectricMachine",

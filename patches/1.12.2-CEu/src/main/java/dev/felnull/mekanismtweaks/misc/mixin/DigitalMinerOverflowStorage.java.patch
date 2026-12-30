@@ -1,0 +1,72 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
+@@ -6,2 +6,4 @@
+ import io.netty.buffer.ByteBuf;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
+ import mekanism.api.TileNetworkList;
+@@ -8 +10,2 @@
+-import mekanism.client.gui.GuiDigitalMiner;
++import mekanism.client.gui.machine.GuiDigitalMiner;
++import mekanism.client.gui.warning.WarningTracker.WarningType;
+@@ -10 +13,2 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
++import mekanism.common.util.InventoryUtils;
+@@ -12 +15,0 @@
+-import net.minecraft.client.resources.I18n;
+@@ -22 +24,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArgs;
+@@ -25 +26,0 @@
+-import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
+@@ -44 +45 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;canFunction(Lnet/minecraft/tileentity/TileEntity;)Z"))
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;canFunction(Lnet/minecraft/tileentity/TileEntity;)Z"))
+@@ -47,5 +48,2 @@
+-        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
+-        if (!Temp.isInjecting.get()) nin$overflow.drain(miner);
+-        if (nin$overflow.isEmpty()) return canFunction;
+-        miner.setActive(false);
+-        return false;
++        if (!Temp.isInjecting.get()) nin$drainOverflow();
++        return canFunction && nin$overflow.isEmpty();
+@@ -54 +52,18 @@
+-    @Inject(method = "readFromNBT", at = @At("RETURN"), remap = true)
++    @Override
++    public void nin$drainOverflow() {
++        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
++        miner.runContainerTransaction(() -> {
++            if (nin$overflow.drain(stack -> InventoryUtils.insertItem(miner.getMiningOutputSlots(), stack, Action.EXECUTE, AutomationType.INTERNAL))) miner.markDirty();
++        });
++    }
++
++    @ModifyExpressionValue(method = "add", at = @At(value = "INVOKE", target = "Lmekanism/common/util/InventoryUtils;insertItem(Ljava/util/List;Lnet/minecraft/item/ItemStack;Lmekanism/api/Action;Lmekanism/api/AutomationType;)Lnet/minecraft/item/ItemStack;"))
++    private ItemStack keepRemainder(ItemStack remainder) {
++        if (!remainder.isEmpty()) {
++            nin$overflow.store(remainder);
++            ((TileEntityDigitalMiner) (Object) this).markDirty();
++        }
++        return remainder;
++    }
++
++    @Inject(method = "readCustomNBT", at = @At("RETURN"))
+@@ -59,3 +74,3 @@
+-    @Inject(method = "writeToNBT", at = @At("RETURN"), remap = true)
+-    private void writeOverflow(NBTTagCompound tag, CallbackInfoReturnable<NBTTagCompound> cir) {
+-        nin$overflow.write(cir.getReturnValue());
++    @Inject(method = "writeCustomNBT", at = @At("RETURN"))
++    private void writeOverflow(NBTTagCompound tag, CallbackInfo ci) {
++        nin$overflow.write(tag);
+@@ -102,7 +117,5 @@
+-    @ModifyArgs(method = "drawGuiContainerForegroundLayer", remap = true, at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 2))
+-    private void showOverflow(Args args) {
+-        DigitalMinerOverflow.Holder miner = (DigitalMinerOverflow.Holder) ((GuiDigitalMiner) (Object) this).getTileEntity();
+-        if (miner.nin$hasClientOverflow()) {
+-            args.set(0, I18n.format("mekanismtweaks.digitalMiner.outputFull"));
+-            args.set(3, 0xFF5555);
+-        }
++    @Inject(method = "addGuiElements", at = @At("RETURN"))
++    private void showOverflow(CallbackInfo ci) {
++        GuiDigitalMiner gui = (GuiDigitalMiner) (Object) this;
++        DigitalMinerOverflow.Holder miner = (DigitalMinerOverflow.Holder) gui.getTileEntity();
++        gui.trackWarning(WarningType.NO_SPACE_IN_OUTPUT, miner::nin$hasClientOverflow);

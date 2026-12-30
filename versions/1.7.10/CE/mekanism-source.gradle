@@ -1,0 +1,78 @@
+// Mekanism's own source, for reading: resolved as a dependency (a GitHub archive, kept in Gradle's cache), unpacked by
+// the Gradle sync into build/rfg/mekanism-src and indexed by the IDE without being compiled into the mod.
+// The including build sets ext.mekanismSourceRevision to the commit (or tag) of github.com/mekanism/Mekanism, and
+// ext.mekanismSourceRepository to the GitHub repository when it is another one (a fork, as Mekanism CE).
+
+def revision = project.ext.mekanismSourceRevision
+def repository = project.ext.has('mekanismSourceRepository') ? project.ext.mekanismSourceRepository : 'mekanism/Mekanism'
+
+repositories {
+    ivy {
+        name = 'Mekanism GitHub source'
+        url = "https://github.com/${repository}/archive/"
+        patternLayout {
+            artifact '[revision].[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeGroup 'mekanism.github.source' }
+    }
+}
+
+configurations {
+    mekanismSource {
+        canBeConsumed = false
+        canBeResolved = true
+    }
+}
+
+dependencies {
+    mekanismSource "mekanism.github.source:Mekanism:${revision}@zip"
+}
+
+def mekanismSourceDir = layout.buildDirectory.dir('rfg/mekanism-src/java')
+
+tasks.register('prepareMekanismSource') {
+    description = 'Unpacks the source of the Mekanism the mod builds against, for the IDE to read.'
+    group = 'IDE'
+    inputs.files configurations.mekanismSource
+    outputs.dir mekanismSourceDir
+    doLast {
+        def target = mekanismSourceDir.get().asFile
+        delete target
+        target.mkdirs()
+        // The archive's own top folder and src/main/java (or src/api/java) are left off the paths.
+        ant.unzip(src: configurations.mekanismSource.singleFile, dest: target) {
+            patternset {
+                include name: '*/src/main/java/**'
+                include name: '*/src/api/java/**'
+            }
+            mapper(type: 'regexp', from: '^[^/]+/src/(main|api)/java/(.+)$', to: '\\2')
+        }
+    }
+}
+
+// Indexed by the IDE, never compiled.
+sourceSets {
+    modReference {
+        java.srcDir mekanismSourceDir
+        resources.setSrcDirs([])
+        compileClasspath += sourceSets.main.compileClasspath
+    }
+}
+
+tasks.named('compileModReferenceJava') {
+    enabled = false
+}
+
+// Minecraft's shaders in RFG's sources are not indexed: the GLSL plugin makes new element types each time it indexes
+// them, and the IDE indexes again whenever a plugin is reloaded, until it runs out of them (it then needs a restart).
+plugins.withId('idea') {
+    idea.module.excludeDirs += file("${layout.buildDirectory.get().asFile}/rfg/minecraft-src/resources/assets/minecraft/shaders")
+}
+
+// Unpacked with the sync, so a newcomer needs only to open the project.
+rootProject.plugins.withId('org.jetbrains.gradle.plugin.idea-ext') {
+    idea.project.settings.taskTriggers {
+        afterSync tasks.named('prepareMekanismSource').get()
+    }
+}

@@ -1,0 +1,145 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -135,2 +135,3 @@
+     public static boolean enableExtendedModule;
++    public static boolean moduleTweakerTweaks;
+     public static int maxMiningSpeed;
+@@ -141,3 +142,11 @@
+     public static int veinSizePerRange;
++    public static boolean radialMenuTweaks;
+     public static int maxMagnet;
++    public static int energyUsageEntityDisplay;
++    public static int maxKillAura;
++    public static int energyUsageKillAura;
++    public static int maxXray;
++    public static int energyUsageXray;
++    public static int maxImpactWave;
++    public static int energyUsageImpactWave;
+     public static int maxAttack;
+@@ -152,2 +161,4 @@
+     public static int maxFortune;
++    public static int maxLooting;
++    public static int maxKnockback;
+     public static int maxFrostWalker;
+@@ -154 +165,2 @@
+-    public static int maxSoulSurfer;
++    public static int maxLuck;
++    public static int maxLure;
+@@ -158,2 +170,18 @@
+     public static int maxGeothermal;
++    public static int maxExecution;
++    public static int energyUsageExecution;
++    public static int maxCounterattack;
++    public static int energyUsageCounterattack;
++    public static int maxEnergyShield;
++    public static int maxPower;
++    public static int energyUsagePower;
++    public static int maxHP;
++    public static int energyUsageHP;
++    public static int maxEmergencyRescue;
++    public static int maxCooling;
++    public static int energyUsageCooling;
++    public static int maxChaosVortex;
++    public static int energyUsageChaosVortex;
++    public static int energyUsageHealthRegeneration;
++    public static int maxMultipleCatching;
+     public static boolean enableRenderTweaks;
+@@ -320 +348 @@
+-                        "Provides 4 pages per level for Personal Chest and Robit, and multiplies item/fluid/gas/energy/heat capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
++                        "Provides 4 pages per level for Personal Chest, Hybrid Storage and Robit, and multiplies item/fluid/gas/energy/heat capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
+@@ -328 +356 @@
+-                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Thermal Evaporation Plant, Fusion Reactor, Industrial Turbine, Thermoelectric Boiler, Fission Reactor, and Supercritical Phase Shifter.");
++                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Thermal Evaporation Plant, Fusion/Naquadah Reactor, Industrial Turbine, Thermoelectric Boiler, Fission Reactor, and Supercritical Phase Shifter.");
+@@ -400 +400 @@
+-                "Maximum step height multiplier while wearing Free Runners.\n" +
++                "Maximum step height multiplier for Free Runners and Hydraulic Propulsion Unit.\n" +
+@@ -496 +524 @@
+-                            "Disabled, installable up to the maximum enchantment level for enchanting modules, 8 for energy modules, and 4 or 5 for others as in Mekanism.");
++                            "Disabled, installable up to the maximum enchantment level for enchanting modules, 8 for energy modules, and 4 or 5 for others as in Mekanism, and mostly up to 10 or 64 for addon modules as in MekanismMoreMekaSuitModules.");
+@@ -497,2 +525,5 @@
+             config.getCategory(category).get("EnableExtendedModule").setRequiresMcRestart(true);
++            moduleTweakerTweaks = config.getBoolean("ModuleTweakerTweaks", category, true,
++                    "Tweak the Module Tweaker GUI with color-matched selection frames, cropped module icons, adaptive layouts, and remembering the last selected gear/module and scroll positions. Configurable on each client.");
++            config.local.add("ModuleTweakerTweaks");
+             maxMiningSpeed = moduleLimit("MaxMiningSpeed", 8, 8,
+@@ -517 +548,5 @@
+-                            "0 to not depend on range, replacing (range×VeinSizePerRange) with meka_tool/veinMiningMaxBlocks in MekanismMekaSuit.cfg and (range/2) with 1 as in Mekanism.");
++                            "0 to not depend on range, replacing (range×VeinSizePerRange) with general/DisassemblerMiningCount in mekanism.cfg and (range/2) with 1 as in Mekanism.");
++            radialMenuTweaks = config.getBoolean("RadialMenuTweaks", category, true,
++                    "Tweak the radial menus of Meka-Tool, Atomic Disassembler and Configurator with color-matched icons for existing modes, custom icons for Vein Mining off and the additional Blasting Power and Excavation Speed modes, and appropriate themed colors. Configurable on each client.");
++            config.local.add("RadialMenuTweaks");
++
+@@ -519,2 +554,18 @@
+                     "Maximum Magnetic Attraction Units installed in MekaSuit Boots, attracting pickups like items and experience in a second within a range of 2, 4, 8, 16, and 8×floor(units^2/8) beyond 4 units, keeping up with player speed.");
++            energyUsageEntityDisplay = config.getInt("EnergyUsageEntityDisplay", category, 250, 0, Integer.MAX_VALUE,
++                    "Energy usage per tick of Entity Display Box Unit is 250×range J as per Magnetic Attraction Units by default, with range extended up to 512.");
++            maxKillAura = moduleLimit("MaxKillAura", 8, Integer.MAX_VALUE,
++                    "Maximum Automatic Attack Units installed in MekaSuit Helmet, with 8×floor(units^2/8) range beyond 4 units, and 10, 5, 0, -1, -2, -3... attack delay beyond 5 units (negative ticks for multiple attacks).\n" +
++                            "Targets also include multipart entities like Ender Dragon, entities with health left like Target Dummy as living (but not broken Guardian Crystal) regardless of isEntityAlive, pets as their owners and projectiles as their shooters, while also adding dedicated targeting settings for neutral mobs and other entities.\n" +
++                            "In addition, attacks using the held item ignoring invulnerability time, without sweeping or durability loss but with energy usage, while also collecting pickups.");
++            energyUsageKillAura = config.getInt("EnergyUsageKillAura", category, 1000, 0, Integer.MAX_VALUE,
++                    "Energy usage per attack of Automatic Attack Units is 1000×distance^2×(damage per tick)^2 J as 10×(damage per tick)^2 times Teleportation Unit by default.");
++            maxXray = moduleLimit("MaxXray", 8, Integer.MAX_VALUE,
++                    "Maximum Ore Visual Enhancement Units installed in MekaSuit Helmet, doubling range per unit with 5s, 1s, 5, 0, -1, -2, -3... scan delay beyond 4 units (negative ticks for multiple Automatic Ore Mining).");
++            energyUsageXray = config.getInt("EnergyUsageXray", category, 1000, 0, Integer.MAX_VALUE,
++                    "Energy usage per scan of Ore Visual Enhancement Units is 1000×range^2 J as 10 times Teleportation Unit by default.");
++            maxImpactWave = moduleLimit("MaxImpactWave", 8, Integer.MAX_VALUE,
++                    "Maximum Impact Wave Units installed in MekaSuit Boots, adding 0.20 impact damage per fall distance and 5 impact radius and -5 trigger height per unit, with negative heights added to the fall distance.");
++            energyUsageImpactWave = config.getInt("EnergyUsageImpactWave", category, 1000, 0, Integer.MAX_VALUE,
++                    "Energy usage per impact of Impact Wave Units is 1000×(impact damage)×(impact radius)^2 J by default.");
+ 
+@@ -541 +592,5 @@
+-                    "Maximum Fortune Units installed in Meka-Tool, adding 1 Fortune level per unit.");
++                    "Maximum Ore Refinement Units installed in Meka-Tool, adding 1 Fortune level per unit.");
++            maxLooting = moduleLimit("MaxLooting", 16, Integer.MAX_VALUE,
++                    "Maximum Looting Amplification Units installed in Meka-Tool, adding 1 Looting level per unit.");
++            maxKnockback = moduleLimit("MaxKnockback", 16, Integer.MAX_VALUE,
++                    "Maximum Knockback Control Units installed in Meka-Tool, adding 1 Knockback level per unit.");
+@@ -544,2 +599,5 @@
+-            maxSoulSurfer = moduleLimit("MaxSoulSurfer", 16, Integer.MAX_VALUE,
+-                    "Maximum Soul Surfer Units installed in MekaSuit Boots, adding 1 Soul Speed level per unit.");
++            maxLuck = moduleLimit("MaxLuck", 16, Integer.MAX_VALUE,
++                    "Maximum Underwater Collection Modules installed in Meka Fishing Rod, adding 1 Luck of the Sea level per unit.");
++            maxLure = moduleLimit("MaxLure", 16, Integer.MAX_VALUE,
++                    "Maximum Bait Modules installed in Meka Fishing Rod, reducing 100 wait ticks and speeding up casting by +50% per unit.\n" +
++                            "When the wait is 0 or less, up to |wait|+1 catches occur per tick depending on cast speed and position.");
+@@ -548 +606 @@
+-                            "Disabled, no energy usage as in Mekanism.");
++                            "Disabled, no energy usage as in Mekanism, or negligible energy usage as in MekanismMoreMekaSuitModules.");
+@@ -555 +613,35 @@
+-                    "Maximum Geothermal Generator Units installed in MekaSuit Pants, with 10×(temperature-300)×units J/t from the highest temperature among fluids, fire (500K), and the Nether (330K).");
++                    "Maximum Geothermal Generator Units installed in MekaSuit Pants, with 10.5×(temperature-300)×units J/t from the highest temperature among fluids, fire (500K), and the Nether (330K).\n" +
++                            "Incidentally, default values of Heat Generator in MekanismGenerators.cfg are restored to generate decent energy as in Mekanism 1.21.");
++            maxExecution = moduleLimit("MaxExecution", 16, Integer.MAX_VALUE,
++                    "Maximum Execution Units installed in Meka-Tool, adding +2% execution threshold per unit.");
++            energyUsageExecution = config.getInt("EnergyUsageExecution", category, 10000000, 0, Integer.MAX_VALUE,
++                    "Energy usage per kill of Execution Units is 10×(remaining health) MJ as 100 times MekaSuit damage absorption by default.");
++            maxCounterattack = moduleLimit("MaxCounterattack", 16, Integer.MAX_VALUE,
++                    "Maximum Counterattack Units installed in MekaSuit, reflecting +10% damage per unit.");
++            energyUsageCounterattack = config.getInt("EnergyUsageCounterattack", category, 100000, 0, Integer.MAX_VALUE,
++                    "Energy usage per reflection of Counterattack Units is 100×(reflected damage) kJ as per MekaSuit damage absorption by default.");
++            maxEnergyShield = moduleLimit("MaxEnergyShield", 16, Integer.MAX_VALUE,
++                    "Maximum Energy Shield Units installed in MekaSuit, doubling Draconic Evolution's Shield Capacity and Shield Recovery per unit.");
++
++            maxPower = moduleLimit("MaxPower", 64, Integer.MAX_VALUE,
++                    "Maximum Power Enhancement Units installed in MekaSuit, adding 1 attack damage and 1 attack speed per unit.");
++            energyUsagePower = config.getInt("EnergyUsagePower", category, 1000000, 0, Integer.MAX_VALUE,
++                    "Energy usage per hit of Power Enhancement Units is 1000×units kJ as 10 times MekaSuit damage absorption by default.");
++            maxHP = moduleLimit("MaxHP", 64, Integer.MAX_VALUE,
++                    "Maximum HP Enhancement Units installed in MekaSuit, adding 1 max health per unit.");
++            energyUsageHP = config.getInt("EnergyUsageHP", category, 10000, 0, Integer.MAX_VALUE,
++                    "Energy usage per tick of HP Enhancement Units is 10×units kJ by default.");
++            maxEmergencyRescue = moduleLimit("MaxEmergencyRescue", 64, Integer.MAX_VALUE,
++                    "Maximum Emergency Rescue Units installed in MekaSuit Helmet, storing 1 Totem of Undying effect per unit.");
++            maxCooling = moduleLimit("MaxCooling", 64, Integer.MAX_VALUE,
++                    "Maximum Cooling Unit Boosts installed in MekaSuit Bodyarmor, consuming 1 item cooldown tick per unit (allowing multiple uses within a tick).");
++            energyUsageCooling = config.getInt("EnergyUsageCooling", category, 100000, 0, Integer.MAX_VALUE,
++                    "Energy usage per tick of Cooling Unit Boosts is 100×(consumed ticks) kJ by default.");
++            maxChaosVortex = moduleLimit("MaxChaosVortex", 64, Integer.MAX_VALUE,
++                    "Maximum Chaos Vortex Stabilization Units installed in MekaSuit Bodyarmor, preventing 1 chaos crystal implosion per unit.");
++            energyUsageChaosVortex = config.getInt("EnergyUsageChaosVortex", category, 300000000, 0, Integer.MAX_VALUE,
++                    "Energy usage per stabilization of Chaos Vortex Stabilization Units is 3000×100kJ as chaos vortex's center damage times MekaSuit damage absorption by default.");
++            energyUsageHealthRegeneration = config.getInt("EnergyUsageHealthRegeneration", category, 1000000, 0, Integer.MAX_VALUE,
++                    "Energy usage per tick of Health Regeneration Units is 1000×(restored health) kJ as 10 times MekaSuit damage absorption by default.");
++            maxMultipleCatching = moduleLimit("MaxMultipleCatching", 64, Integer.MAX_VALUE,
++                    "Maximum Multiple Catching Modules installed in Meka Fishing Rod, with stack/64×units catches per fishing attempt.");

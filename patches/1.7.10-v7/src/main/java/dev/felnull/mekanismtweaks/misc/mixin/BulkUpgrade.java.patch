@@ -1,0 +1,60 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
+@@ -6 +5,0 @@
+-import com.llamalad7.mixinextras.sugar.Local;
+@@ -11 +10,2 @@
+-import mekanism.common.Upgrade;
++import mekanism.common.item.ItemMachineUpgrade;
++import mekanism.common.network.PacketRemoveUpgrade.RemoveUpgradeMessage;
+@@ -21,2 +21,3 @@
+ import net.minecraft.world.World;
++import org.objectweb.asm.Opcodes;
+ import org.spongepowered.asm.mixin.Final;
+@@ -31,2 +31,0 @@
+-import javax.annotation.Nullable;
+-
+@@ -34 +33 @@
+-@Mixin(value = mekanism.common.item.ItemUpgrade.class, remap = false)
++@Mixin(value = ItemMachineUpgrade.class, remap = false)
+@@ -38 +37 @@
+-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemUpgrade;setMaxStackSize(I)Lnet/minecraft/item/Item;", remap = true))
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemMachineUpgrade;setMaxStackSize(I)Lnet/minecraft/item/Item;", remap = true))
+@@ -93 +92 @@
+-    @Shadow public abstract int getUpgrades(Upgrade upgrade);
++    @Shadow public int speedMultiplier;
+@@ -95 +94 @@
+-    @Shadow public abstract void addUpgrade(Upgrade upgrade);
++    @Shadow public int energyMultiplier;
+@@ -98,4 +97,11 @@
+-    @ModifyConstant(method = "tick", constant = @Constant(intValue = 1, ordinal = 0), slice = @Slice(from = @At(value = "INVOKE", target = "Lmekanism/common/tile/component/TileComponentUpgrade;addUpgrade(Lmekanism/common/Upgrade;)V")))
+-    private int installAllUpgradesInSlot(int quantity, @Local Upgrade type) {
+-        int amount = Math.min(tileEntity.inventory[upgradeSlot].stackSize, quantity + type.getMax() - getUpgrades(type));
+-        while (quantity++ < amount) addUpgrade(type);
++    @ModifyConstant(method = "tick", constant = @Constant(intValue = 1, ordinal = 0), slice = @Slice(from = @At(value = "FIELD", target = "Lmekanism/common/tile/component/TileComponentUpgrade;energyMultiplier:I", opcode = Opcodes.PUTFIELD)))
++    private int installAllEnergyUpgradesInSlot(int quantity) {
++        int amount = Math.min(tileEntity.inventory[upgradeSlot].stackSize, quantity + Bulk.max(1) - energyMultiplier);
++        energyMultiplier += amount - quantity;
++        return amount;
++    }
++
++    @ModifyConstant(method = "tick", constant = @Constant(intValue = 1, ordinal = 0), slice = @Slice(from = @At(value = "FIELD", target = "Lmekanism/common/tile/component/TileComponentUpgrade;speedMultiplier:I", opcode = Opcodes.PUTFIELD)))
++    private int installAllSpeedUpgradesInSlot(int quantity) {
++        int amount = Math.min(tileEntity.inventory[upgradeSlot].stackSize, quantity + Bulk.max(0) - speedMultiplier);
++        speedMultiplier += amount - quantity;
+@@ -110 +116 @@
+-    @Shadow @Nullable public Upgrade selectedType;
++    @Shadow TileEntity tileEntity;
+@@ -112,9 +118,4 @@
+-    @ModifyArg(method = "drawGuiContainerForegroundLayer", at = @At(value = "INVOKE", target = "Lmekanism/client/gui/GuiUpgradeManagement;renderText(Ljava/lang/String;IIFZ)V", ordinal = 2, remap = false), index = 0, remap = true)
+-    private String unlimit(String text) {
+-        return selectedType != null && selectedType.getMax() == Integer.MAX_VALUE ? text.split("/")[0] : text;
+-    }
+-
+-    /** The remove button removes all with Shift, one without. */
+-    @WrapOperation(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lmekanism/common/PacketHandler;sendToServer(Lcpw/mods/fml/common/network/simpleimpl/IMessage;)V", remap = false), slice = @Slice(from = @At(value = "NEW", target = "Lmekanism/common/network/PacketRemoveUpgrade$RemoveUpgradeMessage;", remap = false)), remap = true)
+-    private void removeByCount(PacketHandler instance, IMessage message, Operation<Void> original, @Local TileEntity tile) {
+-        Bulk.send(tile.xCoord, tile.yCoord, tile.zCoord, selectedType, GuiScreen.isShiftKeyDown() ? -Integer.MAX_VALUE : -1);
++    /** The remove buttons remove all with Shift, one without. */
++    @WrapOperation(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lmekanism/common/PacketHandler;sendToServer(Lcpw/mods/fml/common/network/simpleimpl/IMessage;)V"))
++    private void removeByCount(PacketHandler instance, IMessage message, Operation<Void> original) {
++        Bulk.send(tileEntity.xCoord, tileEntity.yCoord, tileEntity.zCoord, ((RemoveUpgradeMessage) message).upgradeType, GuiScreen.isShiftKeyDown() ? -Integer.MAX_VALUE : -1);

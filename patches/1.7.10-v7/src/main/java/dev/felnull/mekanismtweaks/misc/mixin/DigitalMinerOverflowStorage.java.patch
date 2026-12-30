@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
+@@ -11 +10,0 @@
+-import net.minecraft.entity.player.EntityPlayer;
+@@ -90,2 +89,2 @@
+-    @Inject(method = "getPickBlock(Lnet/minecraft/util/MovingObjectPosition;Lnet/minecraft/world/World;IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"))
+-    private void saveOverflowInItem(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player, CallbackInfoReturnable<ItemStack> cir) {
++    @Inject(method = "getPickBlock(Lnet/minecraft/util/MovingObjectPosition;Lnet/minecraft/world/World;III)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"))
++    private void saveOverflowInItem(MovingObjectPosition target, World world, int x, int y, int z, CallbackInfoReturnable<ItemStack> cir) {

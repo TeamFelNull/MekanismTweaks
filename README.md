@@ -1,68 +1,95 @@
 # MekanismTweaks
 
-**Higher Consumption, Higher Performance** — this branch (`1.7.10-9.1.x`) targets **Minecraft 1.7.10** and **Mekanism 9.1.x** (tested with 9.1.0.281 and 9.1.1.1031). Mekanism 7.x is not supported here; see the `1.7.10-7.1.2` branch for it.
+MekanismTweaks is a Mixin mod that extends Mekanism's upgrades, enchantment support, equipment functions, multiblocks, modules, and rendering, with some bugfixes.\
+Features are available as outlined below based on what each Mekanism version implements, and fully configurable except minor bugfixes.\
+Settings and documentation are in `config/mekanismtweaks.cfg`. Check `MekanismTweaks.java` on GitHub for [v7](versions/1.7.10/v7/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java), [v8](versions/1.7.10/v8/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java), [v9](versions/1.7.10/v9/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java) and [CE](versions/1.7.10/CE/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java).\
+※ Features are categorized into upgrade/enchant/misc/module/render and can be disabled per category via the first Enable* setting. These settings and module Max* settings require a restart to apply.\
+※ Bulk/GabaAna/MekaTool/Ikistep features in Miscellaneous Settings, ModuleTweaker/RadialMenu tweaks in Module Settings, and all Render Settings are configurable on each client, so adjust freely as desired.
 
-Mekanism's upgrades are capped at 8 (Speed, Energy, Gas). This mod lifts that cap, lets machines run faster than one operation per tick, and makes the energy cost grow with the speed, so more upgrades really mean more performance *and* more consumption.
-
-**No Mixin library is needed.** The mod is a plain core mod (ASM transformer); apart from Mekanism (and Mekanism's own dependencies) it requires nothing.
 
 ## Requirements
 
-- Minecraft 1.7.10 with Forge 10.13.4.1614
-- Mekanism 9.1.x for 1.7.10 (and its own dependencies, e.g. ForgeMultipart)
+- Minecraft 1.7.10 Forge (developed with 10.13.4.1614)
+- [UniMixins](https://github.com/LegacyModdingMC/UniMixins) (developed with 0.3.1)
+- One of the following Mekanism versions:
+  | Mekanism Version | Developed with | Features |
+  | --- | --- | --- |
+  | Mekanism 7.1.x | 7.1.2 | Extended Speed and Energy Upgrade effects up to 64, bulk upgrade handling, configurable operation caps (4096 per tick by default, 4096×512 for ExpScaled), enchantment and Holding support, Atomic Disassembler enchantment scaling, GabaAna Vein Mining with Extended Vein backported for the Atomic Disassembler, Ikistep and miscellaneous features |
+  | Mekanism 8.1.x | 8.1.7.252 | Extended Speed, Energy and Gas Upgrade effects up to 64, bulk upgrade handling, gas-use scaling, configurable operation caps (4096 per tick by default, 4096×512 for ExpScaled), enchantment and Holding support, Atomic Disassembler enchantment scaling, GabaAna Vein Mining with Extended Vein backported for the Atomic Disassembler, Ikistep and miscellaneous features |
+  | Mekanism 9.1.x | 9.1.1.1031 | Extended Speed, Energy and Gas Upgrade effects up to 64, bulk upgrade handling, gas-use scaling, Muffling, separate operation caps for Digital Miner/Electric Pump/Fluidic Plenisher/Formulaic Assemblicator/Factories/ExpScaled machines, enchantment and Holding support, Atomic Disassembler enchantment scaling, GabaAna Vein Mining with Extended Vein backported for the Atomic Disassembler, Ikistep and miscellaneous features |
+  | Mekanism CE | 9.10.53 | Extended Speed, Energy and Gas Upgrade effects up to 64, bulk upgrade handling, gas-use scaling, Muffling, separate operation caps for Digital Miner/Electric Pump/Fluidic Plenisher/Formulaic Assemblicator/Factories/ExpScaled machines, CE modules, extended MekaSuit/Meka-Tool support listed below, and GabaAna Vein Mining with Extended Vein backported for the Atomic Disassembler |
 
-## Features
+Optional integrations are available with the following mods:
 
-- **Configurable upgrade limits.** The maximum number of Speed, Energy, Gas and Muffling Upgrades a machine can hold is set in the config (64, 64, 64 and 4 by default). The upgrade items' stack size follows it (never above 64).
-- **Bulk install.** The whole stack in the upgrade slot is installed at once, up to the limit, instead of one upgrade every 40 ticks.
-- **Beyond one operation per tick.** When the required time drops below one tick, the excess progress turns into extra operations in the same tick (one extra operation per 20 excess progress). The progress bar shows full while a machine runs this fast.
-- **Digital Miner.** Mekanism's Digital Miner mines one block per tick at the most, however many Speed Upgrades it has. When the time per block drops below one tick, it now mines several blocks in the same tick, up to `maxMinerOperations`. Every extra block costs the energy of one tick.
-- **Electric Pump, Fluidic Plenisher and Formulaic Assemblicator.** Same for them: when the time per operation drops below one tick, they operate several times in the same tick, up to `maxPumpOperations`, `maxPlenisherOperations` and `maxAssemblicatorOperations`. The progress bar of the Assemblicator keeps working.
-- **Digital Miner and Muffling.** The Digital Miner accepts Muffling Upgrades; fully muffled, its block break effects make no sound.
-- **Energy costs scale with speed.** The energy per tick grows with the Speed Upgrades. Energy Upgrades save energy and enlarge the energy buffer, but the effect of Energy Upgrades beyond the Speed Upgrades decays (see `freeEnergy` and `sustEnergy`). Gas Upgrades work the same way for the gas consumption (`freeGas`, `sustGas`).
-- **Warning icon.** When a machine has more than 10 more Speed Upgrades than Energy Upgrades, a blinking yellow warning icon appears under the redstone control tab of its GUI. Hover it: *Insert Energy Upgrades!* Without enough Energy Upgrades the energy needed per tick can exceed what the machine can store, and it stops working.
+| Mod | Developed with | Mekanism | Features |
+| --- | --- | --- | --- |
+| CoFH Core | 3.1.4 | ALL | CoFH enchantment support, Multishot on Electric Bow and Flamethrower, Holding on equipment/storage/transmitter/hohlraum/Robit/laser/multiblock |
+| Et Futurum Requiem | 2.6.2 | ALL | Mending and Frost Walker support for compatible Mekanism equipment |
+| Mekanism CE Ultimate | 9.10.53 (built-in) | CE | Extended upgrade effects for Ultimate Factories and the Pigment Mixer |
+| Mekanism CE Nuclear | 9.10.53 (built-in) | CE | Extended upgrade effects for the Isotopic Centrifuge, relieved Fission Reactor size and SPS shape restrictions with Holding support, Holding on Waste Barrels, and Hazmat Suit enchanting |
+| Mekanism CE MekaSuit | 9.10.53 (built-in) | CE | Extended module effects, additive enchantment stacking, Meka-Tool improvements, Ikistep for the Hydraulic Propulsion Unit, and Hydrostatic Repulsor and Magnetic Attraction enhancements |
+| Mekanism CE DefenseTech | 9.10.53 (built-in) | CE | x1.25 energy sanitization for legacy energized items |
 
-Supported machines: electric machines (Enrichment Chamber, Crusher, ...), advanced electric machines (Purification Chamber, Chemical Injection Chamber, ...), chance machines, Pressurized Reaction Chamber, Metallurgic Infuser, Chemical Oxidizer, Chemical Dissolution Chamber, Chemical Crystallizer, Factories (all tiers), Factories (all tiers), Digital Miner, Electric Pump, Fluidic Plenisher and Formulaic Assemblicator. Other machines get the upgrade limits and the effect scaling, but never take less than one tick per operation.
+## Speed Upgrade Effect
 
-## Config
+The speed upgrade effect is calculated as follows. [See Desmos.](https://www.desmos.com/calculator/fk7mk2t9hq)
 
-`config/mekanismtweaks.cfg` (restart the game after changing it, since it decides the stack size of the upgrade items):
+$x = \mathrm{SpeedUpgradesInstalled}$\
+$d = \mathrm{BaseTicksPerOperation}$\
+$M$ = Mekanism's `maxUpgradeMultiplier`\
+$\mathrm{SpeedFraction} := f = x/8$\
+$\mathrm{DefaultTicksRequired} := T = d\,M^{-f}$\
+$\displaystyle \mathrm{TicksRequired} = \left\{\begin{array}{cl} \lfloor T\rfloor & T\gt2 \\ -\left\lceil20\left(\dfrac{2^{\max(\log_M(d/2)+1-f,\,0)}}{T}-1\right)\right\rceil & T\leq2 \end{array}\right.$
 
-| Option | Default | Description |
-| --- | --- | --- |
-| `maxSpeed` | 64 | Maximum Speed Upgrades installed. `2147483647` means unlimited. |
-| `maxEnergy` | 64 | Maximum Energy Upgrades installed. `2147483647` means unlimited. |
-| `maxGas` | 64 | Maximum Gas Upgrades installed. `2147483647` means unlimited. |
-| `maxMuffling` | 4 | Maximum Muffling Upgrades installed. |
-| `bulkInstall` | true | Install the whole stack in the upgrade slot at once. |
-| `maxMinerOperations` | 64 | The most blocks a Digital Miner mines in one tick. `1` turns this off, as per vanilla Mekanism. |
-| `maxPumpOperations` | 64 | The most times an Electric Pump pumps in one tick. `1` turns this off, as per vanilla Mekanism. |
-| `maxPlenisherOperations` | 64 | The most times a Fluidic Plenisher plenishes in one tick. `1` turns this off, as per vanilla Mekanism. |
-| `maxAssemblicatorOperations` | 64 | The most crafts a Formulaic Assemblicator does in one tick. `1` turns this off, as per vanilla Mekanism. |
-| `energyBuffer` | true | Avoid an excessive energy buffer: the buffer increment of surplus Energy Upgrades decays like their saving effect. |
-| `freeEnergy` / `freeGas` | 8 | Minimum number of Energy / Gas Upgrades whose effect never decays. |
-| `sustEnergy` / `sustGas` | 0.5 | How much of the Energy / Gas Upgrades' effect is sustained against the Speed Upgrades. At 1 nothing decays (as in vanilla Mekanism); at 0 the effect decays fully. At 0.5, overcoming the Speed Upgrades needs upgrades of at least their square. |
+Negative ticks translate into excess progress at one additional operation per 20 progress, allowing Energized Smelter with 16/32/48/64 Speed Upgrades to reach 1/50/5000/500000 operations per tick.\
+Actual processing stops when no further operation is possible or the respective `MaxOperations*` limit is reached, while energy is consumed at the full processing rate.
 
-The effect per 8 upgrades is Mekanism's own `UpgradeModifier` (`mekanism.cfg`).
+## Energy/Gas Upgrade Effect
+
+The energy/gas upgrade effect is calculated as follows. [See Desmos.](https://www.desmos.com/calculator/bc5e1bd598)
+
+$m = \mathrm{SpeedUpgradesInstalled}$\
+$x = \mathrm{EnergyUpgradesInstalled}$ or $\mathrm{GasUpgradesInstalled}$\
+$f = \mathrm{freeEnergy}$ or $\mathrm{freeGas}$\
+$s = \mathrm{sustEnergy}$ or $\mathrm{sustGas}$\
+$M$ = Mekanism's `maxUpgradeMultiplier`\
+$\mathrm{FreeUpgrades} := n = \max(m,f)$\
+$\displaystyle \mathrm{SustainRate} := r = \left\{\begin{array}{cl} 0 & s=0 \\ \dfrac{1}{\max(1,m^{\log_2(1/s)}-1)} & s>0 \end{array}\right.$\
+$\displaystyle \mathrm{EffectiveUpgrades} := y = \left\{\begin{array}{cl} x & x\leq n \\ n+(x-n)r & x>n \end{array}\right.$
+
+$\mathrm{EnergyPerTick} = \mathrm{BaseEnergyPerTick}\,M^{(2m-y)/8}$\
+$\displaystyle \mathrm{EnergyBuffer} = \mathrm{BaseEnergyBuffer}\left\{\begin{array}{cl} M^{y/8} & \mathrm{avoidExcessiveEnergyBuffer}=\mathrm{true} \\ M^{x/8} & \mathrm{avoidExcessiveEnergyBuffer}=\mathrm{false} \end{array}\right.$
+
+Upgrades retain their full effect up to FreeUpgrades, beyond that effective only at SustainRate. With the default $f=8$, the first 8 upgrades are fully effective as in Mekanism, but beyond that their effects diminish depending on $s$.\
+At the default $s=0.5$, the upgrade effect remains fully effective with 0/1/2 Speed Upgrades but gradually diminishes thereafter, once $m\gt f$ requiring $m^2$ Energy Upgrades to offset $m$ Speed Upgrades.\
+Gas Upgrades use the same calculation in Mekanism 8, 9 and CE; Mekanism 7 does not extend Gas Upgrades.
 
 ## Building
 
-Requires JDK 25 to run Gradle (the build compiles for Java 8).
+Each project uses GTNHGradle with Gradle 9.3.1. Run Gradle with JDK 25 via `JAVA_HOME` or IntelliJ's Gradle JVM. A Java 8 toolchain compiles and launches Minecraft 1.7.10.
 
-1. Download `Mekanism-1.7.10-9.1.1.1031.jar` from [CurseForge](https://www.curseforge.com/minecraft/mc-mods/mekanism/files/2475797) and put it in `libs/`.
-2. `./gradlew build` — the jar is written to `build/libs/`.
-3. `./gradlew runClient` / `./gradlew runServer` to try it in a development environment.
+Run the following commands in `versions/1.7.10/v7`, `v8`, `v9` or `CE`:
 
-`libs/compile-api-stubs.jar` only holds empty interfaces of the optional IC2, CoFH and ComputerCraft APIs that Mekanism's classes implement, so that the classes can be compiled against.
+- `./gradlew build` to build the jar in `build/libs/`.
+- `./gradlew runClient` / `./gradlew runServer` to launch the development environment.
 
-## How it works
+After building all four projects, run `python -I dev/bundle.py 1.7.10` from the repository root to create the jar containing all four Mekanism variants in `bundle/build/`.
 
-`asm/MekanismTweaksTransformer` changes a few Mekanism classes while they are loaded: it replaces some method bodies or inserts calls to `Hooks` / `ClientHooks`, where the actual logic lives. Only such calls without any branch are inserted, so the existing stack map frames stay valid.
+Gradle resolves Mekanism 7.1.2 from its GitHub release, Mekanism 9.1.1.1031 from CurseForge, and Mekanism CE 9.10.53 from its GitHub releases. Mekanism 8.1.7.252 is no longer distributed by its original site; place its Mekanism, Generators and Tools jars in `versions/1.7.10/v8/libs/` to build that project.
 
-## Other versions
+Mekanism, Generators and Tools dependencies are development-only and are not included in the MekanismTweaks jar.
 
-The `1.7.10-7.1.2` branch targets Mekanism 7.1.2 for 1.7.10 (with Mixin). The `1.12.2`, `1.16.5`, `1.18.2` and `master` branches target other Minecraft and Mekanism versions.
+Each project's `libs/compile-api-stubs.jar` contains only empty interfaces for optional IC2, CoFH and ComputerCraft APIs implemented by Mekanism classes, allowing compilation without those dependencies.
+
+## Contributing
+
+Mixin injection failures are logged without crashing the game, so please include the log when reporting issues.
 
 ## License
 
-See [LICENSE](LICENSE).
+MekanismTweaks is now licensed under the [MIT License](LICENSE), replacing the previous Unlicense. Feel free to port it.
+
+## Credits
+
+Special thanks and thick kudos to aidancbrady for Mekanism, maggi373 for Mekanism CE, and shishen575 for porting to random Minecraft versions.\
+Also thanks to Opus 5.6 as a reliable assistant with generous usage limits, GPT-6 Luna when limits are reached, and GPT-6.2 Instant for mundane tasks.

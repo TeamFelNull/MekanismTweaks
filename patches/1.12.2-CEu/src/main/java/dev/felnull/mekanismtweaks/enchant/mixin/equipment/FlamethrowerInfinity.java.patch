@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/FlamethrowerInfinity.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/FlamethrowerInfinity.java
+@@ -4 +3,0 @@
+-import com.llamalad7.mixinextras.sugar.Local;
+@@ -6 +5,2 @@
+-import mekanism.client.ClientTickHandler;
++import mekanism.common.CommonPlayerTickHandler;
++import mekanism.common.item.ItemFlamethrower;
+@@ -11 +11 @@
+-@Mixin(value = ClientTickHandler.class, remap = false)
++@Mixin(value = CommonPlayerTickHandler.class, remap = false)
+@@ -14,3 +14,3 @@
+-    @ModifyReturnValue(method = "hasFlamethrower", at = @At(value = "RETURN", ordinal = 0))
+-    private static boolean fireWithoutHydrogen(boolean original, @Local ItemStack currentItem) {
+-        return original || EnchantmentEffect.hasInfinity(currentItem);
++    @ModifyReturnValue(method = "hasFlamethrowerGas", at = @At("RETURN"))
++    private static boolean fireWithoutHydrogen(boolean original, ItemStack currentItem) {
++        return original || currentItem.getItem() instanceof ItemFlamethrower && EnchantmentEffect.hasInfinity(currentItem);

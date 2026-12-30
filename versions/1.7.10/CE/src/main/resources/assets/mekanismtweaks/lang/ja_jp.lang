@@ -1,0 +1,7 @@
+mekanismtweaks.config.upgrade=アップグレードの設定
+mekanismtweaks.config.enchant=エンチャントの設定
+mekanismtweaks.config.misc=その他の設定
+mekanismtweaks.config.render=描画の設定
+mekanismtweaks.gui.insufficientBuffer=エネルギー容量が足りません！
+mekanismtweaks.digitalMiner.outputFull=出力が満杯
+mekanismtweaks.disassembler.extendedVein=拡張鉱脈

@@ -1,0 +1,73 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGather.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGather.java
+@@ -3,3 +3,5 @@
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerDrops;
+@@ -6,6 +8,15 @@
+ import dev.felnull.mekanismtweaks.misc.GabaAna;
++import dev.felnull.mekanismtweaks.misc.MiningEffects;
+ import dev.felnull.mekanismtweaks.misc.MiningTool;
++import mekanism.common.item.ItemAtomicDisassembler;
++import mekanism.common.item.ItemMekaTool;
++import net.minecraft.client.Minecraft;
++import net.minecraft.client.multiplayer.PlayerControllerMP;
+ import net.minecraft.entity.Entity;
++import net.minecraft.entity.item.EntityItem;
++import net.minecraft.entity.player.EntityPlayer;
+ import net.minecraft.entity.player.EntityPlayerMP;
++import net.minecraft.item.Item;
+ import net.minecraft.server.management.PlayerInteractionManager;
++import net.minecraft.util.DamageSource;
+ import net.minecraft.util.math.BlockPos;
+@@ -13,2 +24,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -27,2 +39,5 @@
+-        if (!(player.getHeldItemMainhand().getItem() instanceof MiningTool)) return original.call(pos);
+-        return AtomicDisassemblerDrops.harvest(world, pos.getX(), pos.getY(), pos.getZ(), GabaAna.of(player).gather, () -> original.call(pos));
++        if (!MekanismTweaks.enableGabaAna) return original.call(pos);
++        Item item = player.getHeldItemMainhand().getItem();
++        if (!(item instanceof MiningTool)) return original.call(pos);
++        return MiningEffects.harvest(player, world, pos,
++                () -> AtomicDisassemblerDrops.harvest(world, pos.getX(), pos.getY(), pos.getZ(), GabaAna.of(player).gather, () -> original.call(pos)));
+@@ -30,2 +45,8 @@
+ 
++    @WrapWithCondition(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(Lnet/minecraft/entity/player/EntityPlayer;ILnet/minecraft/util/math/BlockPos;I)V"))
++    private boolean showByMiningEffects(World world, EntityPlayer player, int event, BlockPos pos, int data) {
++        return !MiningEffects.mining(player, pos);
++    }
++
++    /** Spawn the merged stacks while the player's harvest is still active. */
+     @Inject(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/management/PlayerInteractionManager;isCreative()Z", ordinal = 1))
+@@ -43,4 +64,27 @@
+         if (AtomicDisassemblerDrops.capture((World) (Object) this, entity)) cir.setReturnValue(true);
+     }
+ 
+ }
++
++@Mixin(EntityItem.class)
++class AtomicDisassemblerDropDamage {
++
++    @Inject(method = "attackEntityFrom", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/item/EntityItem;setDead()V", shift = At.Shift.AFTER))
++    private void recordGatheredDropLoss(DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
++        AtomicDisassemblerDrops.damaged((EntityItem) (Object) this, source);
++    }
++
++}
++
++@Mixin(PlayerControllerMP.class)
++abstract class MiningEffectPrediction {
++
++    @Shadow @Final private Minecraft mc;
++
++    @WrapWithCondition(method = "onPlayerDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(ILnet/minecraft/util/math/BlockPos;I)V"))
++    private boolean waitForMiningEffects(World world, int event, BlockPos pos, int data) {
++        Item item = mc.player.getHeldItemMainhand().getItem();
++        return !MekanismTweaks.enableGabaAna || !(item instanceof ItemAtomicDisassembler) && !(item instanceof ItemMekaTool);
++    }
++
++}

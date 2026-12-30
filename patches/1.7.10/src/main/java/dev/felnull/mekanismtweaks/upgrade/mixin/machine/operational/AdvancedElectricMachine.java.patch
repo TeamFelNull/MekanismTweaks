@@ -1,0 +1,26 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
+@@ -9 +9 @@
+-import mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine;
++import mekanism.common.tile.TileEntityAdvancedElectricMachine;
+@@ -32 +32 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;operate(Lmekanism/common/recipe/machines/AdvancedMachineRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;operate(Lmekanism/common/recipe/machines/AdvancedMachineRecipe;)V"))
+@@ -37 +37 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
++    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+@@ -47 +47 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))
+@@ -52 +52 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;secondaryEnergyPerTick:D", opcode = Opcodes.GETFIELD))
++    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;secondaryEnergyPerTick:D", opcode = Opcodes.GETFIELD))
+@@ -57 +57 @@
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;secondaryEnergyThisTick:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
++    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;secondaryEnergyThisTick:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+@@ -59,3 +59,2 @@
+-        TileEntityAdvancedElectricMachine machine = (TileEntityAdvancedElectricMachine) (Object) this;
+-        ItemStack fuel = machine.inventory.get(1);
+-        machine.inventory.set(1, UseUnconvertedSecondaryFuel.use(fuel, gasTank, getItemGas(fuel), 2 * secondaryEnergyThisTick)); // Drawn each tick, and once more by the recipe on finishing.
++        ItemStack[] inventory = ((TileEntityAdvancedElectricMachine) (Object) this).inventory;
++        if (inventory[1] != null) inventory[1] = UseUnconvertedSecondaryFuel.use(inventory[1], gasTank, getItemGas(inventory[1]), 2 * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing.

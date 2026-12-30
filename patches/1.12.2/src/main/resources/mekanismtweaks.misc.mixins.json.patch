@@ -1,0 +1,62 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -21,3 +21,5 @@
+     "AtomicDisassemblerMidair",
++    "AtomicDisassemblerNeighborUpdates",
+     "BlockSilkTouchDrop",
++    "BoilerWalls",
+     "BulkInstall",
+@@ -29,2 +31,4 @@
+     "DigitalMinerDropSpawn",
++    "DigitalMinerGuiSync",
++    "DigitalMinerNeighborUpdates",
+     "DigitalMinerOverflowItem",
+@@ -41,3 +45,8 @@
+     "FreeRunnersMitigatedFallDamage",
++    "InductionMatrixSlotRate",
++    "InductionPortOutput",
+     "ItemDropMerge",
++    "MiningClientUpdates",
++    "MiningNeighborUpdates",
++    "MiningPlayerUpdates",
+     "MiningSectionPalette",
+@@ -44,2 +53,4 @@
+     "MiningSectionPaletteChanges",
++    "MultiblockGlass",
++    "MultiblockWall",
+     "PlayerActionAtomicDisassembler",
+@@ -54,2 +65,9 @@
+     "StepUpFitting",
++    "TurbineValveOutput",
++    "UnlimitedBox",
++    "UnlimitedDynamicTank",
++    "UnlimitedInductionMatrix",
++    "UnlimitedIndustrialTurbine",
++    "UnlimitedNodeCount",
++    "UnlimitedThermoelectricBoiler",
+     "WorldBlockRemovalProfile",
+@@ -56 +74,10 @@
+-    "WorldFlameTargets"
++    "WorldFlameTargets",
++    "multiblock.AnyShapeFusionReactor",
++    "multiblock.AnyShapeReactorBlock",
++    "multiblock.AnyShapeReactorController",
++    "multiblock.AnySideReactorController",
++    "multiblock.AnySideReactorModel",
++    "multiblock.TurbineBladeSweep",
++    "multiblock.TurbineBladesData",
++    "multiblock.TurbineBladesRotor",
++    "multiblock.TurbineBladesTile"
+@@ -66 +93,11 @@
+-    "FreeRunnersIkistepClient",
++    "FreeRunnersIkistepClient",
++    "multiblock.AnyRateFusionCasing",
++    "multiblock.AnyRateFusionFuel",
++    "multiblock.AnyRateFusionPlasma",
++    "multiblock.AnyRateFusionTanks",
++    "multiblock.AnyShapePlasma",
++    "multiblock.TurbineBladesLength",
++    "multiblock.TurbineBladesModel",
++    "multiblock.TurbineBladesScreen",
++    "multiblock.TurbineBladesSpin",
++    "multiblock.TurbineStatsScreen",

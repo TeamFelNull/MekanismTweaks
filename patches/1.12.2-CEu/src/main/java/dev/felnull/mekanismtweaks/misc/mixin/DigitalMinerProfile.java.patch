@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerProfile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerProfile.java
+@@ -11 +11 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -78,3 +78,3 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MinerUtils;getDrops(Lnet/minecraft/world/World;Lmekanism/api/Coord4D;ZLnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
+-    private List<ItemStack> profileDrops(World world, Coord4D coord, boolean silk, BlockPos pos, Operation<List<ItemStack>> original) {
+-        if (!nin$profiling) return original.call(world, coord, silk, pos);
++    @WrapOperation(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MinerUtils;getDrops(Lnet/minecraft/world/World;Lmekanism/api/Coord4D;ZLnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
++    private List<ItemStack> profileDrops(World world, Coord4D coord, boolean silk, BlockPos minerPosition, Operation<List<ItemStack>> original) {
++        if (!nin$profiling) return original.call(world, coord, silk, minerPosition);
+@@ -82 +82 @@
+-        List<ItemStack> drops = original.call(world, coord, silk, pos);
++        List<ItemStack> drops = original.call(world, coord, silk, minerPosition);
+@@ -89,2 +89,2 @@
+-    private boolean profileOutput(List<ItemStack> drops, Operation<Boolean> original) {
+-        if (!nin$profiling) return original.call(drops);
++    private boolean profileOutput(List<ItemStack> stacks, Operation<Boolean> original) {
++        if (!nin$profiling) return original.call(stacks);
+@@ -92 +92 @@
+-        boolean fits = original.call(drops);
++        boolean fits = original.call(stacks);
+@@ -99,2 +99,2 @@
+-    private boolean profileReplacement(Coord4D coord, int index, Operation<Boolean> original) {
+-        if (!nin$profiling) return original.call(coord, index);
++    private boolean profileReplacement(Coord4D obj, int index, boolean inverseMatch, Operation<Boolean> original) {
++        if (!nin$profiling) return original.call(obj, index, inverseMatch);
+@@ -102 +102 @@
+-        boolean replaced = original.call(coord, index);
++        boolean replaced = original.call(obj, index, inverseMatch);
+@@ -110 +110 @@
+-    private void profileStore(List<ItemStack> drops, Operation<Void> original) {
++    private void profileStore(List<ItemStack> stacks, Operation<Void> original) {
+@@ -112 +112 @@
+-            original.call(drops);
++            original.call(stacks);
+@@ -116 +116 @@
+-        original.call(drops);
++        original.call(stacks);
+@@ -120 +120 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Ljava/util/BitSet;cardinality()I"))
++    @WrapOperation(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Ljava/util/BitSet;cardinality()I"))
+@@ -129 +129 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;getEjectItemMap()Lmekanism/common/content/transporter/TransitRequest;"))
++    @Inject(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;doEject:Z", opcode = Opcodes.GETFIELD))
+@@ -134 +134 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Ljava/util/Set;size()I"))
++    @Inject(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Ljava/util/Set;isEmpty()Z"))
+@@ -142 +142 @@
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityDigitalMiner;prevEnergy:D", opcode = Opcodes.PUTFIELD))
++    @Inject(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;prevEnergy:D", opcode = Opcodes.PUTFIELD))

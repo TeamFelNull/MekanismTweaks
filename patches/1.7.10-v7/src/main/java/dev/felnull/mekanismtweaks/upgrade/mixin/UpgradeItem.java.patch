@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/UpgradeItem.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/UpgradeItem.java
+@@ -2,2 +2,3 @@
+ 
++import mekanism.common.item.ItemMachineUpgrade;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -7 +8 @@
+-@Mixin(value = mekanism.common.item.ItemUpgrade.class, remap = false)
++@Mixin(value = ItemMachineUpgrade.class, remap = false)
+@@ -11 +12 @@
+-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemUpgrade;setMaxStackSize(I)Lnet/minecraft/item/Item;", remap = true))
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemMachineUpgrade;setMaxStackSize(I)Lnet/minecraft/item/Item;", remap = true))

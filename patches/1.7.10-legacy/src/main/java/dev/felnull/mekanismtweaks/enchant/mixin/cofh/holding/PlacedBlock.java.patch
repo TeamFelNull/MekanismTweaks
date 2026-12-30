@@ -1,0 +1,10 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
+@@ -10 +9,0 @@
+-import mekanism.generators.common.block.BlockGenerator;
+@@ -42,5 +40,0 @@
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = BlockGenerator.class, remap = false)
+-class PlacedGeneratorsBlock implements Holding.TileBlock {

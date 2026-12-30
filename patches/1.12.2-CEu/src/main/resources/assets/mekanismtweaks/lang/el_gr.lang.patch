@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/el_gr.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/el_gr.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Ρυθμίσεις απόδοσης
++mekanismtweaks.module.fortune_level=Επίπεδο τύχης
++mekanismtweaks.module.luck_level=Επίπεδο τύχης ψαρέματος
++mekanismtweaks.module.frosting_radius=Ακτίνα παγώματος
++mekanismtweaks.module.counter_damage=Ζημιά αντεπίθεσης
++mekanismtweaks.module.attack_players=Επίθεση σε παίκτες
++mekanismtweaks.module.attack_hostile=Επίθεση σε εχθρικά πλάσματα
++mekanismtweaks.module.attack_neutral=Επίθεση σε ουδέτερα πλάσματα
++mekanismtweaks.module.attack_friendly=Επίθεση σε φιλικά πλάσματα
++mekanismtweaks.module.attack_other=Επίθεση σε άλλα πλάσματα
++mekanismtweaks.module.attack_nonliving=Επίθεση σε άλλες οντότητες
++mekanismtweaks.module.attack_delay=Διάστημα επίθεσης

@@ -1,0 +1,8 @@
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -6 +6 @@
+-version = "1.7.10-v9-dev"
++version = "1.7.10-v8-dev"
+@@ -21 +21 @@
+-extra["mekanismSourceRevision"] = "611627519d0c2506028869a00d50488a6ab64fac"
++extra["mekanismSourceRevision"] = "2b785c95f3e1900d07a57125065b89e83048e7ae"

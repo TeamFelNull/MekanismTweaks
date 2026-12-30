@@ -1,0 +1,145 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerHarvest.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerHarvest.java
+@@ -7,5 +6,0 @@
+-import net.minecraft.block.BlockCommandBlock;
+-import net.minecraft.block.BlockStructure;
+-import net.minecraft.block.SoundType;
+-import net.minecraft.block.state.IBlockState;
+-import net.minecraft.entity.player.EntityPlayer;
+@@ -12,2 +7,3 @@
+ import net.minecraft.entity.player.EntityPlayerMP;
++import net.minecraft.item.Item;
+ import net.minecraft.item.ItemStack;
+@@ -14,2 +10,2 @@
+-import net.minecraft.network.play.server.SPacketParticles;
+-import net.minecraft.network.play.server.SPacketSoundEffect;
++import net.minecraft.network.play.server.S29PacketSoundEffect;
++import net.minecraft.network.play.server.S2APacketParticles;
+@@ -17,5 +12,0 @@
+-import net.minecraft.tileentity.TileEntity;
+-import net.minecraft.util.EnumHand;
+-import net.minecraft.util.EnumParticleTypes;
+-import net.minecraft.util.SoundCategory;
+-import net.minecraft.util.math.BlockPos;
+@@ -24 +15,2 @@
+-import net.minecraftforge.event.ForgeEventFactory;
++import net.minecraftforge.common.MinecraftForge;
++import net.minecraftforge.event.world.BlockEvent;
+@@ -32,3 +24,17 @@
+-    public static boolean breakBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction) {
+-        return breakBlock(player, pos, tool, playerAction, playerAction);
+-    }
++    public static boolean breakBlock(EntityPlayerMP player, Coord4D pos, ItemStack tool, boolean playerAction) {
++        World world = player.worldObj;
++        int x = pos.xCoord, y = pos.yCoord, z = pos.zCoord;
++        Block block = world.getBlock(x, y, z);
++        int meta = world.getBlockMetadata(x, y, z);
++        long started = Harvest.startPart();
++        BlockEvent.BreakEvent event;
++        if (playerAction) {
++            event = ForgeHooks.onBlockBreakEvent(world, player.theItemInWorldManager.getGameType(), player, x, y, z);
++        } else {
++            if (!world.canMineBlock(player, x, y, z)) return false;
++            event = new BlockEvent.BreakEvent(x, y, z, world, block, meta, player);
++            event.setCanceled(player.theItemInWorldManager.getGameType().isAdventure() && !player.isCurrentToolAdventureModeExempt(x, y, z));
++            MinecraftForge.EVENT_BUS.post(event);
++        }
++        Harvest.finishPart(Part.BREAK_EVENT, started);
++        if (event.isCanceled() || world.getBlock(x, y, z) != block || world.getBlockMetadata(x, y, z) != meta) return false;
+@@ -36,7 +42,12 @@
+-    public static boolean breakBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction, boolean checkHarvest) {
+-        World world = player.world;
+-        long started = Harvest.startPart();
+-        int experience = ForgeHooks.onBlockBreakEvent(world, player.interactionManager.getGameType(), player, pos);
+-        Harvest.finishPart(Part.BREAK_EVENT, started);
+-        return experience != -1 && harvestBlock(player, pos, tool, playerAction, checkHarvest, experience);
+-    }
++        if (playerAction) {
++            ItemStack held = player.getCurrentEquippedItem();
++            if (held != null && held.getItem().onBlockStartBreak(held, x, y, z, player)) return world.isAirBlock(x, y, z); // Broken by the tool itself, as the Meka-Tool shears.
++        }
++        boolean canHarvest = block.canHarvestBlock(player, meta);
++        if (playerAction) {
++            ItemStack held = player.getCurrentEquippedItem();
++            if (held != null) {
++                held.func_150999_a(world, block, x, y, z, player);
++                if (held.stackSize == 0) player.destroyCurrentEquippedItem();
++            }
++        }
+@@ -44,31 +55,6 @@
+-    private static boolean harvestBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction, boolean checkHarvest, int experience) {
+-        World world = player.world;
+-        IBlockState state = world.getBlockState(pos);
+-        Block block = state.getBlock();
+-        if (block.isAir(state, world, pos) || state.getBlockHardness(world, pos) < 0) return false;
+-        TileEntity tile = world.getTileEntity(pos);
+-        boolean canHarvest;
+-        ItemStack dropsTool = tool;
+-        if (playerAction) {
+-            if ((block instanceof BlockCommandBlock || block instanceof BlockStructure) && !player.canUseCommandBlock()) {
+-                world.notifyBlockUpdate(pos, state, state, 3);
+-                return false;
+-            }
+-            ItemStack held = player.getHeldItemMainhand();
+-            if (!held.isEmpty() && held.getItem().onBlockStartBreak(held, pos, player)) return world.isAirBlock(pos); // Broken by the tool itself, as the Meka-Tool shears.
+-
+-            held = player.getHeldItemMainhand();
+-            dropsTool = held.copy();
+-            canHarvest = block.canHarvestBlock(world, pos, player);
+-            if (!held.isEmpty()) {
+-                held.onBlockDestroyed(world, state, pos, player);
+-                if (held.isEmpty()) ForgeEventFactory.onPlayerDestroyItem(player, dropsTool, EnumHand.MAIN_HAND);
+-            }
+-        } else canHarvest = !checkHarvest || block.canHarvestBlock(world, pos, player);
+-
+-        IBlockState removalState = playerAction ? world.getBlockState(pos) : state;
+-        Block removalBlock = removalState.getBlock();
+-        boolean willHarvest = canHarvest;
+-        long started = Harvest.startPart();
+-        boolean removed = MiningBlockUpdates.remove(world, pos, () -> removalBlock.removedByPlayer(removalState, world, pos, player, willHarvest));
+-        if (removed) removalBlock.onPlayerDestroy(world, pos, removalState);
++        started = Harvest.startPart();
++        Block removal = playerAction ? world.getBlock(x, y, z) : block;
++        int removalMeta = playerAction ? world.getBlockMetadata(x, y, z) : meta;
++        removal.onBlockHarvested(world, x, y, z, removalMeta, player);
++        boolean removed = removal.removedByPlayer(world, player, x, y, z, canHarvest);
++        if (removed) removal.onBlockDestroyedByPlayer(world, x, y, z, removalMeta);
+@@ -80 +66 @@
+-            block.harvestBlock(world, player, pos, state, tile, dropsTool);
++            block.harvestBlock(world, player, x, y, z, meta);
+@@ -83,6 +69,4 @@
+-        if (!checkHarvest) player.addStat(StatList.getObjectUseStats(tool.getItem()));
+-        if (experience > 0) {
+-            started = Harvest.startPart();
+-            block.dropXpOnBlockBreak(world, pos, experience);
+-            Harvest.finishPart(Part.EXPERIENCE, started);
+-        }
++        if (!playerAction) player.addStat(StatList.objectUseStats[Item.getIdFromItem(tool.getItem())], 1);
++        started = Harvest.startPart();
++        block.dropXpOnBlockBreak(world, x, y, z, event.getExpToDrop());
++        Harvest.finishPart(Part.EXPERIENCE, started);
+@@ -99 +83 @@
+-        public void broke(EntityPlayerMP user, BlockPos pos, IBlockState state) {
++        public void broke(EntityPlayerMP user, Coord4D coord, Block block, int meta) {
+@@ -101,5 +85,3 @@
+-            Block block = state.getBlock();
+-            particles.add(block, block.getMetaFromState(state));
+-            SoundType sound = block.getSoundType(state, user.world, pos, user);
+-            for (EntityPlayer player : user.world.playerEntities) { // As far as vanilla's break event reaches.
+-                if (!(player instanceof EntityPlayerMP) || player.getDistanceSq(pos) >= 64 * 64) continue;
++            particles.add(block, meta);
++            for (Object player : user.worldObj.playerEntities) { // As far as vanilla's break event reaches.
++                if (!(player instanceof EntityPlayerMP) || ((EntityPlayerMP) player).getDistanceSq(coord.xCoord, coord.yCoord, coord.zCoord) >= 64 * 64) continue;
+@@ -108 +90 @@
+-                    BlockBreakEffects.show(viewer, pos, state);
++                    BlockBreakEffects.show(viewer, coord.xCoord, coord.yCoord, coord.zCoord, block, meta);
+@@ -112,2 +94,2 @@
+-                viewer.connection.sendPacket(new SPacketSoundEffect(sound.getBreakSound(), SoundCategory.BLOCKS, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5,
+-                        (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F));
++                viewer.playerNetServerHandler.sendPacket(new S29PacketSoundEffect(block.stepSound.getBreakSound(), coord.xCoord + 0.5, coord.yCoord + 0.5, coord.zCoord + 0.5,
++                        (block.stepSound.getVolume() + 1) / 2, block.stepSound.getPitch() * 0.8F));
+@@ -120,2 +102,2 @@
+-                particles.send(GabaAna.of(viewer).particleLimit, (state, count) -> viewer.connection.sendPacket(new SPacketParticles(
+-                        EnumParticleTypes.BLOCK_CRACK, false, origin.x + 0.5F, origin.y + 0.5F, origin.z + 0.5F, 0.3F, 0.3F, 0.3F, 0.15F, count, state)));
++                particles.send(GabaAna.of(viewer).particleLimit, (state, count) -> viewer.playerNetServerHandler.sendPacket(new S2APacketParticles(
++                        "blockcrack_" + (state & 4095) + "_" + (state >> 12), origin.xCoord + 0.5F, origin.yCoord + 0.5F, origin.zCoord + 0.5F, 0.3F, 0.3F, 0.3F, 0.15F, count)));

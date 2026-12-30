@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassembler.java
+@@ -30 +30 @@
+-    @ModifyExpressionValue(method = "onBlockDestroyed", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getEfficiency(Lnet/minecraft/item/ItemStack;)I", remap = false), remap = true)
++    @ModifyExpressionValue(method = "getDestroyEnergy(Lnet/minecraft/item/ItemStack;F)D", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getEfficiency(Lnet/minecraft/item/ItemStack;)I"))
+@@ -32,5 +31,0 @@
+-        return EnchantmentEffect.disassemblerEfficiency(itemstack, efficiency);
+-    }
+-
+-    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getEfficiency(Lnet/minecraft/item/ItemStack;)I"))
+-    private int enchantedVeinEnergy(int efficiency, @Local(argsOnly = true) ItemStack itemstack) {

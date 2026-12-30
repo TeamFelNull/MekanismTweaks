@@ -1,0 +1,133 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -3,2 +3,3 @@
+ import cofh.core.init.CoreEnchantments;
++import com.jerry.mekextras.common.item.ItemNaquadahHohlraum;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -5,2 +6,4 @@
+ import dev.felnull.mekanismtweaks.MixinPlugin;
++import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerEnergy;
++import dev.felnull.mekanismtweaks.misc.MekaToolEnergy;
+ import dev.felnull.mekanismtweaks.module.IModularGear;
+@@ -11,2 +14,3 @@
+ import mekanism.api.gas.GasStack;
++import mekanism.api.gas.IGasHandler;
+ import mekanism.api.gas.IGasItem;
+@@ -14 +18,2 @@
+-import mekanism.common.block.states.BlockStateMachine.MachineType;
++import mekanism.common.block.BlockTransmitter;
++import mekanism.common.inventory.slot.gas.GasInventorySlot;
+@@ -15,2 +20,5 @@
+ import mekanism.common.item.*;
++import mekanism.common.item.ItemElectricBow;
++import mekanism.common.item.armor.ItemHazmatSuitArmor;
++import mekanism.common.util.StorageUtils;
+ import mekanism.generators.common.GeneratorsItems;
+@@ -31,2 +39,3 @@
+ import net.minecraft.nbt.NBTTagCompound;
++import net.minecraft.util.EnumFacing;
+ import net.minecraft.world.World;
+@@ -40 +48,0 @@
+-import java.util.function.Supplier;
+@@ -58 +66,2 @@
+-     * energy or gas, as add-ons' too, but blocks, whose placed side would need its own way to take the enchantments.
++     * energy or gas, as add-ons' too, but blocks, whose placed side would need its own way to take the enchantments. Besides, Gas Mask, and Hazmat Suit,
++     * armor of no durability without anything of Mekanism to tell it by but IC2's interface, there only with IC2.
+@@ -62 +71 @@
+-        return (item instanceof IEnergizedItem || item instanceof IGasItem) && !(item instanceof ItemBlock) || item instanceof ItemGasMask;
++        return (item instanceof IEnergizedItem || item instanceof IGasItem) && !(item instanceof ItemBlock) || item instanceof ItemGasMask || item instanceof ItemHazmatSuitArmor;
+@@ -112 +121 @@
+-        return MixinPlugin.generators && item == GeneratorsItems.Hohlraum; // Mekanism Generators' class only once it is there.
++        return MixinPlugin.generators && item == GeneratorsItems.Hohlraum || MixinPlugin.extras && item instanceof ItemNaquadahHohlraum; // The mods' classes only once they are there.
+@@ -117,2 +126,31 @@
+         return MekanismTweaks.allowAdditiveEnchantModularGear && item instanceof IModularGear;
++    }
++
++    /**
++     * Lure and Luck of the Sea
++     */
++    public static int hookLure(ItemStack rod) {
++        return supportsEnchanting(rod) ? EnchantmentHelper.getFishingSpeedBonus(rod) : 0;
++    }
++
++    public static int hookLuck(ItemStack rod) {
++        return supportsEnchanting(rod) ? EnchantmentHelper.getFishingLuckBonus(rod) : 0;
++    }
++
++    public static double castSpeed(long lure) {
++        return 1 + 0.5 * lure;
++    }
++
++    /** Catches in one tick from a wait of 0 or less, as many casts as reach the hook within it. */
++    public static int catches(long wait, double speed, double distance) {
++        return (int) Math.max(1, Math.min(1 - (double) wait, speed / distance));
++    }
++
++    /** A hook with Bait Modules, which go on after what its Lure takes off the wait. */
++    public interface BaitedHook {
++
++        void nin$bait(int units);
++
++        long nin$lure();
++
+     }
+@@ -134,17 +171,0 @@
+-    }
+-
+-    private static final ThreadLocal<Boolean> GIVING_ENERGY = ThreadLocal.withInitial(() -> false);
+-
+-    /** Whether an item's energy lost now goes to another storage, which Unbreaking does not spare. */
+-    public static boolean givingEnergy() {
+-        return GIVING_ENERGY.get();
+-    }
+-
+-    public static <T> T givingEnergy(Supplier<T> giving) {
+-        boolean outer = GIVING_ENERGY.get();
+-        GIVING_ENERGY.set(true);
+-        try {
+-            return giving.get();
+-        } finally {
+-            GIVING_ENERGY.set(outer);
+-        }
+@@ -199 +220,2 @@
+-        return gasItem.canProvideGas(filled, null);
++        IGasHandler handler = GasInventorySlot.getCapability(filled);
++        return handler == null ? gasItem.canProvideGas(filled, null) : handler.canDrawGas(EnumFacing.UP, null); // From outside, as an item gives anything to its own use.
+@@ -259,4 +281 @@
+-            givingEnergy(() -> { // Unbreaking has already spared some of the durability.
+-                energized.setEnergy(stack, left);
+-                return null;
+-            });
++            energized.setEnergy(stack, left); // Not through what Unbreaking spares, as it has already spared some of the durability.
+@@ -278 +297 @@
+-    /** Mekanism's storage blocks as items: Holding gives them room and speed, a creative one speed only. */
++    /** Mekanism's storage blocks, lasers and multiblocks' blocks as items: Holding gives them room and speed, a creative one speed only. */
+@@ -281,2 +300,2 @@
+-        return item instanceof ItemBlockEnergyCube || item instanceof ItemBlockGasTank
+-                || item instanceof ItemBlockMachine && (MachineType.get(stack) == MachineType.FLUID_TANK || MachineType.get(stack) == MachineType.PERSONAL_CHEST)
++        return item instanceof Holding.StorageItem || item instanceof ItemBlockEnergyCube || item instanceof ItemBlockGasTank
++                || item instanceof ItemBlock && ((ItemBlock) item).getBlock() instanceof Holding.StorageBlock
+@@ -286 +305 @@
+-    /** Mekanism's transmitters as items: Holding gives them capacity and speed. */
++    /** Transmitters as items, add-ons' too, whose blocks are Mekanism's transmitters: Holding gives them capacity and speed. */
+@@ -288 +307 @@
+-        return item instanceof ItemBlockTransmitter;
++        return item instanceof ItemBlock && (((ItemBlock) item).getBlock() instanceof BlockTransmitter || ((ItemBlock) item).getBlock() instanceof Holding.TransmitterBlock);
+@@ -318,2 +337,12 @@
+         return MekanismTweaks.enableHolding ? level : 0;
++    }
++
++    /** What the enchantments add to the Atomic Disassembler's and the Meka-Tool's hit, in place of vanilla's addition to their attack damage. */
++    public static float toolMeleeBonus(ItemStack stack, EnumCreatureAttribute creature, float modifier) {
++        Item item = stack.getItem();
++        if (item instanceof ItemAtomicDisassembler && MekanismTweaks.enableDamageAtomicDisassembler) {
++            return (float) AtomicDisassemblerEnergy.meleeBonus(stack, creature, StorageUtils.getStoredEnergy(stack));
++        }
++        if (item instanceof ItemMekaTool && isModularGear(item) && MekanismTweaks.enableDamageAtomicDisassembler) return (float) MekaToolEnergy.meleeBonus(stack, creature, StorageUtils.getStoredEnergy(stack));
++        return modifier;
+     }
+@@ -497,2 +526,2 @@
+-        return EnumColor.PINK.toString() + disassemblerEfficiency(stack, efficiency) + EnumColor.INDIGO + "=" + EnumColor.AQUA + efficiency
+-                + EnumColor.INDIGO + "x" + EnumColor.PINK + efficiencyMultiplier(level); // 3456=128x27
++        return EnumColor.PINK.toString() + disassemblerEfficiency(stack, efficiency) + EnumColor.GREY + "=" + EnumColor.INDIGO + efficiency
++                + EnumColor.GREY + "x" + EnumColor.PINK + efficiencyMultiplier(level); // 3456=128x27

@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
+@@ -10,2 +10,5 @@
+ public class UpgradeEffect {
++
++    public interface EnergyUpgradeDoesNotReduceUsage {
++    }
+ 
+@@ -17 +17 @@
+-        float defaultMax = upgrade == Upgrade.SPEED || upgrade == Upgrade.ENERGY || upgrade == Upgrade.GAS ? 8 : upgrade.getMax();
++        float defaultMax = upgrade == Upgrade.SPEED || upgrade == Upgrade.ENERGY || upgrade == Upgrade.GAS ? 8 : upgrade.getMaxInstalled();
+@@ -68 +71,2 @@
+-        return def * Math.max(1, operations / MekanismTweaks.maxOperationsExpScaled) * effect(-decayedFraction(tile, Upgrade.ENERGY));
++        double energy = tile instanceof EnergyUpgradeDoesNotReduceUsage ? 1 : effect(-decayedFraction(tile, Upgrade.ENERGY));
++        return def * Math.max(1, operations / MekanismTweaks.maxOperationsExpScaled) * energy;

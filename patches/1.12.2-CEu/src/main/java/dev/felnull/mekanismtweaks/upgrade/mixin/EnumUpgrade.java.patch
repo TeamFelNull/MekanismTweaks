@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnumUpgrade.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnumUpgrade.java
+@@ -8,2 +8,3 @@
+ import mekanism.common.base.IUpgradeTile;
++import mekanism.qioprocessing.common.QIOProcessingUpgrades;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -16,2 +17,2 @@
+-    /** Wrap MaxStackSize and MaxUpgradesInstalled. */
+-    @ModifyReturnValue(method = "getMax", at = @At("RETURN"))
++    /** Wrap MaxStackSize and MaxUpgradesInstalled, over CEu's settings of them. */
++    @ModifyReturnValue(method = "getMaxInstalled", at = @At("RETURN"))
+@@ -23,3 +24,9 @@
+                upgrade == Upgrade.MUFFLING ? MekanismTweaks.maxMuffling :
++               upgrade == QIOProcessingUpgrades.QIO_STACKING ? Integer.MAX_VALUE : // Doubling a batch each, bounded by the items.
+                original;
++    }
++
++    @ModifyReturnValue(method = "getMaxItemStackSize", at = @At("RETURN"))
++    private int stackSize(int original) {
++        return getMax(original);
+     }

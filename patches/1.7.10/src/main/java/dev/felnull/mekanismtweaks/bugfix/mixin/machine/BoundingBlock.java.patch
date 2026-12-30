@@ -1,0 +1,98 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
+@@ -7,2 +7,3 @@
+ import mekanism.common.tile.*;
++import mekanism.common.tile.TileEntityBasicBlock;
+ import mekanism.common.tile.TileEntityBoundingBlock;
+@@ -9 +9,0 @@
+-import mekanism.common.tile.prefab.TileEntityBasicBlock;
+@@ -12 +11,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -15,2 +14,5 @@
+ import net.minecraft.nbt.NBTTagCompound;
++import net.minecraft.network.NetworkManager;
++import net.minecraft.network.Packet;
++import net.minecraft.network.play.server.S35PacketUpdateTileEntity;
+ import net.minecraft.tileentity.TileEntity;
+@@ -17 +18,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -20 +20,0 @@
+-import org.spongepowered.asm.mixin.Shadow;
+@@ -25,2 +25,5 @@
+-import javax.annotation.Nonnull;
+-
++/**
++ * The main block's position also in the tile's packet the game sends with a changed chunk section, as when a fast
++ * Digital Miner breaks many blocks: Mekanism 9 sends it only when the client's tile asks, which a resent section skips,
++ * and the bounding blocks are left as plain ones.
++ */
+@@ -30,5 +33,5 @@
+-    @Shadow private BlockPos mainPos;
+-
+-    @Inject(method = "setMainLocation", at = @At("HEAD"))
+-    private void setClientMainLocation(BlockPos pos, CallbackInfo ci) {
+-        if (world.isRemote) mainPos = pos;
++    @Override
++    public Packet getDescriptionPacket() {
++        NBTTagCompound nbt = new NBTTagCompound();
++        writeToNBT(nbt);
++        return new S35PacketUpdateTileEntity(xCoord, yCoord, zCoord, 0, nbt);
+@@ -37 +39,0 @@
+-    @Nonnull
+@@ -39,2 +41,2 @@
+-    public NBTTagCompound getUpdateTag() {
+-        return writeToNBT(new NBTTagCompound());
++    public void onDataPacket(NetworkManager net, S35PacketUpdateTileEntity pkt) {
++        readFromNBT(pkt.getNbtCompound());
+@@ -49 +51 @@
+-    private static void setClientBoundingLocation(World world, BlockPos boundingLocation, Coord4D orig, CallbackInfo ci) {
++    private static void setClientBoundingLocation(World world, Coord4D boundingLocation, Coord4D orig, CallbackInfo ci) {
+@@ -51,3 +53,8 @@
+-            TileEntity tile = world.getTileEntity(boundingLocation);
+-            if (tile instanceof TileEntityBoundingBlock)
+-                ((TileEntityBoundingBlock) tile).setMainLocation(orig.getPos());
++            TileEntity tile = boundingLocation.getTileEntity(world);
++            if (tile instanceof TileEntityBoundingBlock) {
++                TileEntityBoundingBlock bounding = (TileEntityBoundingBlock) tile;
++                bounding.mainX = orig.xCoord;
++                bounding.mainY = orig.yCoord;
++                bounding.mainZ = orig.zCoord;
++                bounding.receivedCoords = true;
++            }
+@@ -62,4 +69,7 @@
+-    @WrapOperation(method = "onPlayerDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;removedByPlayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/EntityPlayer;Z)Z", remap = false))
+-    private boolean waitForBoundingBlockRemoval(Block instance, IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest, Operation<Boolean> original) {
+-        TileEntity tile = world.getTileEntity(pos);
+-        if (tile instanceof TileEntityBoundingBlock) tile = ((TileEntityBoundingBlock) tile).getMainTile();
++    @WrapOperation(method = "onPlayerDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;removedByPlayer(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/EntityPlayer;III)Z", remap = false))
++    private boolean waitForBoundingBlockRemoval(Block instance, World world, EntityPlayer player, int x, int y, int z, Operation<Boolean> original) {
++        TileEntity tile = world.getTileEntity(x, y, z);
++        if (tile instanceof TileEntityBoundingBlock) {
++            TileEntityBoundingBlock bounding = (TileEntityBoundingBlock) tile;
++            tile = world.getTileEntity(bounding.mainX, bounding.mainY, bounding.mainZ);
++        }
+@@ -67 +77 @@
+-        return original.call(instance, state, world, pos, player, willHarvest);
++        return original.call(instance, world, player, x, y, z);
+@@ -77,2 +87,2 @@
+-        if (!isInvalid() && world != null && world.isRemote && world.isBlockLoaded(pos)
+-                && world.isAirBlock(pos) && this instanceof IBoundingBlock)
++        if (!isInvalid() && worldObj != null && worldObj.isRemote && worldObj.blockExists(xCoord, yCoord, zCoord)
++                && worldObj.isAirBlock(xCoord, yCoord, zCoord) && this instanceof IBoundingBlock)
+@@ -85 +95 @@
+-abstract class BoundingOwnerBreak extends TileEntityBasicBlock {
++abstract class BoundingOwnerBreak extends TileEntity {
+@@ -87,5 +97,5 @@
+-    @WrapOperation(method = "onBreak", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockToAir(Lnet/minecraft/util/math/BlockPos;)Z", remap = true))
+-    private boolean removeLinkedBoundingBlock(World instance, BlockPos pos, Operation<Boolean> original) {
+-        if (!instance.isRemote) return original.call(instance, pos);
+-        if (!instance.isBlockLoaded(pos)) return false;
+-        TileEntity tile = instance.getTileEntity(pos);
++    @WrapOperation(method = "onBreak", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockToAir(III)Z", remap = true))
++    private boolean removeLinkedBoundingBlock(World instance, int x, int y, int z, Operation<Boolean> original) {
++        if (!instance.isRemote) return original.call(instance, x, y, z);
++        if (!instance.blockExists(x, y, z)) return false;
++        TileEntity tile = instance.getTileEntity(x, y, z);
+@@ -94 +104 @@
+-        return bounding.receivedCoords && getPos().equals(bounding.getMainPos()) && original.call(instance, pos);
++        return bounding.receivedCoords && bounding.mainX == xCoord && bounding.mainY == yCoord && bounding.mainZ == zCoord && original.call(instance, x, y, z);

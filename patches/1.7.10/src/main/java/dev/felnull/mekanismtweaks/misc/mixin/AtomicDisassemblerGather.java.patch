@@ -1,0 +1,33 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGather.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGather.java
+@@ -10,2 +10,2 @@
+-import net.minecraft.server.management.PlayerInteractionManager;
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.item.ItemStack;
++import net.minecraft.server.management.ItemInWorldManager;
+@@ -19 +19 @@
+-@Mixin(PlayerInteractionManager.class)
++@Mixin(ItemInWorldManager.class)
+@@ -22,2 +22,2 @@
+-    @Shadow public World world;
+-    @Shadow public EntityPlayerMP player;
++    @Shadow public World theWorld;
++    @Shadow public EntityPlayerMP thisPlayerMP;
+@@ -26,3 +26,4 @@
+-    private boolean collectVeinDrops(BlockPos pos, Operation<Boolean> original) {
+-        if (!(player.getHeldItemMainhand().getItem() instanceof MiningTool)) return original.call(pos);
+-        return AtomicDisassemblerDrops.harvest(world, pos.getX(), pos.getY(), pos.getZ(), GabaAna.of(player).gather, () -> original.call(pos));
++    private boolean collectVeinDrops(int x, int y, int z, Operation<Boolean> original) {
++        ItemStack held = thisPlayerMP.getCurrentEquippedItem();
++        if (held == null || !(held.getItem() instanceof MiningTool)) return original.call(x, y, z);
++        return AtomicDisassemblerDrops.harvest(theWorld, x, y, z, GabaAna.of(thisPlayerMP).gather, () -> original.call(x, y, z));
+@@ -31,3 +32,3 @@
+-    @Inject(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/management/PlayerInteractionManager;isCreative()Z", ordinal = 1))
+-    private void offerGatheredItems(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
+-        AtomicDisassemblerDrops.spawnGatheredItems(world, pos.getX(), pos.getY(), pos.getZ());
++    @Inject(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/management/ItemInWorldManager;isCreative()Z", ordinal = 1))
++    private void offerGatheredItems(int x, int y, int z, CallbackInfoReturnable<Boolean> cir) {
++        AtomicDisassemblerDrops.spawnGatheredItems(theWorld, x, y, z);
+@@ -41 +42 @@
+-    @Inject(method = "spawnEntity", at = @At(value = "NEW", target = "net/minecraftforge/event/entity/EntityJoinWorldEvent", remap = false), cancellable = true)
++    @Inject(method = "spawnEntityInWorld", at = @At(value = "NEW", target = "net/minecraftforge/event/entity/EntityJoinWorldEvent", remap = false), cancellable = true)

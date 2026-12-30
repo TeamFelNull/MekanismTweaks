@@ -1,0 +1,78 @@
+// Applied by each version, <Minecraft>-<line> in versions/<Minecraft>/<line>: composes it from ../../../common and
+// ../../../patches (dev/compose.py) before it compiles, so a build or a run of the chosen version is the patch groups as
+// they are. It stops on a file edited in the version and not yet saved to a patch group (dev/patchsave.py).
+def workspace = new File(projectDir, '../../..').canonicalFile
+def versionName = projectDir.parentFile.name + '-' + projectDir.name
+def compose = tasks.register('compose', Exec) {
+    group = 'build'
+    description = 'Composes this version from the common files and the patch groups.'
+    workingDir = workspace
+    commandLine 'python', '-I', 'dev/compose.py', versionName
+}
+tasks.matching { it.name in ['compileJava', 'processResources'] }.configureEach { dependsOn compose }
+
+// Applies the Mixins after compiling with the version's own Mixin library, as at run time but without the game
+// (dev/mixinverify.py), and fails if one fails or a handler goes in nowhere, so compiling fails here and not at a run.
+def classpathFile = layout.buildDirectory.file('tmp/mixinverify/classpath.txt')
+def mixinJava = javaToolchains.launcherFor(java.toolchain)
+def mixinCheck = tasks.register('mixinCheck', Exec) {
+    group = 'verification'
+    description = 'Applies the Mixins with this version\'s Mixin library and checks every handler goes in.'
+    dependsOn 'compileJava', 'processResources'
+    workingDir = workspace
+    inputs.files(project.configurations.runtimeClasspath, tasks.named('compileJava'), tasks.named('processResources'))
+    inputs.files(new File(workspace, 'dev/MixinVerify.java'), new File(workspace, 'dev/mixinverify.py'))
+    outputs.file(layout.buildDirectory.file('mixinverify/report.json'))
+    doFirst {
+        // Read here, not as an input: the runtime classpath holds this project's classes, which wait for this task.
+        def file = classpathFile.get().asFile
+        file.parentFile.mkdirs()
+        def lwjgl = project.configurations.findByName('lwjgl2Classpath') // Apart from the runtime classpath, for the tests that draw.
+        def apiStubs = project.file('libs/compile-api-stubs.jar')
+        file.text = (project.sourceSets.main.runtimeClasspath.files + (lwjgl == null ? [] : lwjgl.files) + (apiStubs.exists() ? [apiStubs] : []))*.absolutePath.join('\n') + '\n'
+        new File(file.parentFile, 'java.txt').text = mixinJava.get().metadata.installationPath.asFile.absolutePath + '\n' // For dev/devtest.py too.
+    }
+    commandLine 'python', '-I', 'dev/mixinverify.py', versionName, classpathFile.get().asFile.absolutePath,
+            mixinJava.get().metadata.installationPath.asFile.absolutePath
+}
+tasks.named('compileJava') { finalizedBy mixinCheck }
+tasks.named('classes') { dependsOn mixinCheck }
+
+// Keep the working heap small and let G1 return free pages after the client's world-unload GC.
+tasks.matching { it.name in ['runClient', 'runServer'] }.configureEach {
+    minHeapSize = '256m'
+    maxHeapSize = versionName.startsWith('1.12.2') ? '3G' : '2G'
+    jvmArgs '-XX:+UseG1GC'
+    if (name == 'runClient') jvmArgs '-XX:MinHeapFreeRatio=10', '-XX:MaxHeapFreeRatio=25'
+    jvmArgs "-Dmekanismtweaks.profileVeins=${providers.gradleProperty('profileVeins').getOrElse('true')}"
+}
+
+// The development server plays the world the development client played last, offline (as the client signs in), with the
+// EULA agreed to (the user agreed to it for these servers).
+tasks.matching { it.name == 'runServer' }.configureEach { server ->
+    def client = tasks.getByName('runClient').workingDir
+    if (server.workingDir == client) server.workingDir = new File(client, 'server') // RFG's; not to share the logs and the config with a running client
+    server.doFirst {
+        def saves = new File(client, 'saves')
+        def world = saves.listFiles()?.findAll { new File(it, 'level.dat').isFile() }?.max { new File(it, 'level.dat').lastModified() }
+        def properties = new Properties()
+        def file = new File(server.workingDir, 'server.properties')
+        server.workingDir.mkdirs()
+        if (file.isFile()) file.withInputStream { properties.load(it) }
+        properties['online-mode'] = 'false'
+        def contexts = new File(workspace, 'contexts.txt').readLines()*.trim().findAll { it } // A port each, so the versions' servers can run together.
+        properties['server-port'] = String.valueOf(25565 + Math.max(0, contexts.indexOf(versionName)))
+        if (world != null) properties['level-name'] = server.workingDir.toPath().relativize(world.toPath()).toString().replace('\\', '/')
+        file.withOutputStream { properties.store(it, null) }
+        new File(server.workingDir, 'eula.txt').text = 'eula=true\n'
+        // The client's player (Developer, offline on the server) as an operator, with what it has in singleplayer when it
+        // played there after on the server.
+        def offline = UUID.nameUUIDFromBytes('OfflinePlayer:Developer'.getBytes('UTF-8')).toString()
+        new File(server.workingDir, 'ops.json').text = "[{\"uuid\":\"$offline\",\"name\":\"Developer\",\"level\":4,\"bypassesPlayerLimit\":false}]\n"
+        def players = new File(world ?: saves, 'playerdata')
+        def single = players.listFiles()?.findAll { it.name.endsWith('.dat') && it.name != "${offline}.dat" }?.max { it.lastModified() }
+        def onServer = new File(players, "${offline}.dat")
+        if (single != null && (!onServer.isFile() || single.lastModified() > onServer.lastModified())) onServer.bytes = single.bytes
+        logger.lifecycle("Server: localhost:${properties['server-port']}, world ${properties['level-name']}")
+    }
+}

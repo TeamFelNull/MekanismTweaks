@@ -1,0 +1,72 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -11,5 +11,16 @@
+     "DrawnEnergyUsage",
++    "DrawnEnergyUsageExtraFactory",
+     "DrawnEnergyUsageFactory",
++    "DrawnEnergyUsageMonitor",
++    "DrawnEnergyUsageNucleosynthesizer",
+     "ElectricBowAmmo",
++    "EnergyEmitLimit",
++    "ExtraTankCapabilities",
++    "HeatGeneratorDefaults",
++    "MultiblockContentsBinding",
++    "MultiblockContentsFinder",
++    "MultiblockContentsPosition",
+     "PickBlockContents",
++    "RespectStackLimit",
++    "RespectUpgradeStackLimit",
+     "RoundEnergyDisplay",
+@@ -16 +26,0 @@
+-    "machine.BoundingBlockPlace",
+@@ -18 +27,0 @@
+-    "machine.BoundingOwnerBreak",
+@@ -20,2 +29,3 @@
+     "machine.PoissonApproximation",
++    "machine.PoissonApproximationSampler",
+     "machine.PunctualAssemblicator",
+@@ -22 +32,29 @@
+-    "machine.SecondaryGasLookup"
++    "machine.SecondaryGasLookup",
++    "module.ImpactWaveFlyableFall",
++    "module.MekaSuitFlightStop",
++    "module.MekaToolBlastingKeys",
++    "module.MekanismDamageProtection",
++    "module.ModuleInstalledCount",
++    "module.ModuleLastUnit",
++    "module.TeleportIntoAir",
++    "module.ToolModuleEnergy",
++    "multiblock.BoilerWalls",
++    "multiblock.FissionReactorWalls",
++    "multiblock.FusionReactorContents",
++    "multiblock.FusionReactorRoom",
++    "multiblock.FusionReactorWall",
++    "multiblock.InductionPortOutput",
++    "multiblock.MultiblockBoxes",
++    "multiblock.MultiblockGlass",
++    "multiblock.MultiblockNodeCount",
++    "multiblock.MultiblockWall",
++    "multiblock.NaquadahReactorContents",
++    "multiblock.NaquadahReactorGlass",
++    "multiblock.NaquadahReactorRoom",
++    "multiblock.NaquadahReactorStorage",
++    "multiblock.NaquadahReactorTick",
++    "multiblock.SPSContents",
++    "multiblock.SPSPortHolding",
++    "multiblock.SPSRoom",
++    "multiblock.SPSShapeSync",
++    "multiblock.TurbineValveOutput"
+@@ -24,2 +62,4 @@
+   "client": [
++    "ScrollBarClick",
++    "SelectionWireframeLighting",
+     "SparkleCorners",
+@@ -27 +67,7 @@
+-    "machine.BoundingBlockBreak"
++    "machine.BoundingBlockBreak",
++    "module.MekaSuitGlow",
++    "module.RadialBackButton",
++    "module.ScannerDepthResize",
++    "module.SingleOptionSlider",
++    "multiblock.FusionReactorRate",
++    "multiblock.NaquadahReactorRate"

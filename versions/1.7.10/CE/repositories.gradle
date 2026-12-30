@@ -1,0 +1,23 @@
+repositories {
+    // Mekanism's own releases on GitHub, for the 1.7.10 builds that are not on CurseForge.
+    ivy {
+        name = 'Mekanism GitHub releases'
+        url = 'https://github.com/mekanism/Mekanism/releases/download/'
+        patternLayout {
+            artifact 'v[revision]/[module]-1.7.10-[revision].[ext]'
+            artifact '[classifier]/[module]-1.7.10-[revision].[classifier].[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeGroup 'mekanism.github' }
+    }
+    // Mekanism CE's own releases on GitHub, the only place with its Generators and Tools of each build.
+    ivy {
+        name = 'Mekanism CE GitHub releases'
+        url = 'https://github.com/Thorfusion/Mekanism-Community-Edition/releases/download/'
+        patternLayout {
+            artifact '[revision]/Mekanism-Community-Edition-1.7.10-[revision]-[module].[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeGroup 'mekanism.ce' }
+    }
+}

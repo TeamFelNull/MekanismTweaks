@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/EnergyCubeTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/EnergyCubeTile.java
+@@ -8 +8 @@
+-import mekanism.api.energy.IStrictEnergyStorage;
++import mekanism.common.tile.TileEntityElectricBlock;
+@@ -39,3 +39,3 @@
+-    @WrapOperation(method = "onUpdate", at = {@At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;charge(ILmekanism/api/energy/IStrictEnergyStorage;)V"),
+-            @At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;discharge(ILmekanism/api/energy/IStrictEnergyStorage;)V")})
+-    private void holdingSlot(int slotID, IStrictEnergyStorage storer, Operation<Void> original) {
++    @WrapOperation(method = "onUpdate", at = {@At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;charge(ILmekanism/common/tile/TileEntityElectricBlock;)V"),
++            @At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;discharge(ILmekanism/common/tile/TileEntityElectricBlock;)V")})
++    private void holdingSlot(int slotID, TileEntityElectricBlock storer, Operation<Void> original) {

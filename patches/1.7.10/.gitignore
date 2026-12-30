@@ -1,0 +1,29 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+.claude/
+
+# What compose.py last wrote, to keep hand edits
+.composed.json
+
+# Written by the IDE on sync
+layout.json

@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/OperationalMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/OperationalMachine.java
+@@ -22 +22 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsRecipe);

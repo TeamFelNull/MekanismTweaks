@@ -1,0 +1,47 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
+@@ -5,2 +5,5 @@
+ import net.minecraft.entity.item.EntityItem;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.util.DamageSource;
++import dev.felnull.mekanismtweaks.DiagnosticLog;
+ import net.minecraft.entity.item.EntityXPOrb;
+@@ -11,2 +14,3 @@
+ import java.util.ArrayList;
++import java.util.Collections;
+ import java.util.IdentityHashMap;
+@@ -13,3 +17,5 @@
+ import java.util.List;
++import java.util.WeakHashMap;
+ import java.util.Map;
++import java.util.Set;
+ import java.util.Objects;
+@@ -19,2 +25,4 @@
+ public final class AtomicDisassemblerDrops {
++
++    private static final Set<EntityItem> gathered = Collections.newSetFromMap(new WeakHashMap<>());
+ 
+@@ -36,2 +44,9 @@
+         this.z = z;
++    }
++
++    /** For all there is to gather to appear at the player. */
++    public static AtomicDisassemblerDrops at(EntityPlayer player) {
++        AtomicDisassemblerDrops batch = new AtomicDisassemblerDrops(player.world, player.posX, player.posY + 0.25, player.posZ);
++        batch.vein = true;
++        return batch;
+     }
+@@ -104 +119,4 @@
+-                if (world.spawnEntity(entity) && entity instanceof EntityItem) spawnedItems++;
++                if (world.spawnEntity(entity) && entity instanceof EntityItem) {
++                    spawnedItems++;
++                    if (profile != null) gathered.add((EntityItem) entity);
++                }
+@@ -110,2 +128,8 @@
+         }
++    }
++
++    public static void damaged(EntityItem item, DamageSource cause) {
++        if (item.world.isRemote || !gathered.remove(item)) return;
++        DiagnosticLog.profileEvent("Gathered drop destroyed: item={} position={} cause={}", item.getItem(), item.getPosition(), cause.getDamageType());
+     }

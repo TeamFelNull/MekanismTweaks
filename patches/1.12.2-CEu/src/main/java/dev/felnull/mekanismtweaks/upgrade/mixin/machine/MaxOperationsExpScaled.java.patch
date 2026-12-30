@@ -1,0 +1,104 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
+@@ -3,4 +3,8 @@
+-import com.llamalad7.mixinextras.expression.Definition;
+-import com.llamalad7.mixinextras.expression.Expression;
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import com.llamalad7.mixinextras.sugar.Local;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraChemicalInfuser;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraChemicalOxidizer;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraChemicalWasher;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraCrystallizer;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraDissolutionChamber;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraIsotopicCentrifuge;
++import com.jerry.mekextras.common.tile.moremachine.TileEntityExtraNutritionalLiquifier;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+@@ -7,2 +11,4 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.RequiresMod;
++import dev.felnull.mekanismtweaks.upgrade.IExcessOperations;
+ import dev.felnull.mekanismtweaks.upgrade.UpgradeEffect;
+@@ -9 +14,0 @@
+-import mekanism.api.energy.IStrictEnergyStorage;
+@@ -11,5 +16,21 @@
+-import mekanism.common.tile.TileEntityChemicalInfuser;
+-import mekanism.common.tile.TileEntityChemicalWasher;
+-import mekanism.common.tile.TileEntityElectrolyticSeparator;
+-import mekanism.common.tile.TileEntityRotaryCondensentrator;
+-import mekanism.common.tile.TileEntitySolarNeutronActivator;
++import mekanism.common.config.MekanismConfig;
++import mekanism.common.config.options.IntOption;
++import mekanism.common.tile.machine.TileEntityAmbientAccumulatorEnergy;
++import mekanism.common.tile.machine.TileEntityChemicalInfuser;
++import mekanism.common.tile.machine.TileEntityChemicalWasher;
++import mekanism.common.tile.machine.TileEntityElectrolyticSeparator;
++import mekanism.common.tile.machine.TileEntityIsotopicCentrifuge;
++import mekanism.common.tile.machine.TileEntityRotaryCondensentrator;
++import mekanism.multiblockmachine.common.tile.machine.TileEntityLargeChemicalInfuser;
++import mekanism.multiblockmachine.common.tile.machine.TileEntityLargeChemicalWasher;
++import mekanism.multiblockmachine.common.tile.machine.TileEntityLargeElectrolyticSeparator;
++import mekceumoremachine.common.tile.machine.TierCrystallizer.TileEntityTierChemicalCrystallizer;
++import mekceumoremachine.common.tile.machine.TierDissolution.TileEntityTierChemicalDissolutionChamber;
++import mekceumoremachine.common.tile.machine.TierNutritional.TileEntityTierNutritionalLiquifier;
++import mekceumoremachine.common.tile.machine.TierOxidizer.TileEntityTierChemicalOxidizer;
++import mekceumoremachine.common.tile.machine.TileEntityTierAmbientAccumulator;
++import mekceumoremachine.common.tile.machine.TileEntityTierChemicalInfuser;
++import mekceumoremachine.common.tile.machine.TileEntityTierChemicalWasher;
++import mekceumoremachine.common.tile.machine.TileEntityTierElectrolyticSeparator;
++import mekceumoremachine.common.tile.machine.TileEntityTierIsotopicCentrifuge;
++import mekceumoremachine.common.tile.machine.TileEntityTierRotaryCondensentrator;
+@@ -19 +40 @@
+-@Mixin(value = {TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityRotaryCondensentrator.class, TileEntitySolarNeutronActivator.class}, remap = false)
++@Mixin(value = IntOption.class, remap = false)
+@@ -22,3 +43,4 @@
+-    @ModifyExpressionValue(method = {"getUpgradedUsage", "onUpdate"}, at = @At(value = "INVOKE", target = "Ljava/lang/Math;pow(DD)D"))
+-    private double limitOperations(double operations) {
+-        return Math.min(operations, MekanismTweaks.maxOperationsExpScaled);
++    /** CEu's machines and add-ons (MoreMachine) read the limit from mekce/Maximumspeedmultiplierforsomemachines. */
++    @ModifyReturnValue(method = "val", at = @At("RETURN"))
++    private int limitOperations(int original) {
++        return (Object) this == MekanismConfig.current().mekce.MAXspeedmachines ? MekanismTweaks.maxOperationsExpScaled : original;
+@@ -29,3 +51,3 @@
+-/** Applied after the default 1000, so the machine shows this energy (DrawnEnergyUsage). */
+-@Mixin(value = {TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityRotaryCondensentrator.class}, priority = 1100, remap = false)
+-abstract class ExpScaledUsage {
++/** Mekanism cuts the operations to what the tanks and the energy allow, as the recipe does itself. */
++@Mixin(value = {TileEntityAmbientAccumulatorEnergy.class, TileEntityIsotopicCentrifuge.class}, remap = false)
++class ExpScaledOperations {
+@@ -33,6 +55,3 @@
+-    @Definition(id = "setEnergy", method = {"Lmekanism/common/tile/TileEntityChemicalInfuser;setEnergy(D)V", "Lmekanism/common/tile/TileEntityChemicalWasher;setEnergy(D)V", "Lmekanism/common/tile/TileEntityElectrolyticSeparator;setEnergy(D)V", "Lmekanism/common/tile/TileEntityRotaryCondensentrator;setEnergy(D)V"})
+-    @Definition(id = "getEnergy", method = {"Lmekanism/common/tile/TileEntityChemicalInfuser;getEnergy()D", "Lmekanism/common/tile/TileEntityChemicalWasher;getEnergy()D", "Lmekanism/common/tile/TileEntityElectrolyticSeparator;getEnergy()D", "Lmekanism/common/tile/TileEntityRotaryCondensentrator;getEnergy()D"})
+-    @Expression("this.setEnergy(this.getEnergy() - @(? * ?))")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double drawForSpeed(double drawn, @Local(name = "operations") int operations) {
+-        return UpgradeEffect.expScaledUsage((IUpgradeTile) this, drawn, operations, ((IStrictEnergyStorage) this).getEnergy());
++    @ModifyReturnValue(method = "getUpgradedUsage", at = @At("RETURN"))
++    private int operationsOfSpeed(int possibleProcess) {
++        return UpgradeEffect.expScaledOperations((IUpgradeTile) this, 1);
+@@ -41 +60,26 @@
+ }
++
++@RequiresMod("mekceumoremachine")
++@Mixin(value = TileEntityTierAmbientAccumulator.class, remap = false)
++class ExpScaledOperationsTier {
++
++    @ModifyReturnValue(method = "getUpgradedUsage", at = @At("RETURN"))
++    private int operationsOfSpeed(int possibleProcess) {
++        return UpgradeEffect.expScaledOperations((IUpgradeTile) this, ((TileEntityTierAmbientAccumulator) (Object) this).tier.processes);
++    }
++
++}
++
++@Mixin({TileEntityAmbientAccumulatorEnergy.class, TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityIsotopicCentrifuge.class, TileEntityRotaryCondensentrator.class, TileEntityLargeChemicalInfuser.class, TileEntityLargeChemicalWasher.class, TileEntityLargeElectrolyticSeparator.class})
++class ExpScaledMachine implements IExcessOperations.ExpScaled {
++}
++
++@RequiresMod("mekceumoremachine")
++@Mixin({TileEntityTierChemicalCrystallizer.class, TileEntityTierChemicalDissolutionChamber.class, TileEntityTierNutritionalLiquifier.class, TileEntityTierChemicalOxidizer.class, TileEntityTierAmbientAccumulator.class, TileEntityTierChemicalInfuser.class, TileEntityTierChemicalWasher.class, TileEntityTierElectrolyticSeparator.class, TileEntityTierIsotopicCentrifuge.class, TileEntityTierRotaryCondensentrator.class})
++class ExpScaledMachineTier implements IExcessOperations.ExpScaled {
++}
++
++@RequiresMod("mekanism_extras")
++@Mixin({TileEntityExtraChemicalInfuser.class, TileEntityExtraChemicalOxidizer.class, TileEntityExtraChemicalWasher.class, TileEntityExtraCrystallizer.class, TileEntityExtraDissolutionChamber.class, TileEntityExtraIsotopicCentrifuge.class, TileEntityExtraNutritionalLiquifier.class})
++class ExpScaledMachineExtra implements IExcessOperations.ExpScaled {
++}

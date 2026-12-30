@@ -1,0 +1,56 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
+@@ -3,5 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+-import dev.felnull.mekanismtweaks.upgrade.Temp;
+@@ -10,3 +5,2 @@
+-import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
+-import mekanism.common.tile.TileEntityMetallurgicInfuser;
+-import org.objectweb.asm.Opcodes;
++import mekanism.common.inventory.slot.InputInventorySlot;
++import mekanism.common.tile.machine.TileEntityMetallurgicInfuser;
+@@ -15,4 +8,0 @@
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.Redirect;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -21 +11 @@
+-public abstract class MetallurgicInfuser {
++public abstract class MetallurgicInfuser implements UseUnconvertedSecondaryFuel.Machine {
+@@ -25 +15 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow private InputInventorySlot extraSlot;
+@@ -27,27 +17,3 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;operate(Lmekanism/common/recipe/machines/MetallurgicInfuserRecipe;)V"))
+-    private void confirmOperated(CallbackInfo ci) {
+-        Temp.hasOperated.set(true);
+-    }
+-
+-    @Inject(method = "onUpdate", at = @At(value = "TAIL"))
+-    public void handleExcessOperations(CallbackInfo ci) {
+-        Temp.injectProgress((IProgressData) this, this::onUpdate);
+-    }
+-
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+-    private void modifyOperatingTicksLater(TileEntityMetallurgicInfuser instance, int value) {
+-        Temp.modifyOperatingTicksLater((IProgressData) instance, value);
+-    }
+-
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;energyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctEnergyPerTick(double energyPerTick) {
+-        return Temp.correctEnergyPerTick(energyPerTick);
+-    }
+-
+-    @WrapMethod(method = "canOperate")
+-    private boolean infuseFromSlot(MetallurgicInfuserRecipe recipe, Operation<Boolean> original) {
+-        if (recipe != null) {
+-            TileEntityMetallurgicInfuser infuser = (TileEntityMetallurgicInfuser) (Object) this;
+-            infuser.inventory.set(1, UseUnconvertedSecondaryFuel.use(infuser.inventory.get(1), infuseStored, recipe.getInput().infuse, recipe.getInput().infuse.getAmount()));
+-        }
+-        return original.call(recipe);
++    @Override
++    public void nin$useUnconvertedSecondaryFuel(Object ingredient, long needed) {
++        extraSlot.setStack(UseUnconvertedSecondaryFuel.use(extraSlot.getStack(), infuseStored, ingredient, needed));

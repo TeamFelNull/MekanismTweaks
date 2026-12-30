@@ -1,0 +1,90 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/UnbreakingEnergy.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/UnbreakingEnergy.java
+@@ -3,2 +3 @@
+-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.sugar.Local;
+@@ -6,5 +5,5 @@
+-import mekanism.api.energy.EnergizedItemManager;
+-import mekanism.common.integration.forgeenergy.ForgeEnergyItemWrapper;
+-import mekanism.common.integration.ic2.IC2ItemManager;
+-import mekanism.common.integration.tesla.TeslaItemWrapper;
+-import mekanism.common.item.ItemEnergized;
++import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
++import mekanism.api.IContentsListener;
++import mekanism.common.capabilities.energy.BasicEnergyContainer;
+@@ -11,3 +10,7 @@
+ import net.minecraft.item.ItemStack;
++import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyVariable;
+ 
+@@ -15,2 +18,2 @@
+- * Unbreaking spares the energy a Mekanism item loses in any way but giving it to another storage, as vanilla's spares the durability lost to any cause. The
+- * ways of giving below mark themselves, so what they move keeps out.
++ * Unbreaking spares the energy a Mekanism item spends through its own container, which takes it out manually only for the item's own use, its modules' too.
++ * Other storages take it out otherwise, but the MekaSuit's Charge Distribution, which ModularGearCharge keeps out.
+@@ -18 +21 @@
+-@Mixin(value = ItemEnergized.class, remap = false)
++@Mixin(value = BasicEnergyContainer.class, remap = false)
+@@ -21,5 +24 @@
+-    @WrapMethod(method = "setEnergy")
+-    private void spareEnergy(ItemStack itemStack, double amount, Operation<Void> original) {
+-        if (amount >= ((ItemEnergized) (Object) this).getEnergy(itemStack) || EnchantmentEffect.givingEnergy() || !EnchantmentEffect.negateDamage(itemStack))
+-            original.call(itemStack, amount);
+-    }
++    @Shadow @Final private IContentsListener listener;
+@@ -27,3 +26,5 @@
+-    @WrapMethod(method = "extractEnergy")
+-    private int giveEnergy(ItemStack theItem, int energy, boolean simulate, Operation<Integer> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(theItem, energy, simulate));
++    @ModifyVariable(method = "extract(DLmekanism/api/Action;Lmekanism/api/AutomationType;)D", at = @At("HEAD"), argsOnly = true)
++    private Action spareEnergy(Action action, @Local(argsOnly = true) AutomationType automationType) {
++        if (!action.execute() || automationType != AutomationType.MANUAL) return action;
++        ItemStack stack = Holding.stackOf(listener);
++        return stack != null && EnchantmentEffect.negateDamage(stack) ? Action.SIMULATE : action;
+@@ -33,40 +33,0 @@
+-
+-@Mixin(value = EnergizedItemManager.class, remap = false)
+-class UnbreakingEnergyDischarge {
+-
+-    @WrapMethod(method = "discharge")
+-    private static double giveEnergy(ItemStack itemStack, double amount, Operation<Double> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(itemStack, amount));
+-    }
+-
+-}
+-
+-@Mixin(value = IC2ItemManager.class, remap = false)
+-class UnbreakingEnergyIC2 {
+-
+-    @WrapMethod(method = "discharge")
+-    private double giveEnergy(ItemStack itemStack, double amount, int tier, boolean ignoreTransferLimit, boolean external, boolean simulate, Operation<Double> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(itemStack, amount, tier, ignoreTransferLimit, external, simulate));
+-    }
+-
+-}
+-
+-@Mixin(value = ForgeEnergyItemWrapper.class, remap = false)
+-class UnbreakingEnergyForge {
+-
+-    @WrapMethod(method = "extractEnergy")
+-    private int giveEnergy(int maxExtract, boolean simulate, Operation<Integer> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(maxExtract, simulate));
+-    }
+-
+-}
+-
+-@Mixin(value = TeslaItemWrapper.class, remap = false)
+-class UnbreakingEnergyTesla {
+-
+-    @WrapMethod(method = "takePower")
+-    private long giveEnergy(long power, boolean simulate, Operation<Long> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(power, simulate));
+-    }
+-
+-}

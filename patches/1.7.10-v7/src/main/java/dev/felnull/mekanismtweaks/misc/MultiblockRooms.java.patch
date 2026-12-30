@@ -1,0 +1,120 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
+@@ -4,3 +4,2 @@
+-import mekanism.common.multiblock.MultiblockManager;
+-import mekanism.common.multiblock.SynchronizedData;
+-import mekanism.common.tile.TileEntityMultiblock;
++import mekanism.common.tank.SynchronizedTankData;
++import mekanism.common.tile.TileEntityDynamicTank;
+@@ -12 +10,0 @@
+-import java.util.Arrays;
+@@ -35 +33 @@
+-        private SynchronizedData<?> structure;
++        private SynchronizedTankData structure;
+@@ -53 +51 @@
+-        SynchronizedData<?> nin$build(Room room, Set<Coord4D> walls);
++        SynchronizedTankData nin$build(Room room, Set<Coord4D> walls);
+@@ -56 +54 @@
+-        void nin$form(SynchronizedData<?> structure);
++        void nin$form(SynchronizedTankData structure);
+@@ -83 +81 @@
+-        private final WeakReference<SynchronizedData<?>> structure;
++        private final WeakReference<SynchronizedTankData> structure;
+@@ -85 +83 @@
+-        Formed(RoomPlace place, Coord4D wall, SynchronizedData<?> structure) {
++        Formed(RoomPlace place, Coord4D wall, SynchronizedTankData structure) {
+@@ -92 +90 @@
+-        SynchronizedData<?> getStructure(World world) {
++        SynchronizedTankData getStructure(World world) {
+@@ -94,2 +92,2 @@
+-            SynchronizedData<?> structure = tile instanceof TileEntityMultiblock ? ((TileEntityMultiblock<?>) tile).structure : null;
+-            return structure != null && structure == this.structure.get() && !structure.destroyed ? structure : null;
++            SynchronizedTankData structure = tile instanceof TileEntityDynamicTank ? ((TileEntityDynamicTank) tile).structure : null;
++            return structure != null && structure == this.structure.get() ? structure : null;
+@@ -100 +98 @@
+-    private static final Map<World, Map<MultiblockManager<?>, Map<RoomPlace, Formed>>> worlds = new WeakHashMap<>();
++    private static final Map<World, Map<RoomPlace, Formed>> worlds = new WeakHashMap<>();
+@@ -102,2 +100,2 @@
+-    private static Map<RoomPlace, Formed> formed(World world, MultiblockManager<?> manager) {
+-        return worlds.computeIfAbsent(world, key -> new HashMap<>()).computeIfAbsent(manager, key -> new LinkedHashMap<>());
++    private static Map<RoomPlace, Formed> formed(World world) {
++        return worlds.computeIfAbsent(world, key -> new LinkedHashMap<>());
+@@ -117 +115 @@
+-    public static boolean update(TileEntityMultiblock<?> tile, boolean again) {
++    public static boolean update(TileEntityDynamicTank tile, boolean again) {
+@@ -122 +120 @@
+-    private static boolean update(TileEntityMultiblock<?> tile, Coord4D wall, boolean again) {
++    private static boolean update(TileEntityDynamicTank tile, Coord4D wall, boolean again) {
+@@ -126,5 +123,0 @@
+-    }
+-
+-    /** Whether it is in the walls of the structure's box, whosever it is. */
+-    public static boolean isWall(SynchronizedData<?> structure, Coord4D pos) {
+-        return isWall(new RoomPlace(WorldBlocks.of(structure.minLocation), WorldBlocks.of(structure.maxLocation), 0), pos);
+@@ -141,2 +134 @@
+-        private final TileEntityMultiblock<?> tile;
+-        private final MultiblockManager<?> manager;
++        private final TileEntityDynamicTank tile;
+@@ -146 +138 @@
+-        Update(TileEntityMultiblock<?> tile) {
++        Update(TileEntityDynamicTank tile) {
+@@ -149,2 +141 @@
+-            manager = tile.getManager();
+-            rooms = formed(world, manager);
++            rooms = formed(world);
+@@ -158,3 +149,2 @@
+-                SynchronizedData<?> structure = formed == null || again ? null : formed.getStructure(world);
+-                List<Object> key = Arrays.asList(manager, room.place);
+-                if (structure != null && structure.didTick || BoxSearch.together && BoxSearch.isLooked(world, world.getTotalWorldTime(), key)) {
++                SynchronizedTankData structure = formed == null || again ? null : formed.getStructure(world);
++                if (structure != null && structure.didTick || BoxSearch.together && BoxSearch.isLooked(world, world.getTotalWorldTime(), room.place)) {
+@@ -165 +155 @@
+-                if (BoxSearch.together) BoxSearch.setLooked(world, world.getTotalWorldTime(), key);
++                if (BoxSearch.together) BoxSearch.setLooked(world, world.getTotalWorldTime(), room.place);
+@@ -189 +179 @@
+-        private Protocol protocol(TileEntityMultiblock<?> tile) {
++        private Protocol protocol(TileEntityDynamicTank tile) {
+@@ -193 +183 @@
+-        private boolean isWhole(TileEntityMultiblock<?> tile, Room room) {
++        private boolean isWhole(TileEntityDynamicTank tile, Room room) {
+@@ -207,2 +197,2 @@
+-            if (tile instanceof TileEntityMultiblock && ((TileEntityMultiblock<?>) tile).getManager() == manager)
+-                for (Room room : protocol((TileEntityMultiblock<?>) tile).nin$findRooms(wall)) if (room.place.equals(place) && isWhole((TileEntityMultiblock<?>) tile, room)) stands = true;
++            if (tile instanceof TileEntityDynamicTank)
++                for (Room room : protocol((TileEntityDynamicTank) tile).nin$findRooms(wall)) if (room.place.equals(place) && isWhole((TileEntityDynamicTank) tile, room)) stands = true;
+@@ -214 +204 @@
+-            SynchronizedData<?> structure = formed.structure.get();
++            SynchronizedTankData structure = formed.structure.get();
+@@ -218,2 +208,2 @@
+-                if (!(tile instanceof TileEntityMultiblock) || ((TileEntityMultiblock<?>) tile).structure != structure) continue;
+-                protocol((TileEntityMultiblock<?>) tile).nin$form(null);
++                if (!(tile instanceof TileEntityDynamicTank) || ((TileEntityDynamicTank) tile).structure != structure) continue;
++                protocol((TileEntityDynamicTank) tile).nin$form(null);
+@@ -228 +218 @@
+-                boolean isShared = !(wall.getTileEntity(world) instanceof TileEntityMultiblock) || !isFree(room, wall, false);
++                boolean isShared = !(wall.getTileEntity(world) instanceof TileEntityDynamicTank) || !isFree(room, wall, false);
+@@ -258 +248 @@
+-                if (!(tile instanceof TileEntityMultiblock) || ((TileEntityMultiblock<?>) tile).getManager() != manager || !place.equals(((Wall) tile).nin$getRoom()) || room.walls.contains(pos)) continue;
++                if (!(tile instanceof TileEntityDynamicTank) || !place.equals(((Wall) tile).nin$getRoom()) || room.walls.contains(pos)) continue;
+@@ -277,2 +267,2 @@
+-            List<TileEntityMultiblock<?>> own = new ArrayList<>();
+-            TileEntityMultiblock<?> first = null;
++            List<TileEntityDynamicTank> own = new ArrayList<>();
++            TileEntityDynamicTank first = null;
+@@ -283,2 +273,2 @@
+-                if (!(tile instanceof TileEntityMultiblock)) continue;
+-                TileEntityMultiblock<?> block = (TileEntityMultiblock<?>) tile;
++                if (!(tile instanceof TileEntityDynamicTank)) continue;
++                TileEntityDynamicTank block = (TileEntityDynamicTank) tile;
+@@ -294 +284 @@
+-            SynchronizedData<?> structure = isAll ? room.structure : protocol.nin$build(room, walls);
++            SynchronizedTankData structure = isAll ? room.structure : protocol.nin$build(room, walls);
+@@ -296 +286 @@
+-            for (TileEntityMultiblock<?> block : own) {
++            for (TileEntityDynamicTank block : own) {
+@@ -309 +299 @@
+-            for (Map<RoomPlace, Formed> kind : new ArrayList<>(worlds.get(world).values())) for (Formed formed : new ArrayList<>(kind.values())) {
++            for (Formed formed : new ArrayList<>(rooms.values())) {
+@@ -312 +302 @@
+-                if (tile instanceof TileEntityMultiblock && hasLeft(between, place, formed.place)) update((TileEntityMultiblock<?>) tile, formed.wall, true);
++                if (tile instanceof TileEntityDynamicTank && hasLeft(between, place, formed.place)) update((TileEntityDynamicTank) tile, formed.wall, true);

@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerGuiSync.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerGuiSync.java
+@@ -10 +10 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -24,3 +24,3 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Ljava/util/Set;size()I"))
+-    private int throttleGuiUpdates(int viewers) {
+-        return viewers != 0 && nin$canSyncGui() ? viewers : 0;
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Ljava/util/Set;isEmpty()Z"))
++    private boolean throttleGuiUpdates(boolean noViewers) {
++        return noViewers || !nin$canSyncGui();
+@@ -39 +39 @@
+-    @WrapMethod(method = "onUpdate")
++    @WrapMethod(method = "onUpdateServer")

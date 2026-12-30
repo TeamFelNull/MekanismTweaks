@@ -1,0 +1,50 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
+@@ -9,2 +9,3 @@
+ import mekanism.common.block.BlockTransmitter;
++import mekanism.common.tile.transmitter.TileEntityLogisticalTransporter;
+ import mekanism.common.tile.transmitter.TileEntityMechanicalPipe;
+@@ -12,3 +13,5 @@
+ import mekanism.common.tile.transmitter.TileEntitySidedPipe;
++import mekanism.common.tile.transmitter.TileEntityThermodynamicConductor;
+ import mekanism.common.tile.transmitter.TileEntityUniversalCable;
++import mekanism.common.transmitters.TransporterImpl;
+ import net.minecraft.block.state.IBlockState;
+@@ -103,6 +106,37 @@
+             @At(value = "INVOKE", target = "Lmekanism/common/tier/TubeTier;getTubePullAmount()I")})
+     private int holdingCapacity(int original) {
+         return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) this).nin$getHoldingLevel());
+     }
+ 
+ }
++
++@Mixin(value = TileEntityLogisticalTransporter.class, remap = false)
++class LogisticalTransporterTile {
++
++    @ModifyExpressionValue(method = "pullItems", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getPullAmount()I"))
++    private int holdingPull(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) this).nin$getHoldingLevel());
++    }
++
++}
++
++@Mixin(value = TransporterImpl.class, remap = false)
++class LogisticalTransporterImpl {
++
++    @ModifyExpressionValue(method = "update", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getSpeed()I"))
++    private int holdingSpeed(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) ((TransporterImpl) (Object) this).getTileEntity()).nin$getHoldingLevel());
++    }
++
++}
++
++@Mixin(value = TileEntityThermodynamicConductor.class, remap = false)
++class ThermodynamicConductorTile {
++
++    /** The inverse of the heat capacity, which Holding multiplies. */
++    @ModifyExpressionValue(method = "*", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/ConductorTier;getInverseHeatCapacity()D"))
++    private double holdingHeatCapacity(double original) {
++        return original / EnchantmentEffect.holdingCapacity(1d, ((Holding.Tile) this).nin$getHoldingLevel());
++    }
++
++}

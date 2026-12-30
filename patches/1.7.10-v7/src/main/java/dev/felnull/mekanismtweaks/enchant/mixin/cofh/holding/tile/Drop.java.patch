@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
+@@ -7 +5,0 @@
+-import net.minecraft.entity.player.EntityPlayer;
+@@ -22 +20 @@
+-    private void dropHolding(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player, CallbackInfoReturnable<ItemStack> cir, @Local ItemStack itemStack) {
++    private void dropHolding(MovingObjectPosition target, World world, int x, int y, int z, CallbackInfoReturnable<ItemStack> cir, @Local ItemStack itemStack) {

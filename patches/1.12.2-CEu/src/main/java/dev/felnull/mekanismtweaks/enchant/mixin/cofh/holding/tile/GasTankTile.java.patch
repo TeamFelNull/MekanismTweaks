@@ -1,0 +1,79 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -8,2 +9,2 @@
+-import mekanism.api.gas.GasTank;
+-import mekanism.common.tier.GasTankTier;
++import mekanism.common.capabilities.gas.GasTankGasTank;
++import mekanism.common.inventory.slot.gas.GasInventorySlot;
+@@ -11 +12 @@
+-import net.minecraft.item.ItemStack;
++import org.spongepowered.asm.mixin.Final;
+@@ -16 +16,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -21,3 +21 @@
+-    @Shadow public GasTankTier tier;
+-
+-    @Shadow public GasTank gasTank;
++    @Shadow public GasTankGasTank gasTank;
+@@ -35 +32,0 @@
+-        gasTank.setMaxGas(nin$capacity(tier.getStorage()));
+@@ -38,3 +35,3 @@
+-    @Unique
+-    private int nin$capacity(int storage) {
+-        return EnchantmentEffect.holdingCapacity(storage, nin$holding);
++    @ModifyExpressionValue(method = "handTank", at = {@At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getStorage()I"), @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getOutput()I")})
++    private int holdingDumping(int original) {
++        return EnchantmentEffect.holdingCapacity(original, nin$holding);
+@@ -43,18 +40,11 @@
+-    @ModifyArg(method = {"upgrade", "handlePacketData"}, at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTank;setMaxGas(I)V"))
+-    private int holdingCapacity(int capacity) {
+-        return nin$capacity(capacity);
+-    }
+-
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getOutput()I"))
+-    private int holdingOutput(int output) {
+-        return nin$capacity(output);
+-    }
+-
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/TileUtils;drawGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/GasTank;Z)V"))
+-    private void holdingFill(ItemStack stack, GasTank tank, boolean doDraw, Operation<Void> original) {
+-        Holding.atSlotSpeed(nin$holding, () -> original.call(stack, tank, doDraw));
+-    }
+-
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/TileUtils;receiveGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/GasTank;)Z"))
+-    private boolean holdingEmpty(ItemStack stack, GasTank tank, Operation<Boolean> original) {
+-        return Holding.atSlotSpeed(nin$holding, () -> original.call(stack, tank));
++    /** Mekanism moves an item's rate once a tick, so a Holding tank moves that many times over, until one moves nothing. */
++    @WrapOperation(method = "onAsyncUpdateServer", at = {@At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/gas/GasInventorySlot;drainTank()Z"),
++            @At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/gas/GasInventorySlot;fillTank()Z")})
++    private boolean holdingSlot(GasInventorySlot instance, Operation<Boolean> original) {
++        boolean moved = false;
++        for (int i = EnchantmentEffect.holdingCapacity(1, nin$holding); i > 0; i--) {
++            int stored = gasTank.getStored();
++            moved |= original.call(instance);
++            if (gasTank.getStored() == stored) break;
++        }
++        return moved;
+@@ -63 +53,18 @@
+ }
++
++@Mixin(value = GasTankGasTank.class, remap = false)
++class GasTankTileStorage {
++
++    @Shadow @Final private TileEntityGasTank tile;
++
++    @ModifyReturnValue(method = "getCapacity", at = @At("RETURN"))
++    private int holdingCapacity(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) tile).nin$getHoldingLevel());
++    }
++
++    @ModifyExpressionValue(method = {"getInsertRate", "getExtractRate"}, at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getOutput()I"))
++    private int holdingRate(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) tile).nin$getHoldingLevel());
++    }
++
++}

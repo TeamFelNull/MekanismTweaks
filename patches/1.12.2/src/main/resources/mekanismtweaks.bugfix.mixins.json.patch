@@ -1,0 +1,7 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -24,2 +24,4 @@
+   "client": [
++    "SparkleCorners",
++    "SparkleDistance",
+     "machine.BoundingBlockBreak"

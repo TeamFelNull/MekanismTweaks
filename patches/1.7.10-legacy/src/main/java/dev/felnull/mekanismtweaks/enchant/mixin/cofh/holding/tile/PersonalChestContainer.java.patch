@@ -1,0 +1,69 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestContainer.java
++++ /dev/null
+@@ -1,66 +0,0 @@
+-package dev.felnull.mekanismtweaks.enchant.mixin.cofh.holding.tile;
+-
+-import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+-import mekanism.common.inventory.InventoryPersonalChest;
+-import mekanism.common.inventory.container.ContainerPersonalChest;
+-import net.minecraft.inventory.Container;
+-import net.minecraft.inventory.IInventory;
+-import net.minecraft.inventory.Slot;
+-import org.objectweb.asm.Opcodes;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+-import org.spongepowered.asm.mixin.Unique;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Constant;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+-
+-import java.util.List;
+-
+-@Mixin(value = ContainerPersonalChest.class, remap = false)
+-public abstract class PersonalChestContainer implements Holding.Container {
+-
+-    @Unique private int nin$slots = 54;
+-
+-    @Shadow public abstract IInventory getInv();
+-
+-    @Override
+-    public int nin$getChestSlots() {
+-        return nin$slots;
+-    }
+-
+-    @Inject(method = "<init>", at = @At(value = "FIELD", target = "Lmekanism/common/inventory/container/ContainerPersonalChest;isBlock:Z", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+-    private void holdingSlots(CallbackInfo ci) {
+-        IInventory inv = getInv();
+-        if (inv instanceof Holding.Tile) nin$slots = EnchantmentEffect.holdingSlots(54, ((Holding.Tile) inv).nin$getHoldingLevel());
+-        else if (inv instanceof InventoryPersonalChest) nin$slots = EnchantmentEffect.holdingSlots(54, ((InventoryPersonalChest) inv).getStack());
+-    }
+-
+-    @ModifyConstant(method = "<init>", constant = @Constant(intValue = 6))
+-    private int holdingRows(int rows) {
+-        return nin$getChestRows();
+-    }
+-
+-    @ModifyConstant(method = "<init>", constant = {@Constant(intValue = 9, ordinal = 0), @Constant(intValue = 9, ordinal = 1)}) // The chest's; the rest are the player's.
+-    private int holdingColumns(int columns) {
+-        return nin$getChestColumns();
+-    }
+-
+-    @Inject(method = "<init>", at = @At("RETURN"))
+-    private void movePlayerInventory(CallbackInfo ci) {
+-        List<?> slots = ((Container) (Object) this).inventorySlots;
+-        for (int i = nin$slots; i < slots.size(); i++) {
+-            Slot slot = (Slot) slots.get(i);
+-            slot.xDisplayPosition += nin$getExtraWidth() / 2;
+-            slot.yDisplayPosition += nin$getExtraHeight();
+-        }
+-    }
+-
+-    @ModifyConstant(method = "transferStackInSlot", constant = @Constant(intValue = 54), remap = true)
+-    private int holdingChestSlots(int slots) {
+-        return nin$slots;
+-    }
+-
+-}

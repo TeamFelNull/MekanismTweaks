@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/InjectionCheck.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/InjectionCheck.java
+@@ -5,6 +5,6 @@
+-import org.objectweb.asm.ClassReader;
+-import org.objectweb.asm.tree.AbstractInsnNode;
+-import org.objectweb.asm.tree.AnnotationNode;
+-import org.objectweb.asm.tree.ClassNode;
+-import org.objectweb.asm.tree.MethodInsnNode;
+-import org.objectweb.asm.tree.MethodNode;
++import org.spongepowered.asm.lib.ClassReader;
++import org.spongepowered.asm.lib.tree.AbstractInsnNode;
++import org.spongepowered.asm.lib.tree.AnnotationNode;
++import org.spongepowered.asm.lib.tree.ClassNode;
++import org.spongepowered.asm.lib.tree.MethodInsnNode;
++import org.spongepowered.asm.lib.tree.MethodNode;

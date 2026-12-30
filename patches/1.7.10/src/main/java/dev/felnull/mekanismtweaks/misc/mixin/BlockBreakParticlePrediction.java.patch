@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BlockBreakParticlePrediction.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BlockBreakParticlePrediction.java
+@@ -8,2 +8 @@
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.world.World;
++import net.minecraft.client.multiplayer.WorldClient;
+@@ -16,2 +15,2 @@
+-    @WrapWithCondition(method = "onPlayerDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(ILnet/minecraft/util/math/BlockPos;I)V"))
+-    private boolean predictBreak(World world, int event, BlockPos pos, int data) {
++    @WrapWithCondition(method = "onPlayerDestroyBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/multiplayer/WorldClient;playAuxSFX(IIIII)V"))
++    private boolean predictBreak(WorldClient world, int event, int x, int y, int z, int data) {
+@@ -19 +18,2 @@
+-                || !(Minecraft.getMinecraft().player.getHeldItemMainhand().getItem() instanceof MiningTool);
++                || Minecraft.getMinecraft().thePlayer.getCurrentEquippedItem() == null
++                || !(Minecraft.getMinecraft().thePlayer.getCurrentEquippedItem().getItem() instanceof MiningTool);

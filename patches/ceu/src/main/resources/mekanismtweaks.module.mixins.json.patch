@@ -1,0 +1,23 @@
+--- a/src/main/resources/mekanismtweaks.module.mixins.json
++++ b/src/main/resources/mekanismtweaks.module.mixins.json
+@@ -48,2 +48,3 @@
+     "mekasuit.CounterattackEnergy",
++    "mekasuit.EntityDisplayBoxEnergy",
+     "mekasuit.EntityDisplayBoxRange",
+@@ -71,2 +72,3 @@
+     "mekasuit.OreVisualDelayTicks",
++    "mekasuit.OreVisualMinedTogether",
+     "mekasuit.OreVisualMiningRange",
+@@ -107,3 +109,7 @@
+     "MagneticMotion",
++    "ModuleEmblems",
+     "ModuleSelection",
++    "ModuleTweakerLayout",
++    "ModuleTweakerScrollBar",
++    "ModuleTweakerSettingsHeight",
+     "ScrollPosition",
+@@ -110,2 +116,4 @@
+     "StageSlider",
++    "mekasuit.EntityDisplayBoxOverlap",
++    "mekasuit.EntityDisplayBoxPowered",
+     "mekasuit.LetterAdvance",

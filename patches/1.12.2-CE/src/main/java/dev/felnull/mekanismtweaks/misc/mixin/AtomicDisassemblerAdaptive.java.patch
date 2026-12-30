@@ -1,0 +1,105 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerAdaptive.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerAdaptive.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+@@ -9 +9,0 @@
+-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+@@ -11 +11 @@
+-import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
++import com.llamalad7.mixinextras.sugar.ref.LocalRef;
+@@ -14,2 +14,3 @@
+ import dev.felnull.mekanismtweaks.misc.MiningTool;
++import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
+ import mekanism.api.Coord4D;
+@@ -17,2 +18,3 @@
+ import mekanism.common.item.ItemAtomicDisassembler;
++import net.minecraft.block.Block;
+ import net.minecraft.block.state.IBlockState;
+@@ -28,2 +30,3 @@
+ import org.spongepowered.asm.mixin.Shadow;
++import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -37,4 +40,6 @@
+-    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getEnergy(Lnet/minecraft/item/ItemStack;)D", ordinal = 0))
+-    private double checkNativeVeinCost(double stored, @Local(argsOnly = true) EntityPlayer player, @Local(argsOnly = true) ItemStack stack,
+-                                       @Local(name = "coord") Coord4D target, @Local(name = "orig") Coord4D origin,
+-                                       @Share("mined") LocalIntRef mined, @Share("veinCost") LocalDoubleRef cost) {
++    @Unique private static final ThreadLocal<Boolean> nin$removed = new ThreadLocal<>();
++    @Unique private static final ThreadLocal<Double> nin$nativeCost = new ThreadLocal<>();
++
++    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;tryHarvestBlock(Lnet/minecraft/item/ItemStack;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/EntityPlayer;)V"))
++    private void chargeNativeVeinCost(ItemAtomicDisassembler tool, ItemStack stack, BlockPos target, EntityPlayer player, Operation<Void> original,
++                                      @Local(argsOnly = true) BlockPos origin, @Share("nativeVein") LocalRef<Harvest> nativeVein) {
+@@ -42,6 +47,30 @@
+-        BlockPos pos = target.getPos(), originPos = origin.getPos();
+-        IBlockState state = world.getBlockState(pos), originState = world.getBlockState(originPos);
+-        double reserved = AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(stack, originState.getBlockHardness(world, originPos)), originState, player, world, originPos);
+-        double base = getDestroyEnergy(stack, state.getBlockHardness(world, pos));
+-        cost.set(AtomicDisassemblerEnergy.breakEnergy(base, state, player, world, pos) * AtomicDisassemblerEnergy.veinMultiplier(mined.get() + 2));
+-        return stored - reserved - (cost.get() - base);
++        Harvest harvest = nativeVein.get();
++        if (harvest == null) {
++            IBlockState originState = world.getBlockState(origin);
++            double reserved = AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(stack, originState.getBlockHardness(world, origin)),
++                    originState, player, world, origin);
++            harvest = new Harvest(player, coord -> {
++                BlockPos pos = coord.getPos();
++                IBlockState state = world.getBlockState(pos);
++                float hardness = state.getBlockHardness(world, pos);
++                if (hardness < 0 || state.getBlock().isAir(state, world, pos)) return Harvest.Result.SKIP;
++                double cost = AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(stack, hardness), state, player, world, pos);
++                if (((IEnergizedItem) this).getEnergy(stack) < reserved + cost) return Harvest.Result.SKIP;
++                Boolean previous = nin$removed.get();
++                Double previousCost = nin$nativeCost.get();
++                nin$removed.set(false);
++                nin$nativeCost.set(cost);
++                try {
++                    original.call(tool, stack, pos, player);
++                    return nin$removed.get() ? Harvest.Result.MINED : Harvest.Result.SKIP;
++                } finally {
++                    if (previous == null) nin$removed.remove();
++                    else nin$removed.set(previous);
++                    if (previousCost == null) nin$nativeCost.remove();
++                    else nin$nativeCost.set(previousCost);
++                }
++            });
++            nativeVein.set(harvest);
++        }
++        Harvest attempt = harvest;
++        attempt.during(() -> attempt.breakBlock(new Coord4D(target, world)));
+@@ -50,7 +79,3 @@
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockToAir(Lnet/minecraft/util/math/BlockPos;)Z", remap = true))
+-    private boolean countNativeVeinBreak(World world, BlockPos pos, Operation<Boolean> original, @Share("mined") LocalIntRef mined,
+-                                         @Share("removed") LocalBooleanRef removed) {
+-        boolean success = original.call(world, pos);
+-        removed.set(success);
+-        if (success) mined.set(mined.get() + 1);
+-        return success;
++    @ModifyExpressionValue(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getDestroyEnergy(Lnet/minecraft/item/ItemStack;F)I"))
++    private int usePreparedVeinCost(int cost) {
++        return nin$removed.get() == null ? cost : 0; // The surrounding harvest checked the adjusted cost and reserved the origin's.
+@@ -59,4 +84,14 @@
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;setEnergy(Lnet/minecraft/item/ItemStack;D)V"))
+-    private void chargeNativeVeinCost(ItemAtomicDisassembler tool, ItemStack stack, double oldAmount, Operation<Void> original,
+-                                      @Share("removed") LocalBooleanRef removed, @Share("veinCost") LocalDoubleRef cost) {
+-        if (removed.get()) original.call(tool, stack, ((IEnergizedItem) this).getEnergy(stack) - cost.get());
++    @WrapWithCondition(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;onBlockDestroyed(Lnet/minecraft/world/World;Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/EntityPlayer;)V", remap = true))
++    private boolean chargeBeforeRemoval(ItemStack stack, World world, IBlockState state, BlockPos pos, EntityPlayer player) {
++        return nin$removed.get() == null;
++    }
++
++    @WrapOperation(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;removedByPlayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/EntityPlayer;Z)Z"))
++    private boolean chargeAfterRemoval(Block block, IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean harvest,
++                                       Operation<Boolean> original, @Local(argsOnly = true) ItemStack stack) {
++        boolean removed = original.call(block, state, world, pos, player, harvest);
++        if (removed && nin$removed.get() != null) {
++            nin$removed.set(true);
++            stack.onBlockDestroyed(world, state, pos, player);
++        }
++        return removed;
+@@ -69 +104,2 @@
+-        original.call(instance, itemStack, entityliving instanceof EntityPlayer
++        Double cost = nin$nativeCost.get();
++        original.call(instance, itemStack, cost != null ? energy - cost : entityliving instanceof EntityPlayer

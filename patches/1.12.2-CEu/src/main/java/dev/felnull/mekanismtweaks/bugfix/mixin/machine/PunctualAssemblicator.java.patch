@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/PunctualAssemblicator.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/PunctualAssemblicator.java
+@@ -7 +7 @@
+-import mekanism.common.tile.TileEntityFormulaicAssemblicator;
++import mekanism.common.tile.machine.TileEntityFormulaicAssemblicator;
+@@ -16 +16 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;doSingleCraft()Z"))
++    @WrapOperation(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;doSingleCraft()Z"))
+@@ -25 +25 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.GETFIELD, ordinal = 0))
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.GETFIELD, ordinal = 0))

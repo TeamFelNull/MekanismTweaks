@@ -1,0 +1,38 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
+@@ -3 +3 @@
+-import mekanism.client.gui.GuiMekanismTile;
++import mekanism.client.gui.GuiMekanism;
+@@ -9,2 +8,0 @@
+-import mekanism.common.tile.prefab.TileEntityElectricBlock;
+-import mekanism.common.tile.prefab.TileEntityMachine;
+@@ -13,2 +11,3 @@
+ import net.minecraft.tileentity.TileEntity;
++import net.minecraft.util.EnumChatFormatting;
+ import net.minecraft.util.ResourceLocation;
+@@ -15 +13,0 @@
+-import net.minecraft.util.text.TextFormatting;
+@@ -35 +33 @@
+-        warned.add(TextFormatting.RED + LangUtils.localize("mekanism.gui.insufficientbuffer"));
++        warned.add(EnumChatFormatting.RED + LangUtils.localize("mekanismtweaks.gui.insufficientBuffer"));
+@@ -42,2 +40,2 @@
+-        if (!(guiObj instanceof GuiMekanismTile)) return false;
+-        TileEntity tile = ((GuiMekanismTile<?>) guiObj).getTileEntity();
++        if (!(guiObj instanceof GuiMekanism)) return false;
++        TileEntity tile = ((GuiMekanism) guiObj).getTileEntity();
+@@ -50 +48,10 @@
+-        } else if (tile instanceof TileEntityMachine) required = ((TileEntityMachine) tile).energyPerTick;
++        } else if (tile instanceof TileEntityBasicMachine) required = ((TileEntityBasicMachine<?, ?, ?>) tile).energyPerTick;
++        else if (tile instanceof TileEntityMetallurgicInfuser) required = ((TileEntityMetallurgicInfuser) tile).energyPerTick;
++        else if (tile instanceof TileEntityChemicalInfuser) required = ((TileEntityChemicalInfuser) tile).energyPerTick;
++        else if (tile instanceof TileEntityChemicalWasher) required = ((TileEntityChemicalWasher) tile).energyPerTick;
++        else if (tile instanceof TileEntityElectrolyticSeparator) required = ((TileEntityElectrolyticSeparator) tile).energyPerTick;
++        else if (tile instanceof TileEntityRotaryCondensentrator) required = ((TileEntityRotaryCondensentrator) tile).energyPerTick;
++        else if (tile instanceof TileEntityFactory) required = ((TileEntityFactory) tile).energyPerTick;
++        else if (tile instanceof TileEntityChemicalCrystallizer) required = ((TileEntityChemicalCrystallizer) tile).energyUsage;
++        else if (tile instanceof TileEntityChemicalOxidizer) required = ((TileEntityChemicalOxidizer) tile).energyUsage;
++        else if (tile instanceof TileEntityChemicalDissolutionChamber) required = ((TileEntityChemicalDissolutionChamber) tile).energyUsage;
+@@ -54 +61,2 @@
+-        return required > ((TileEntityElectricBlock) tile).getMaxEnergy(); // The Digital Miner warns of it itself.
++        else if (tile instanceof TileEntityDigitalMiner) required = ((TileEntityDigitalMiner) tile).getPerTick(); // Mekanism 1.7.10 does not warn of it, as that for 1.12.2 does.
++        return required > ((TileEntityElectricBlock) tile).getMaxEnergy();

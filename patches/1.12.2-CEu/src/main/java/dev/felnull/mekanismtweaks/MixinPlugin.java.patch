@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
+@@ -28,3 +28,5 @@
+     public static final boolean generators = ModPresence.exists("mekanismgenerators");
++    public static final boolean modules = true; // CEu's are in Mekanism itself.
+     public static final boolean tools = ModPresence.exists("mekanismtools");
++    public static final boolean extras = ModPresence.exists("mekanism_extras");
+ 
+@@ -48 +50,2 @@
+-        if (mixinPackage.endsWith(".enchant.mixin.")) return MekanismTweaks.enableMekanismEnchant;
++        if (mixinPackage.endsWith(".enchant.mixin.")) return MekanismTweaks.enableMekanismEnchant
++                || MekanismTweaks.enableExtendedModule && mixinClassName.contains(".equipment.MekaFishing"); // The Bait Modules' Lure takes effect there, too.

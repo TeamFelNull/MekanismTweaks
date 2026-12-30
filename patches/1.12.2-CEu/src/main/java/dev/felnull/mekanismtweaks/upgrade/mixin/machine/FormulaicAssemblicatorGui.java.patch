@@ -1,0 +1,16 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FormulaicAssemblicatorGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FormulaicAssemblicatorGui.java
+@@ -3,2 +3,2 @@
+-import mekanism.client.gui.GuiFormulaicAssemblicator;
+-import mekanism.common.tile.TileEntityFormulaicAssemblicator;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import mekanism.client.gui.machine.GuiFormulaicAssemblicator;
+@@ -8 +7,0 @@
+-import org.spongepowered.asm.mixin.injection.Redirect;
+@@ -13,3 +12,3 @@
+-    @Redirect(method = "drawGuiContainerBackgroundLayer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;ticksRequired:I", opcode = Opcodes.GETFIELD))
+-    private int toMakeScaledProgress(TileEntityFormulaicAssemblicator instance) {
+-        return instance.ticksRequired > 0 ? instance.ticksRequired : 20;
++    @ModifyExpressionValue(method = "/^lambda\\$addGuiElements\\$/", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;ticksRequired:I", opcode = Opcodes.GETFIELD))
++    private int toMakeScaledProgress(int ticksRequired) {
++        return ticksRequired > 0 ? ticksRequired : 20;

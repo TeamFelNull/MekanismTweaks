@@ -1,0 +1,24 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/ModuleStackLimits.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/ModuleStackLimits.java
+@@
+             case "magnetic_attraction_unit": return MekanismTweaks.maxMagnet;
++            case "automatic_attack_unit": return MekanismTweaks.maxKillAura;
++            case "ore_visual_enhancement_unit": return MekanismTweaks.maxXray;
++            case "impact_wave_unit": return MekanismTweaks.maxImpactWave;
++            case "fishing_speed_unit": return MekanismTweaks.maxLure;
+@@
+             case "fortune_unit": return MekanismTweaks.maxFortune;
++            case "looting_amplification_unit": return MekanismTweaks.maxLooting;
++            case "knockback_control_unit": return MekanismTweaks.maxKnockback;
+@@
+-            case "soul_surfer_unit": return MekanismTweaks.maxSoulSurfer;
++            case "fishing_collecting_unit": return MekanismTweaks.maxLuck;
++            case "execution_unit": return MekanismTweaks.maxExecution;
++            case "counterattack_unit": return MekanismTweaks.maxCounterattack;
++            case "energy_shield_unit": return MekanismTweaks.maxEnergyShield;
++            case "emergency_rescue_unit": return MekanismTweaks.maxEmergencyRescue;
++            case "high_speed_cooling_unit": return MekanismTweaks.maxCooling;
++            case "chaos_vortex_stabilization_unit": return MekanismTweaks.maxChaosVortex;
++            case "power_enhancement_unit": return MekanismTweaks.maxPower;
++            case "hp_boots_unit": return MekanismTweaks.maxHP;
++            case "fishing_multiple_unit": return MekanismTweaks.maxMultipleCatching;

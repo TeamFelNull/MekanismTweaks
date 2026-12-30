@@ -1,0 +1,40 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/Hohlraum.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/Hohlraum.java
+@@ -4,2 +3,0 @@
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+@@ -6,0 +5,4 @@
++import com.llamalad7.mixinextras.sugar.Share;
++import com.llamalad7.mixinextras.sugar.ref.LocalRef;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+@@ -13,0 +16 @@
++import mekanism.generators.common.tile.reactor.TileEntityReactorController;
+@@ -15,3 +17,0 @@
+-import net.minecraft.util.NonNullList;
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+@@ -18,0 +19 @@
++import org.spongepowered.asm.mixin.Shadow;
+@@ -19,0 +21 @@
++import org.spongepowered.asm.mixin.injection.Inject;
+@@ -20,0 +23 @@
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -24,0 +28,2 @@
++
++    @Shadow public TileEntityReactorController controller;
+@@ -32,4 +37,10 @@
+-    @WrapOperation(method = "vaporiseHohlraum", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/NonNullList;set(ILjava/lang/Object;)Ljava/lang/Object;", remap = true))
+-    private Object keepHohlraum(NonNullList<ItemStack> instance, int p_set_1_, Object p_set_2_, Operation<Object> original) {
+-        ItemStack hohlraum = instance.get(p_set_1_);
+-        return EnchantmentEffect.hasInfinity(hohlraum) || EnchantmentEffect.negateDamage(hohlraum) ? hohlraum : original.call(instance, p_set_1_, p_set_2_);
++    @Inject(method = "vaporiseHohlraum", at = @At("HEAD"))
++    private void rememberHohlraum(CallbackInfo ci, @Share("hohlraum") LocalRef<ItemStack> hohlraum) {
++        hohlraum.set(controller.inventory[0]);
++    }
++
++    /** Mekanism empties the slot, which uses the Hohlraum up: it is put back with its fuel. */
++    @Inject(method = "vaporiseHohlraum", at = @At("TAIL"))
++    private void keepHohlraum(CallbackInfo ci, @Share("hohlraum") LocalRef<ItemStack> hohlraum) {
++        ItemStack stack = hohlraum.get();
++        if (stack != null && (EnchantmentEffect.hasInfinity(stack) || EnchantmentEffect.negateDamage(stack))) controller.inventory[0] = stack;

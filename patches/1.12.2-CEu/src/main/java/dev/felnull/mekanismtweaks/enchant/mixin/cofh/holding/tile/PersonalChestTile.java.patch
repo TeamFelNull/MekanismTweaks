@@ -1,0 +1,92 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestTile.java
+@@ -3 +3,2 @@
+-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+@@ -5,2 +6,7 @@
+ import dev.felnull.mekanismtweaks.enchant.Holding;
++import dev.felnull.mekanismtweaks.enchant.PagedRoom;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
++import mekanism.api.IContentsListener;
++import mekanism.common.inventory.slot.BasicInventorySlot;
+ import mekanism.common.tile.TileEntityPersonalChest;
+@@ -7,2 +13,4 @@
+ import mekanism.common.tile.prefab.TileEntityContainerBlock;
++import net.minecraft.item.ItemStack;
++import net.minecraft.util.EnumFacing;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -10,2 +18,4 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Constant;
++import org.spongepowered.asm.mixin.injection.ModifyConstant;
+ 
+@@ -12 +22 @@
+-import java.util.stream.IntStream;
++import java.util.function.BiPredicate;
+@@ -13,2 +23,5 @@
+ 
++/**
++ * CEu makes the slots, placed for the GUI, before the level comes, so the level makes them again.
++ */
+ @Mixin(value = TileEntityPersonalChest.class, remap = false)
+@@ -15 +28 @@
+-public class PersonalChestTile implements Holding.Tile {
++public abstract class PersonalChestTile extends TileEntityContainerBlock implements Holding.Tile, Holding.Pages, PagedRoom.Finder<EnumFacing> {
+@@ -17,2 +30,4 @@
+     @Unique private int nin$holding;
++    @Unique private int nin$page;
++    @Unique private final PagedRoom nin$room = new PagedRoom();
+ 
+@@ -19 +34,3 @@
+-    @Unique private int[] nin$slots;
++    PersonalChestTile() {
++        super(null);
++    }
+@@ -29,3 +46,4 @@
+-        TileEntityContainerBlock tile = (TileEntityContainerBlock) (Object) this;
+-        tile.inventory = Holding.resize(tile.inventory, 54 * EnchantmentEffect.holdingPages(level));
+-        nin$slots = IntStream.range(0, tile.inventory.size()).toArray();
++        if (getInventorySlots(null).size() == 54 * nin$getPages()) return;
++        ((Holding.Slots) this).nin$remakeSlots();
++        nin$room.clear();
++        nin$page = Math.min(nin$page, nin$getPages() - 1);
+@@ -34,3 +52,34 @@
+-    @ModifyReturnValue(method = "getSlotsForFace", at = @At("RETURN"), remap = true)
+-    private int[] holdingSlots(int[] original) {
+-        return original.length > 0 && nin$slots != null ? nin$slots : original;
++    @Override
++    public int nin$getPages() {
++        return EnchantmentEffect.holdingPages(nin$holding);
++    }
++
++    @Override
++    public int nin$getPage() {
++        return nin$page;
++    }
++
++    @Override
++    public void nin$setPage(int page) {
++        nin$page = page;
++    }
++
++    @Override
++    public int nin$nextSlot(int from, ItemStack stack, EnumFacing side) {
++        return nin$getPages() > 1 ? nin$room.nextSlot(getInventorySlots(side), from, stack) : from;
++    }
++
++    @Override
++    public ItemStack insertItem(int slot, ItemStack stack, EnumFacing side, Action action) {
++        return nin$nextSlot(slot, stack, side) == slot ? super.insertItem(slot, stack, side, action) : stack;
++    }
++
++    @ModifyConstant(method = "getInitialInventory", constant = @Constant(intValue = 6))
++    private int holdingRows(int rows) {
++        return rows * nin$getPages();
++    }
++
++    @WrapOperation(method = "getInitialInventory", at = @At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/BasicInventorySlot;at(Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Lmekanism/api/IContentsListener;II)Lmekanism/common/inventory/slot/BasicInventorySlot;"))
++    private BasicInventorySlot placeOnPage(BiPredicate<ItemStack, AutomationType> canExtract, BiPredicate<ItemStack, AutomationType> canInsert, IContentsListener listener, int x, int y, Operation<BasicInventorySlot> original) {
++        int page = (y - 18) / (6 * 18);
++        return nin$onPage(page, original.call(canExtract, canInsert, listener, x, y - page * 6 * 18));

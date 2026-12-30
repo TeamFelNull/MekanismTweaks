@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
+@@ -6,2 +6 @@
+-import mekanism.common.base.ITransporterTile;
+-import mekanism.common.content.transporter.TransporterManager;
++import mekanism.common.ILogisticalTransporter;
+@@ -9,2 +8,3 @@
+ import mekanism.common.tile.component.TileComponentUpgrade;
++import mekanism.common.transporter.TransporterManager;
+ import mekanism.common.util.InventoryUtils;
+@@ -88 +88 @@
+-        else if (ejectInv instanceof ITransporterTile) remains = TransporterUtils.insert(ejectTile, ((ITransporterTile) ejectInv).getTransmitter(), top, null, true, 0);
++        else if (ejectInv instanceof ILogisticalTransporter) remains = TransporterUtils.insert(ejectTile, (ILogisticalTransporter) ejectInv, top, null, true, 0);

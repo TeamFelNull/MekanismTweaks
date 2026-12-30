@@ -1,0 +1,5 @@
+// Applied by the 1.7.10 contexts: mcmod.info is the common one, expanded with the names 1.12.2's build uses
+// (GTNHGradle expands its own names only), from the version's gradle.properties, with mod_version as the version, as in 1.12.2.
+def mod = new Properties()
+new File(rootDir, 'gradle.properties').withInputStream { mod.load(it) }
+gtnhToolchainModule.mcmodInfoProperties.putAll(mod + [version: mod.mod_version, mcversion: minecraft.mcVersion.get()])

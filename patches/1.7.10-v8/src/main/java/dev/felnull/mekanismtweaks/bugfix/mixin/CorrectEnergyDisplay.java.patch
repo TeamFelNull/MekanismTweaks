@@ -1,0 +1,33 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
+@@ -10 +9,0 @@
+-import mekanism.common.tile.TileEntityFactory;
+@@ -12 +10,0 @@
+-import org.objectweb.asm.Opcodes;
+@@ -17 +14,0 @@
+-import org.spongepowered.asm.mixin.injection.Inject;
+@@ -19 +15,0 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -63,22 +58,0 @@
+-
+-/** As DrawnEnergyUsage, for the Factory, which draws a tick's energy for each process. */
+-@Mixin(value = TileEntityFactory.class, remap = false)
+-abstract class DrawnEnergyUsageFactory {
+-
+-    @Unique private double nin$drawn; // This tick's.
+-
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFactory;electricityStored:D", opcode = Opcodes.PUTFIELD))
+-    private void countDrawnEnergy(CallbackInfo ci) {
+-        nin$drawn += ((TileEntityFactory) (Object) this).energyPerTick;
+-    }
+-
+-    @Definition(id = "lastUsage", field = "Lmekanism/common/tile/TileEntityFactory;lastUsage:D")
+-    @Expression("this.lastUsage = @(?)")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double drawnEnergy(double lastUsage) {
+-        double drawn = nin$drawn;
+-        nin$drawn = 0;
+-        return drawn;
+-    }
+-
+-}

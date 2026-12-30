@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankGui.java
+@@ -15,2 +15,7 @@
+-    @ModifyExpressionValue(method = {"drawGuiContainerForegroundLayer", "drawGuiContainerBackgroundLayer"}, at = @At(value = "FIELD", target = "Lmekanism/common/Tier$GasTankTier;storage:I", remap = false), remap = true)
+-    private int holdingCapacity(int storage) {
++    @ModifyExpressionValue(method = "drawGuiContainerForegroundLayer", at = @At(value = "CONSTANT", args = "intValue=96000"), remap = true) // Mekanism 8 inlines TileEntityGasTank.MAX_GAS.
++    private int holdingCapacity(int capacity) {
++        return tileEntity.gasTank.getMaxGas();
++    }
++
++    @ModifyExpressionValue(method = "drawGuiContainerBackgroundLayer", at = @At(value = "CONSTANT", args = "doubleValue=96000.0D"), remap = true)
++    private double holdingScale(double capacity) {

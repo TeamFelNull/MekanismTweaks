@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/da_dk.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/da_dk.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Gengivelsesindstillinger
++mekanismtweaks.module.fortune_level=Heldniveau
++mekanismtweaks.module.luck_level=Fiskeheldniveau
++mekanismtweaks.module.frosting_radius=Fryseradius
++mekanismtweaks.module.counter_damage=Modangrebsskade
++mekanismtweaks.module.attack_players=Angrib spillere
++mekanismtweaks.module.attack_hostile=Angrib fjendtlige væsner
++mekanismtweaks.module.attack_neutral=Angrib neutrale væsner
++mekanismtweaks.module.attack_friendly=Angrib venlige væsner
++mekanismtweaks.module.attack_other=Angrib andre væsner
++mekanismtweaks.module.attack_nonliving=Angrib andre enheder
++mekanismtweaks.module.attack_delay=Angrebsinterval

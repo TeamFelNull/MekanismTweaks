@@ -1,0 +1,114 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerHarvest.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerHarvest.java
+@@ -2,2 +2,3 @@
+ 
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
+@@ -4,3 +5,6 @@
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest.Part;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
+ import mekanism.api.Coord4D;
++import mekanism.api.energy.IEnergyContainer;
+ import net.minecraft.block.Block;
+@@ -28,2 +32,5 @@
+ 
++import java.util.function.Consumer;
++import java.util.function.Predicate;
++
+ /** Harvests an extra block inside the player's existing harvest. */
+@@ -32,2 +39,3 @@
+-    public static boolean breakBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction) {
+-        return breakBlock(player, pos, tool, playerAction, playerAction);
++    public static void vein(EntityPlayerMP player, ItemStack tool, IEnergyContainer energy, double reserved,
++                            BreakCost cost, Consumer<Harvest> search) {
++        vein(player, tool, energy, reserved, cost, search, null);
+@@ -36 +44,43 @@
+-    public static boolean breakBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction, boolean checkHarvest) {
++    public static void vein(EntityPlayerMP player, ItemStack tool, IEnergyContainer energy, double reserved,
++                            BreakCost cost, Consumer<Harvest> search, Predicate<BlockPos> additionalVein) {
++        AtomicDisassemblerDrops.startVein();
++        World world = player.world;
++        boolean playerAction = MekanismTweaks.playerActionAtomicDisassembler;
++        Harvest harvest = new Harvest(player, coord -> {
++            BlockPos pos = coord.getPos();
++            if (!world.isBlockLoaded(pos) || !world.getWorldBorder().contains(pos)) return Harvest.Result.SKIP;
++            IBlockState state = world.getBlockState(pos);
++            if (state.getBlock().isAir(state, world, pos)) return Harvest.Result.SKIP;
++            float hardness = state.getBlockHardness(world, pos);
++            if (hardness < 0) return Harvest.Result.SKIP;
++            long started = Harvest.startPart();
++            double amount = cost.get(pos, state, hardness);
++            boolean insufficient = energy.extract(reserved + amount, Action.SIMULATE, AutomationType.MANUAL) < reserved + amount;
++            Harvest.finishPart(Part.ENERGY, started);
++            if (insufficient) return Harvest.Result.STOP;
++            started = Harvest.startPart();
++            boolean mined = breakBlock(player, pos, tool, playerAction);
++            Harvest.finishPart(Part.INTERACTION, started);
++            if (!mined) return Harvest.Result.SKIP;
++            started = Harvest.startPart();
++            double spent = energy.extract(amount, Action.EXECUTE, AutomationType.MANUAL);
++            Harvest.finishPart(Part.ENERGY, started);
++            if (additionalVein != null && additionalVein.test(pos)) {
++                AtomicDisassemblerContinuousMining.excludeVeinEnergy(spent);
++                VeinProfile profile = GabaAna.profile();
++                if (profile != null) profile.veinCharge(spent, GabaAna.Harvest.jumpSquared());
++            }
++            return Harvest.Result.MINED;
++        });
++        MiningBlockUpdates.during(world, () -> harvest.during(() -> {
++            search.accept(harvest);
++            return null;
++        }));
++    }
++
++    @FunctionalInterface
++    public interface BreakCost {
++        double get(BlockPos pos, IBlockState state, float hardness);
++    }
++
++    public static boolean breakBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction) {
+@@ -41 +91 @@
+-        return experience != -1 && harvestBlock(player, pos, tool, playerAction, checkHarvest, experience);
++        return experience != -1 && harvestBlock(player, pos, tool, playerAction, experience);
+@@ -44 +94 @@
+-    private static boolean harvestBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction, boolean checkHarvest, int experience) {
++    private static boolean harvestBlock(EntityPlayerMP player, BlockPos pos, ItemStack tool, boolean playerAction, int experience) {
+@@ -50 +100 @@
+-        boolean canHarvest;
++        boolean canHarvest = true;
+@@ -56,2 +106,3 @@
+             }
++            long started = Harvest.startPart();
+             ItemStack held = player.getHeldItemMainhand();
+@@ -58,2 +109,3 @@
+-            if (!held.isEmpty() && held.getItem().onBlockStartBreak(held, pos, player)) return world.isAirBlock(pos); // Broken by the tool itself, as the Meka-Tool shears.
+-
++            boolean cancelled = !held.isEmpty() && held.getItem().onBlockStartBreak(held, pos, player);
++            Harvest.finishPart(Part.TOOL_START, started);
++            if (cancelled) return world.isAirBlock(pos); // Broken by the tool itself, as the Meka-Tool shears.
+@@ -60,5 +112,10 @@
+             held = player.getHeldItemMainhand();
++            started = Harvest.startPart();
+             dropsTool = held.copy();
++            Harvest.finishPart(Part.TOOL_COPY, started);
++            started = Harvest.startPart();
+             canHarvest = block.canHarvestBlock(world, pos, player);
++            Harvest.finishPart(Part.CAN_HARVEST, started);
+             if (!held.isEmpty()) {
++                started = Harvest.startPart();
+                 held.onBlockDestroyed(world, state, pos, player);
+@@ -65,2 +122,3 @@
+                 if (held.isEmpty()) ForgeEventFactory.onPlayerDestroyItem(player, dropsTool, EnumHand.MAIN_HAND);
++                Harvest.finishPart(Part.TOOL_DESTROY, started);
+             }
+@@ -67 +125 @@
+-        } else canHarvest = !checkHarvest || block.canHarvestBlock(world, pos, player);
++        }
+@@ -83 +141 @@
+-        if (!checkHarvest) player.addStat(StatList.getObjectUseStats(tool.getItem()));
++        if (!playerAction) player.addStat(StatList.getObjectUseStats(tool.getItem()));
+@@ -88,2 +146,3 @@
+         }
++        MiningEffects.broken(pos, state);
+         return true;

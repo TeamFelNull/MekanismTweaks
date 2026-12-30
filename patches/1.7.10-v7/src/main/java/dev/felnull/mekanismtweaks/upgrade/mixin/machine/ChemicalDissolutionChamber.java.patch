@@ -1,0 +1,37 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ChemicalDissolutionChamber.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ChemicalDissolutionChamber.java
+@@ -6,3 +6,5 @@
+ import dev.felnull.mekanismtweaks.upgrade.Temp;
++import mekanism.common.IUpgradeManagement;
+ import mekanism.common.tile.TileEntityChemicalDissolutionChamber;
++import mekanism.common.util.MekanismUtils;
+ import org.objectweb.asm.Opcodes;
+@@ -12,3 +14,5 @@
+ import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
+ import org.spongepowered.asm.mixin.injection.Redirect;
++import org.spongepowered.asm.mixin.injection.Slice;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -27 +31 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;operate(Lmekanism/common/recipe/machines/DissolutionRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/recipe/RecipeHandler;getItemToGasOutput(Lnet/minecraft/item/ItemStack;ZLjava/util/HashMap;)Lmekanism/api/gas/GasStack;"))
+@@ -37 +41 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;energyUsage:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
+@@ -42,3 +46,4 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;injectUsage:D", opcode = Opcodes.GETFIELD))
+-    private double correctGasPerTick(TileEntityChemicalDissolutionChamber instance) {
+-        return Temp.isInjecting.get() ? 0 : injectUsage;
++    // Mekanism 7 draws a fixed INJECT_USAGE while progressing and when operating.
++    @ModifyArg(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTank;draw(IZ)Lmekanism/api/gas/GasStack;"), slice = @Slice(from = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getTicks(Lmekanism/common/IUpgradeManagement;I)I"), to = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1)), index = 0)
++    private int correctGasPerTick(int amount) {
++        return Temp.isInjecting.get() ? 0 : amount;
+@@ -47 +52 @@
+-    @Shadow public int ticksRequired;
++    @Shadow public int TICKS_REQUIRED;
+@@ -51,2 +55,0 @@
+-    @Shadow public double injectUsage;
+-
+@@ -55 +58 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(MekanismUtils.getTicks((IUpgradeManagement) this, TICKS_REQUIRED), MekanismTweaks.maxOperationsOther);

@@ -1,0 +1,365 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
+@@ -2,2 +2,4 @@
+ 
++import cpw.mods.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
++import cpw.mods.fml.common.patcher.ClassPatchManager;
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Search.Candidate;
+@@ -4,2 +6,3 @@
+ import dev.felnull.mekanismtweaks.misc.mixin.BlockSilkTouchDrop;
++import mekanism.api.Coord4D;
+ import net.minecraft.block.Block;
+@@ -6 +8,0 @@
+-import net.minecraft.block.SoundType;
+@@ -8,2 +10 @@
+-import net.minecraft.block.state.BlockStateContainer;
+-import net.minecraft.block.state.IBlockState;
++import net.minecraft.enchantment.Enchantment;
+@@ -11 +11,0 @@
+-import net.minecraft.entity.Entity;
+@@ -13 +12,0 @@
+-import net.minecraft.init.Enchantments;
+@@ -20,3 +19 @@
+-import net.minecraft.util.NonNullList;
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.util.math.RayTraceResult;
++import net.minecraft.util.MovingObjectPosition;
+@@ -26,2 +22,0 @@
+-import net.minecraftforge.fml.common.asm.transformers.deobf.FMLDeobfuscatingRemapper;
+-import net.minecraftforge.fml.common.patcher.ClassPatchManager;
+@@ -52 +47,2 @@
+-    private static final Field BLOCK_RANDOM = field(Block.class, "RANDOM"); // Forge's, which grass drops seeds by.
++    private static final ItemStack EMPTY = new ItemStack((Item) null, 0, 0); // Nothing, which 1.7.10 otherwise tells by null.
++    private static final boolean HAS_GET_ITEM = method(Block.class, Block.class, "getItem", "func_149694_d", World.class, int.class, int.class, int.class) != null; // Stripped on dedicated servers.
+@@ -59 +55 @@
+-    private final RayTraceResult hit;
++    private final MovingObjectPosition hit;
+@@ -62 +58 @@
+-    private final Map<IBlockState, State> states = new IdentityHashMap<>();
++    private final Map<Block, State[]> states = new IdentityHashMap<>(); // By metadata.
+@@ -68 +64 @@
+-    public BlockInfo(World world, EntityPlayer player, ItemStack tool, RayTraceResult hit, GabaAna settings, boolean extended) {
++    public BlockInfo(World world, EntityPlayer player, ItemStack tool, MovingObjectPosition hit, GabaAna settings, boolean extended) {
+@@ -74 +70 @@
+-        silkTouch = EnchantmentHelper.getEnchantmentLevel(Enchantments.SILK_TOUCH, tool) > 0;
++        silkTouch = EnchantmentHelper.getEnchantmentLevel(Enchantment.silkTouch.effectId, tool) > 0;
+@@ -76 +72 @@
+-        shearsStack = shears ? tool : new ItemStack(Items.SHEARS);
++        shearsStack = shears ? tool : new ItemStack(Items.shears);
+@@ -79,2 +75,4 @@
+-    public State state(IBlockState state) {
+-        return states.computeIfAbsent(state, State::new);
++    public State state(Block block, int meta) {
++        State[] metas = states.computeIfAbsent(block, key -> new State[16]);
++        if (metas[meta] == null) metas[meta] = new State(block, meta);
++        return metas[meta];
+@@ -83,6 +81,2 @@
+-    public State knownState(IBlockState state) {
+-        return states.get(state);
+-    }
+-
+-    public ItemStack pick(IBlockState state, BlockPos pos) {
+-        State info = state(state);
++    public ItemStack pick(Block block, int meta, int x, int y, int z) {
++        State info = state(block, meta);
+@@ -90 +84 @@
+-        ItemStack pick = state.getBlock().getPickBlock(state, hit, world, pos, player);
++        ItemStack pick = pickBlock(block, x, y, z);
+@@ -95,2 +89,2 @@
+-    public boolean canShareHardness(IBlockState state) {
+-        return state(state).sharedHardness;
++    public boolean canShareHardness(Block block, int meta) {
++        return state(block, meta).sharedHardness;
+@@ -99,2 +93,2 @@
+-    public float hardness(IBlockState state, BlockPos pos) {
+-        State info = state(state);
++    public float hardness(Block block, int meta, int x, int y, int z) {
++        State info = state(block, meta);
+@@ -102 +96 @@
+-        float hardness = state.getBlockHardness(world, pos);
++        float hardness = block.getBlockHardness(world, x, y, z);
+@@ -107,2 +101,2 @@
+-    public boolean canShareComparison(IBlockState state, BlockPos pos, ItemStack pickBlock) {
+-        State info = state(state);
++    public boolean canShareComparison(Block block, int meta, int x, int y, int z, ItemStack pickBlock) {
++        State info = state(block, meta);
+@@ -111,5 +105,5 @@
+-        if (!info.sharedSound || !info.sharedNormal) return false;
+-        if (expansion) return info.sharedColor; // Expansion compares the normal drop.
+-        ItemStack normal = normal(info, state, pos);
+-        boolean checkUncollectible = hasDrop(normal) ? solid(normal) : state.getMaterial().isSolid();
+-        return canShareHarvest(state, info, checkProtection(checkUncollectible, dropsSelfNormally(info, normal, pickBlock)));
++        if (!info.sharedNormal) return false;
++        if (expansion) return true; // Expansion compares the normal drop.
++        ItemStack normal = normal(info, block, meta, x, y, z);
++        boolean checkUncollectible = hasDrop(normal) ? solid(normal) : block.getMaterial().isSolid();
++        return canShareHarvest(block, info, checkProtection(checkUncollectible, dropsSelfNormally(info, normal, pickBlock)));
+@@ -119,3 +113,3 @@
+-    public ItemStack harvest(IBlockState state, BlockPos pos) {
+-        State info = state(state);
+-        ItemStack normal = normal(info, state, pos);
++    public ItemStack harvest(Block block, int meta, int x, int y, int z) {
++        State info = state(block, meta);
++        ItemStack normal = normal(info, block, meta, x, y, z);
+@@ -123,2 +117,2 @@
+-        ItemStack silk = silkTouch ? silk(info, state, pos) : null;
+-        ItemStack sheared = shears && state.getBlock() instanceof IShearable ? shear((IShearable) state.getBlock(), pos) : null;
++        ItemStack silk = silkTouch ? silk(info, block, meta, x, y, z) : null;
++        ItemStack sheared = shears && block instanceof IShearable ? shear((IShearable) block, x, y, z) : null;
+@@ -128,4 +122,4 @@
+-    public Result describe(IBlockState state, BlockPos pos, ItemStack pickBlock) {
+-        State info = state(state);
+-        if (info.result != null && (expansion || info.ownItem != null || ItemStack.areItemsEqual(info.resultPick, pickBlock))) return info.result;
+-        ItemStack normal = normal(info, state, pos);
++    public Result describe(Block block, int meta, int x, int y, int z, ItemStack pickBlock) {
++        State info = state(block, meta);
++        if (info.result != null && (expansion || info.ownItem != null || sameVariant(info.resultPick, pickBlock))) return info.result;
++        ItemStack normal = normal(info, block, meta, x, y, z);
+@@ -139 +133 @@
+-        boolean checkUncollectible = hasNormal ? solid(normal) : state.getMaterial().isSolid();
++        boolean checkUncollectible = hasNormal ? solid(normal) : block.getMaterial().isSolid();
+@@ -142,3 +136,3 @@
+-        ItemStack silk = silkTouch || checkProtection ? silk(info, state, pos) : null;
+-        ItemStack sheared = (shears || checkProtection) && state.getBlock() instanceof IShearable
+-                ? shear((IShearable) state.getBlock(), pos) : null;
++        ItemStack silk = silkTouch || checkProtection ? silk(info, block, meta, x, y, z) : null;
++        ItemStack sheared = (shears || checkProtection) && block instanceof IShearable
++                ? shear((IShearable) block, x, y, z) : null;
+@@ -151 +145 @@
+-        Result result = new Result(harvested(normal, silk, sheared), state.isFullBlock(), uncollectible,
++        Result result = new Result(harvested(normal, silk, sheared), block.isOpaqueCube(), uncollectible,
+@@ -153 +147 @@
+-        if (info.sharedNormal && canShareHarvest(state, info, checkProtection)) {
++        if (info.sharedNormal && canShareHarvest(block, info, checkProtection)) {
+@@ -163,2 +156,0 @@
+-        sound(block);
+-        if (expansion) color(block);
+@@ -170 +162 @@
+-        if (!extended) return state(block.state);
++        if (!extended) return state(block.block, block.meta);
+@@ -178 +170 @@
+-        if (!expansion && state(from.state).hasTileEntity != state(to.state).hasTileEntity) return false;
++        if (!expansion && state(from.block, from.meta).hasTileEntity != state(to.block, to.meta).hasTileEntity) return false;
+@@ -182,4 +174,4 @@
+-                || from.hardness == to.hardness && sound(from) == sound(to) && sameFamily(from.state.getBlock().getClass(), to.state.getBlock().getClass())) return true;
+-        return expansion && (from.state.getMaterial() == to.state.getMaterial()
+-                || sound(from) == sound(to) && (color(from) == color(to)
+-                || from.state.getMaterial().getMaterialMapColor() == to.state.getMaterial().getMaterialMapColor()));
++                || from.hardness == to.hardness && from.block.stepSound == to.block.stepSound && sameFamily(from.block.getClass(), to.block.getClass())) return true;
++        return expansion && (from.block.getMaterial() == to.block.getMaterial()
++                || from.block.stepSound == to.block.stepSound && (from.block.getMapColor(from.meta) == to.block.getMapColor(to.meta)
++                || from.block.getMaterial().getMaterialMapColor() == to.block.getMaterial().getMaterialMapColor()));
+@@ -202,2 +194 @@
+-        if (first.isEmpty() && second.isEmpty()) return true;
+-        return ItemStack.areItemsEqual(first, second);
++        return first.isItemEqual(second); // Nothing has no item.
+@@ -207,19 +198 @@
+-        return !first.isEmpty() && ItemStack.areItemsEqual(first, second);
+-    }
+-
+-    private SoundType sound(Placed block) {
+-        if (block.sound != null) return block.sound;
+-        State info = state(block.state);
+-        if (info.sound != null) return block.sound = info.sound;
+-        block.sound = block.state.getBlock().getSoundType(block.state, world, block.pos, player);
+-        if (info.sharedSound) info.sound = block.sound;
+-        return block.sound;
+-    }
+-
+-    private MapColor color(Placed block) {
+-        if (block.color != null) return block.color;
+-        State info = state(block.state);
+-        if (info.color != null) return block.color = info.color;
+-        block.color = block.state.getMapColor(world, block.pos);
+-        if (info.sharedColor) info.color = block.color;
+-        return block.color;
++        return first != null && second != null && first.isItemEqual(second);
+@@ -229 +202 @@
+-        if (block.drops == null) block.drops = describe(block.state, block.pos, block.pick);
++        if (block.drops == null) block.drops = describe(block.block, block.meta, block.pos.xCoord, block.pos.yCoord, block.pos.zCoord, block.pick);
+@@ -242,2 +215,13 @@
+ 
++    private ItemStack pickBlock(Block block, int x, int y, int z) {
++        if (HAS_GET_ITEM || code(block.getClass()).pick != null) return block.getPickBlock(hit, world, x, y, z, player);
++        // FML strips the default getItem on dedicated 1.7.10 servers.
++        Item item = Item.getItemFromBlock(block);
++        return item == null ? null : new ItemStack(item, 1, damageBlock(block, item).getDamageValue(world, x, y, z));
++    }
++
++    private static Block damageBlock(Block block, Item item) {
++        return item instanceof ItemBlock && !block.isFlowerPot() ? Block.getBlockFromItem(item) : block;
++    }
++
+     private ItemStack harvested(ItemStack normal, ItemStack silk, ItemStack sheared) {
+@@ -252 +236 @@
+-        return drop != null && !drop.isEmpty();
++        return drop != null && drop.getItem() != null && drop.stackSize > 0;
+@@ -268 +252 @@
+-    private boolean canShareHarvest(IBlockState state, State info, boolean checkProtection) {
++    private boolean canShareHarvest(Block block, State info, boolean checkProtection) {
+@@ -270 +254 @@
+-                && (!(shears || checkProtection) || !(state.getBlock() instanceof IShearable));
++                && (!(shears || checkProtection) || !(block instanceof IShearable));
+@@ -273,3 +257,2 @@
+-    private ItemStack silk(State info, IBlockState state, BlockPos pos) {
+-        Block block = state.getBlock();
+-        boolean canSilk = info.canSilk != null ? info.canSilk : block.canSilkHarvest(world, pos, state, player);
++    private ItemStack silk(State info, Block block, int meta, int x, int y, int z) {
++        boolean canSilk = info.canSilk != null ? info.canSilk : block.canSilkHarvest(world, player, x, y, z, meta);
+@@ -277 +260 @@
+-        if (canSilk && info.silk == null) info.silk = ((BlockSilkTouchDrop) block).nin$getSilkTouchDrop(state);
++        if (canSilk && info.silk == null) info.silk = orEmpty(((BlockSilkTouchDrop) block).nin$getSilkTouchDrop(meta));
+@@ -281,4 +264,4 @@
+-    private ItemStack shear(IShearable block, BlockPos pos) {
+-        if (!block.isShearable(shearsStack, world, pos)) return null;
+-        List<ItemStack> drops = block.onSheared(shearsStack, world, pos, 0);
+-        return drops.isEmpty() ? ItemStack.EMPTY : drops.get(0);
++    private ItemStack shear(IShearable block, int x, int y, int z) {
++        if (!block.isShearable(shearsStack, world, x, y, z)) return null;
++        List<ItemStack> drops = block.onSheared(shearsStack, world, x, y, z, 0);
++        return drops.isEmpty() ? EMPTY : orEmpty(drops.get(0));
+@@ -288 +271 @@
+-    private ItemStack normal(State info, IBlockState state, BlockPos pos) {
++    private ItemStack normal(State info, Block block, int meta, int x, int y, int z) {
+@@ -292 +275 @@
+-            Seeded worldRandom = new Seeded(world.rand), blockRandom = new Seeded((Random) BLOCK_RANDOM.get(null));
++            Seeded worldRandom = new Seeded(world.rand);
+@@ -294,2 +277,2 @@
+-                dropped = state.getBlock().getDrops(world, pos, state, 0);
+-            } finally { // The randoms go on as if not called.
++                dropped = block.getDrops(world, x, y, z, meta, 0);
++            } finally { // The random goes on as if not called.
+@@ -297 +279,0 @@
+-                blockRandom.restore();
+@@ -303 +285 @@
+-        ItemStack normal = dropped.isEmpty() ? ItemStack.EMPTY : dropped.get(0);
++        ItemStack normal = dropped.isEmpty() ? EMPTY : orEmpty(dropped.get(0));
+@@ -310,2 +292,5 @@
+-        return !expansion && item instanceof ItemBlock
+-                && ((ItemBlock) item).getBlock().getStateFromMeta(normal.getMetadata()).getMaterial().isSolid();
++        return !expansion && item instanceof ItemBlock && Block.getBlockFromItem(item).getMaterial().isSolid();
++    }
++
++    private static ItemStack orEmpty(ItemStack stack) {
++        return stack != null ? stack : EMPTY;
+@@ -332 +317 @@
+-        private final boolean sharedPick, sharedHardness, sharedSound, sharedColor, sharedSilk, sharedNormal;
++        private final boolean sharedPick, sharedHardness, sharedSilk, sharedNormal;
+@@ -335,4 +320,2 @@
+         private Float hardness;
+-        private SoundType sound;
+-        private MapColor color;
+         private Boolean canSilk;
+@@ -342,12 +325,10 @@
+-        private State(IBlockState state) {
+-            Block base = state.getBlock();
+-            hasTileEntity = base.hasTileEntity(state);
+-            Item item = Item.getItemFromBlock(base);
+-            ownItem = item == Items.AIR ? null : item;
+-            Code block = code(base.getClass()), stateCode = code(state.getClass());
+-            sharedPick = block.pick;
+-            sharedHardness = block.hardness && stateCode.stateHardness;
+-            sharedSound = block.sound;
+-            sharedColor = block.color && stateCode.stateColor;
+-            sharedSilk = block.silk;
+-            sharedNormal = block.drops;
++        private State(Block block, int meta) {
++            hasTileEntity = block.hasTileEntity(meta);
++            Code code = code(block.getClass());
++            Item item = Item.getItemFromBlock(block);
++            ownItem = item;
++            // Block's own Pick Block asks getItem and the item's block's getDamageValue, whose own passes the position's metadata to damageDropped.
++            sharedPick = code.pick != null ? code.pick : code.item && code(damageBlock(block, item).getClass()).damageValue;
++            sharedHardness = code.hardness;
++            sharedSilk = code.silk;
++            sharedNormal = code.drops;
+@@ -361,2 +342,3 @@
+-        public final BlockPos pos;
+-        public final IBlockState state;
++        public final Coord4D pos;
++        public final Block block;
++        public final int meta;
+@@ -365,2 +346,0 @@
+-        private SoundType sound;
+-        private MapColor color;
+@@ -369 +349 @@
+-        public Placed(BlockPos pos, IBlockState state, ItemStack pick, float hardness) {
++        public Placed(Coord4D pos, Block block, int meta, ItemStack pick, float hardness) {
+@@ -371 +351,2 @@
+-            this.state = state;
++            this.block = block;
++            this.meta = meta;
+@@ -381,4 +362,2 @@
+-        private final IBlockState state;
+-        private final int hardness;
+-        private final SoundType sound;
+-        private final MapColor color;
++        private final Block block;
++        private final int meta, hardness;
+@@ -388,9 +367,6 @@
+-        private Kind(Placed block) {
+-            state = block.state;
+-            hardness = Float.floatToIntBits(block.hardness);
+-            sound = block.sound;
+-            color = block.color;
+-            drops = block.drops;
+-            int value = 31 * System.identityHashCode(state) + hardness;
+-            value = 31 * value + System.identityHashCode(sound);
+-            value = 31 * value + System.identityHashCode(color);
++        private Kind(Placed placed) {
++            block = placed.block;
++            meta = placed.meta;
++            hardness = Float.floatToIntBits(placed.hardness);
++            drops = placed.drops;
++            int value = 31 * (31 * System.identityHashCode(block) + meta) + hardness;
+@@ -405,2 +381 @@
+-            return state == other.state && hardness == other.hardness && sound == other.sound
+-                    && color == other.color && drops.equals(other.drops);
++            return block == other.block && meta == other.meta && hardness == other.hardness && drops.equals(other.drops);
+@@ -423 +398 @@
+-            item = drop.isEmpty() ? null : drop.getItem();
++            item = drop.getItem();
+@@ -451 +426 @@
+-    /** Which of a block or state class's values read only the state: where it keeps Block's (or the state's) own code, which does, or its override never loads its world, position or ray trace. */
++    /** Which of a block class's values read only the state: where it keeps Block's own code, which does, or its override never loads its world, position or ray trace. */
+@@ -454 +429,2 @@
+-        private final boolean pick, hardness, sound, color, silk, drops, stateHardness, stateColor;
++        private final Boolean pick; // An override's, or null where Block's own asks getItem and getDamageValue.
++        private final boolean item, damageValue, hardness, silk, drops;
+@@ -457,14 +433,9 @@
+-            Class<?> state = BlockStateContainer.StateImplementation.class;
+-            boolean block = Block.class.isAssignableFrom(type), stateClass = state.isAssignableFrom(type);
+-            Method pickBlock = block ? method(type, Block.class, "getPickBlock", "getPickBlock", IBlockState.class, RayTraceResult.class, World.class, BlockPos.class, EntityPlayer.class) : null;
+-            // Block's own Pick Block asks getItem.
+-            pick = block && (pickBlock.getDeclaringClass() != Block.class ? readsState(pickBlock, Block.class)
+-                    : readsState(method(type, Block.class, "getItem", "func_185473_a", World.class, BlockPos.class, IBlockState.class), Block.class));
+-            hardness = block && readsState(method(type, Block.class, "getBlockHardness", "func_176195_g", IBlockState.class, World.class, BlockPos.class), Block.class);
+-            sound = block && readsState(method(type, Block.class, "getSoundType", "getSoundType", IBlockState.class, World.class, BlockPos.class, Entity.class), Block.class);
+-            color = block && readsState(method(type, Block.class, "getMapColor", "func_180659_g", IBlockState.class, IBlockAccess.class, BlockPos.class), Block.class);
+-            silk = block && readsState(method(type, Block.class, "canSilkHarvest", "canSilkHarvest", World.class, BlockPos.class, IBlockState.class, EntityPlayer.class), Block.class);
+-            drops = block && readsState(method(type, Block.class, "getDrops", "getDrops", IBlockAccess.class, BlockPos.class, IBlockState.class, int.class), Block.class)
+-                    && readsState(method(type, Block.class, "getDrops", "getDrops", NonNullList.class, IBlockAccess.class, BlockPos.class, IBlockState.class, int.class), Block.class);
+-            stateHardness = stateClass && readsState(method(type, state, "getBlockHardness", "func_185887_b", World.class, BlockPos.class), state);
+-            stateColor = stateClass && readsState(method(type, state, "getMapColor", "func_185909_g", IBlockAccess.class, BlockPos.class), state);
++            Method full = method(type, Block.class, "getPickBlock", "getPickBlock", MovingObjectPosition.class, World.class, int.class, int.class, int.class, EntityPlayer.class);
++            Method plain = method(type, Block.class, "getPickBlock", "getPickBlock", MovingObjectPosition.class, World.class, int.class, int.class, int.class);
++            pick = full.getDeclaringClass() != Block.class ? Boolean.valueOf(readsState(full, Block.class))
++                    : plain.getDeclaringClass() != Block.class ? Boolean.valueOf(readsState(plain, Block.class)) : null;
++            item = !HAS_GET_ITEM || readsState(method(type, Block.class, "getItem", "func_149694_d", World.class, int.class, int.class, int.class), Block.class);
++            damageValue = readsState(method(type, Block.class, "getDamageValue", "func_149643_k", World.class, int.class, int.class, int.class), Block.class);
++            hardness = readsState(method(type, Block.class, "getBlockHardness", "func_149712_f", World.class, int.class, int.class, int.class), Block.class);
++            silk = readsState(method(type, Block.class, "canSilkHarvest", "canSilkHarvest", World.class, EntityPlayer.class, int.class, int.class, int.class, int.class), Block.class);
++            drops = readsState(method(type, Block.class, "getDrops", "getDrops", World.class, int.class, int.class, int.class, int.class, int.class), Block.class);
+@@ -520 +491 @@
+-    /** Which local slots of a method's parameters hold a world, position or ray trace. */
++    /** Which local slots of a method's parameters hold a world, the three ints after it, or a ray trace. */
+@@ -523 +494 @@
+-        int slot = 1;
++        int slot = 1, coordinates = 0;
+@@ -526,2 +497,4 @@
+-            positional[slot] = name.equals(World.class.getName()) || name.equals(IBlockAccess.class.getName()) || name.equals(BlockPos.class.getName())
+-                    || name.equals(RayTraceResult.class.getName());
++            boolean world = name.equals(World.class.getName()) || name.equals(IBlockAccess.class.getName());
++            boolean coordinate = parameter.getSort() == Type.INT && coordinates > 0;
++            positional[slot] = world || coordinate || name.equals(MovingObjectPosition.class.getName());
++            coordinates = world ? 3 : coordinate ? coordinates - 1 : 0;

@@ -1,0 +1,68 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
+@@ -3,3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+-import dev.felnull.mekanismtweaks.upgrade.Temp;
+@@ -7,2 +4,2 @@
+-import mekanism.api.gas.GasStack;
+-import mekanism.api.gas.GasTank;
++import mekanism.common.capabilities.gas.BasicGasTank;
++import mekanism.common.inventory.slot.gas.GasInventorySlot;
+@@ -10,2 +6,0 @@
+-import net.minecraft.item.ItemStack;
+-import org.objectweb.asm.Opcodes;
+@@ -14,4 +8,0 @@
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.Redirect;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -20 +11 @@
+-public abstract class AdvancedElectricMachine {
++public abstract class AdvancedElectricMachine implements UseUnconvertedSecondaryFuel.Machine {
+@@ -22 +13 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow public BasicGasTank gasTank;
+@@ -24 +15 @@
+-    @Shadow public double secondaryEnergyPerTick;
++    @Shadow protected GasInventorySlot gasSlot;
+@@ -26,36 +17,3 @@
+-    @Shadow public int secondaryEnergyThisTick;
+-
+-    @Shadow public GasTank gasTank;
+-
+-    @Shadow public abstract GasStack getItemGas(ItemStack itemStack);
+-
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;operate(Lmekanism/common/recipe/machines/AdvancedMachineRecipe;)V"))
+-    private void confirmOperated(CallbackInfo ci) {
+-        Temp.hasOperated.set(true);
+-    }
+-
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+-    private void modifyOperatingTicksLater(TileEntityAdvancedElectricMachine instance, int value) {
+-        Temp.modifyOperatingTicksLater((IProgressData) instance, value);
+-    }
+-
+-    @Inject(method = "onUpdate", at = @At("TAIL"))
+-    public void handleExcessOperations(CallbackInfo ci) {
+-        Temp.injectProgress((IProgressData) this, this::onUpdate);
+-    }
+-
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctEnergyPerTick(double energyPerTick) {
+-        return Temp.correctEnergyPerTick(energyPerTick);
+-    }
+-
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;secondaryEnergyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctGasPerTick(TileEntityAdvancedElectricMachine instance) {
+-        return Temp.isInjecting.get() ? 0 : secondaryEnergyPerTick;
+-    }
+-
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;secondaryEnergyThisTick:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+-    private void fuelFromSlot(CallbackInfo ci) {
+-        TileEntityAdvancedElectricMachine machine = (TileEntityAdvancedElectricMachine) (Object) this;
+-        ItemStack fuel = machine.inventory.get(1);
+-        machine.inventory.set(1, UseUnconvertedSecondaryFuel.use(fuel, gasTank, getItemGas(fuel), 2 * secondaryEnergyThisTick)); // Drawn each tick, and once more by the recipe on finishing.
++    @Override
++    public void nin$useUnconvertedSecondaryFuel(Object ingredient, long needed) {
++        gasSlot.setStack(UseUnconvertedSecondaryFuel.use(gasSlot.getStack(), gasTank, ingredient, needed));

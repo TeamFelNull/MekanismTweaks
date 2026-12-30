@@ -1,0 +1,19 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -12,3 +11,0 @@
+-    "DrawnEnergyUsageFactory",
+-    "LargeBoilerGauges",
+-    "LargeTurbineGauge",
+@@ -22 +18,0 @@
+-    "machine.PunctualAssemblicator",
+@@ -24,2 +19,0 @@
+-    "multiblock.BoilerWalls",
+-    "multiblock.BoilerWallsBoil",
+@@ -31,4 +25 @@
+-    "multiblock.MultiblockGlass",
+-    "multiblock.MultiblockNodeCount",
+-    "multiblock.MultiblockWall",
+-    "multiblock.TurbineValveOutput"
++    "multiblock.MultiblockWall"
+@@ -40 +30,0 @@
+-    "SeenBoilerLevels",

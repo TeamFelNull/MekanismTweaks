@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.expression.Expression;
+@@ -166,2 +164,0 @@
+-    @Shadow protected abstract int getStages(int height);
+-
+@@ -173,8 +170,2 @@
+-    @WrapOperation(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/tileentity/RenderThermalEvaporationController;getListAndRender(Lmekanism/client/render/tileentity/RenderThermalEvaporationController$SalinationRenderData;Lnet/minecraftforge/fluids/Fluid;)[Lmekanism/client/render/MekanismRenderer$DisplayInteger;"))
+-    private DisplayInteger[] listNone(RenderThermalEvaporationController renderer, SalinationRenderData data, Fluid fluid, Operation<DisplayInteger[]> original) {
+-        return null;
+-    }
+-
+-    @Expression("?[?]")
+-    @WrapOperation(method = "renderAModelAt", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntityThermalEvaporationController tileEntity, @Local SalinationRenderData data) {
++    @WrapOperation(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/tileentity/RenderThermalEvaporationController;getListAndRender(Lmekanism/client/render/tileentity/RenderThermalEvaporationController$SalinationRenderData;Lnet/minecraftforge/fluids/Fluid;II)Lmekanism/client/render/MekanismRenderer$DisplayInteger;"))
++    private DisplayInteger listLevel(RenderThermalEvaporationController renderer, SalinationRenderData data, Fluid fluid, int stage, int stages, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntityThermalEvaporationController tileEntity) {
+@@ -186 +177 @@
+-        return FluidBox.get(tileEntity.inputTank.getFluid().getFluid(), plant.nin$getLength(), data.height, plant.nin$getWidth(), stage, getStages(data.height));
++        return FluidBox.get(fluid, plant.nin$getLength(), data.height, plant.nin$getWidth(), stage, stages);

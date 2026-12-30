@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
+@@ -13 +12,0 @@
+-import dev.felnull.mekanismtweaks.misc.MiningBlockUpdates;
+@@ -18 +16,0 @@
+-import net.minecraft.block.Block;
+@@ -97,7 +95 @@
+-        World world = user.world;
+-        Block block = state.getBlock();
+-        block.onBlockHarvested(world, pos, state, user);
+-        if (!MiningBlockUpdates.remove(world, pos, () -> world.setBlockToAir(pos))) return false;
+-        block.breakBlock(world, pos, state);
+-        block.dropBlockAsItem(world, pos, state, 0);
+-        return true;
++        return AtomicDisassemblerHarvest.breakBlock(user, pos, tool, false, true);

@@ -1,0 +1,49 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
+@@ -5 +4,0 @@
+-import mekanism.api.Coord4D;
+@@ -7 +5,0 @@
+-import mekanism.common.tile.*;
+@@ -10 +7,0 @@
+-import mekanism.common.util.MekanismUtils;
+@@ -20 +16,0 @@
+-import org.spongepowered.asm.mixin.Shadow;
+@@ -30,7 +25,0 @@
+-    @Shadow private BlockPos mainPos;
+-
+-    @Inject(method = "setMainLocation", at = @At("HEAD"))
+-    private void setClientMainLocation(BlockPos pos, CallbackInfo ci) {
+-        if (world.isRemote) mainPos = pos;
+-    }
+-
+@@ -41,14 +29,0 @@
+-    }
+-
+-}
+-
+-@Mixin(value = MekanismUtils.class, remap = false)
+-class BoundingBlockPlace {
+-
+-    @Inject(method = {"makeBoundingBlock", "makeAdvancedBoundingBlock"}, at = @At("TAIL"))
+-    private static void setClientBoundingLocation(World world, BlockPos boundingLocation, Coord4D orig, CallbackInfo ci) {
+-        if (world.isRemote) {
+-            TileEntity tile = world.getTileEntity(boundingLocation);
+-            if (tile instanceof TileEntityBoundingBlock)
+-                ((TileEntityBoundingBlock) tile).setMainLocation(orig.getPos());
+-        }
+@@ -83,15 +57,0 @@
+-
+-@Mixin(value = {TileEntityDigitalMiner.class, TileEntitySecurityDesk.class, TileEntitySeismicVibrator.class, TileEntitySolarNeutronActivator.class}, remap = false)
+-abstract class BoundingOwnerBreak extends TileEntityBasicBlock {
+-
+-    @WrapOperation(method = "onBreak", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockToAir(Lnet/minecraft/util/math/BlockPos;)Z", remap = true))
+-    private boolean removeLinkedBoundingBlock(World instance, BlockPos pos, Operation<Boolean> original) {
+-        if (!instance.isRemote) return original.call(instance, pos);
+-        if (!instance.isBlockLoaded(pos)) return false;
+-        TileEntity tile = instance.getTileEntity(pos);
+-        if (!(tile instanceof TileEntityBoundingBlock)) return false;
+-        TileEntityBoundingBlock bounding = (TileEntityBoundingBlock) tile;
+-        return bounding.receivedCoords && getPos().equals(bounding.getMainPos()) && original.call(instance, pos);
+-    }
+-
+-}

@@ -1,0 +1,28 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/UnbreakingEnergy.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/UnbreakingEnergy.java
+@@ -7,3 +7 @@
+-import mekanism.common.integration.forgeenergy.ForgeEnergyItemWrapper;
+-import mekanism.common.integration.ic2.IC2ItemManager;
+-import mekanism.common.integration.tesla.TeslaItemWrapper;
++import mekanism.common.integration.IC2ItemManager;
+@@ -53,20 +50,0 @@
+-
+-@Mixin(value = ForgeEnergyItemWrapper.class, remap = false)
+-class UnbreakingEnergyForge {
+-
+-    @WrapMethod(method = "extractEnergy")
+-    private int giveEnergy(int maxExtract, boolean simulate, Operation<Integer> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(maxExtract, simulate));
+-    }
+-
+-}
+-
+-@Mixin(value = TeslaItemWrapper.class, remap = false)
+-class UnbreakingEnergyTesla {
+-
+-    @WrapMethod(method = "takePower")
+-    private long giveEnergy(long power, boolean simulate, Operation<Long> original) {
+-        return EnchantmentEffect.givingEnergy(() -> original.call(power, simulate));
+-    }
+-
+-}

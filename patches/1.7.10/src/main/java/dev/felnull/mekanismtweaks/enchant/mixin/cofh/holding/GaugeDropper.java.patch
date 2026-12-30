@@ -1,0 +1,28 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
+@@ -4,2 +4 @@
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+@@ -8 +6,0 @@
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+@@ -11 +8,0 @@
+-import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+@@ -18,3 +15,8 @@
+-    @WrapOperation(method = "initCapabilities", at = @At(value = "NEW", target = "(Lnet/minecraft/item/ItemStack;I)Lnet/minecraftforge/fluids/capability/templates/FluidHandlerItemStack;"))
+-    private FluidHandlerItemStack holdingFluidHandler(ItemStack container, int capacity, Operation<FluidHandlerItemStack> original) {
+-        return new Holding.FluidHandler(container, capacity);
++    @ModifyReturnValue(method = "getCapacity", at = @At("RETURN"))
++    private int holdingCapacity(int original, ItemStack container) {
++        return EnchantmentEffect.holdingCapacity(original, container);
++    }
++
++    @ModifyExpressionValue(method = "fill", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemGaugeDropper;CAPACITY:I"))
++    private int holdingFillCapacity(int CAPACITY, @Local(argsOnly = true) ItemStack container) {
++        return EnchantmentEffect.holdingCapacity(CAPACITY, container);
+@@ -28,5 +29,0 @@
+-    @ModifyExpressionValue(method = "onItemRightClick", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemGaugeDropper;CAPACITY:I", remap = false), remap = true)
+-    private int holdingDrainCapacity(int CAPACITY, @Local ItemStack stack) {
+-        return EnchantmentEffect.holdingCapacity(CAPACITY, stack);
+-    }
+-

@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersMitigatedFallDamage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersMitigatedFallDamage.java
+@@ -15,3 +15,3 @@
+-    @ModifyExpressionValue(method = "onEntityAttacked", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/event/entity/living/LivingAttackEvent;getAmount()F"))
+-    private float mitigateFall(float amount, @Local(argsOnly = true) LivingAttackEvent event) {
+-        return amount * Ikistep.fallEnergyFactor(event.getEntityLiving());
++    @ModifyExpressionValue(method = "onEntityAttacked", at = @At(value = "FIELD", target = "Lnet/minecraftforge/event/entity/living/LivingAttackEvent;ammount:F"))
++    private float mitigateFall(float ammount, @Local(argsOnly = true) LivingAttackEvent event) {
++        return ammount * Ikistep.fallEnergyFactor(event.entityLiving);

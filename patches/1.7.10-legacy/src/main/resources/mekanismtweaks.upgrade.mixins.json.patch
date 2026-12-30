@@ -1,0 +1,14 @@
+--- a/src/main/resources/mekanismtweaks.upgrade.mixins.json
++++ b/src/main/resources/mekanismtweaks.upgrade.mixins.json
+@@ -19 +18,0 @@
+-    "machine.ElectricPump",
+-    "machine.ElectricPumpNodes",
+@@ -22,2 +20,0 @@
+-    "machine.FluidicPlenisher",
+-    "machine.FormulaicAssemblicator",
+@@ -37,4 +34 @@
+-    "EnergyWarning",
+-    "MufflerBlockBreak",
+-    "MufflerParticles",
+-    "machine.FormulaicAssemblicatorGui"
++    "EnergyWarning"

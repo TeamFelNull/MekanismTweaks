@@ -1,0 +1,144 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockTile.java
+@@ -6,4 +5,0 @@
+-import mekanism.common.tile.TileEntityPressureDisperser;
+-import mekanism.common.tile.TileEntityStructuralGlass;
+-import mekanism.common.tile.TileEntitySuperheatingElement;
+-import mekanism.common.tile.TileEntityBoilerCasing;
+@@ -11,2 +7,2 @@
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
++import mekanism.common.tile.TileEntitySolarEvaporationBlock;
++import mekanism.common.tile.TileEntitySolarEvaporationController;
+@@ -15,8 +10,0 @@
+-import mekanism.generators.common.tile.turbine.TileEntityElectromagneticCoil;
+-import mekanism.generators.common.tile.turbine.TileEntityRotationalComplex;
+-import mekanism.generators.common.tile.turbine.TileEntitySaturatingCondenser;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineCasing;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineVent;
+-import net.minecraft.nbt.NBTTagCompound;
+-import net.minecraft.tileentity.TileEntity;
+@@ -27 +15 @@
+-@Mixin(value = {TileEntityBoilerCasing.class, TileEntityDynamicTank.class, TileEntityThermalEvaporationBlock.class}, remap = false)
++@Mixin(value = {TileEntityDynamicTank.class, TileEntitySolarEvaporationBlock.class}, remap = false)
+@@ -50 +38 @@
+-@Mixin(value = {TileEntityReactorBlock.class, TileEntityRotationalComplex.class, TileEntityTurbineCasing.class}, remap = false)
++@Mixin(value = TileEntityReactorBlock.class, remap = false)
+@@ -72,115 +60 @@
+-/** Not one of Mekanism's own tiles, whose data keeps the level. */
+-@Mixin(TileEntityStructuralGlass.class)
+-class StructuralGlassTile extends TileEntity implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingMultiblockHousing;
+-    }
+-
+-    @Override
+-    public void readFromNBT(NBTTagCompound compound) {
+-        super.readFromNBT(compound);
+-        nin$holding = compound.getInteger(NBT_KEY);
+-    }
+-
+-    @Override
+-    public void writeToNBT(NBTTagCompound compound) {
+-        super.writeToNBT(compound);
+-        compound.setInteger(NBT_KEY, nin$holding);
+-    }
+-
+-}
+-
+-/** In a boiler, or in a turbine, whose steam it passes. */
+-@Mixin(value = TileEntityPressureDisperser.class, remap = false)
+-class PressureDisperserTile implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingMultiblockHousing || MekanismTweaks.allowHoldingSteamParts;
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntitySuperheatingElement.class, remap = false)
+-class SuperheatingElementTile implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingSteamParts;
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = {TileEntityElectromagneticCoil.class, TileEntitySaturatingCondenser.class, TileEntityTurbineRotor.class}, remap = false)
+-class TurbinePartTile implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingSteamParts;
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityTurbineVent.class, remap = false)
+-abstract class TurbineVentTile implements Holding.Tile {
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingMultiblockHousing || MekanismTweaks.allowHoldingSteamParts;
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntityThermalEvaporationController.class, remap = false)
++@Mixin(value = TileEntitySolarEvaporationController.class, remap = false)

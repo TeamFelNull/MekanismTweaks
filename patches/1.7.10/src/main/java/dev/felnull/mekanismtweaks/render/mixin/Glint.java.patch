@@ -1,0 +1,83 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/Glint.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/Glint.java
+@@ -3 +3,2 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
++import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+@@ -5,2 +5,0 @@
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import com.llamalad7.mixinextras.sugar.Local;
+@@ -8,5 +7 @@
+-import mekanism.client.render.item.MekanismItemStackRenderer;
+-import net.minecraft.client.renderer.GlStateManager;
+-import net.minecraft.client.renderer.RenderItem;
+-import net.minecraft.client.renderer.block.model.IBakedModel;
+-import net.minecraft.client.renderer.tileentity.TileEntityItemStackRenderer;
++import mekanism.client.render.item.ItemRenderingHandler;
+@@ -14 +9 @@
+-import net.minecraft.nbt.NBTTagCompound;
++import net.minecraftforge.client.IItemRenderer.ItemRenderType;
+@@ -17 +11,0 @@
+-import org.spongepowered.asm.mixin.Unique;
+@@ -21,2 +15 @@
+- * Vanilla draws no glint over an item with a built-in renderer; a glinting Mekanism 3D item goes down vanilla's path for other items instead, with its model
+- * drawn by Mekanism, so that vanilla's renderEffect, with what other mods add to it, draws its glint, each pass drawing the model again (GlintVanilla).
++ * Vanilla draws no glint for items with their own renderers, so draw the model again as vanilla draws the glint on its items.
+@@ -24 +17 @@
+-@Mixin(RenderItem.class)
++@Mixin(value = ItemRenderingHandler.class, remap = false)
+@@ -27,3 +20,3 @@
+-    @ModifyExpressionValue(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/IBakedModel;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/block/model/IBakedModel;isBuiltInRenderer()Z"))
+-    private boolean glintAsOthers(boolean builtIn, @Local(argsOnly = true) ItemStack stack) {
+-        return builtIn && !(stack.hasEffect() && stack.getItem().getTileEntityItemStackRenderer() instanceof MekanismItemStackRenderer);
++    @WrapMethod(method = "renderItem")
++    private void renderGlint(ItemRenderType type, ItemStack item, Object[] data, Operation<Void> original) {
++        GlintEffect.renderItem(item, () -> original.call(type, item, data));
+@@ -32,11 +25,4 @@
+-    /** Draws such an item as vanilla does a built-in one, with the blend back as it was: Mekanism leaves it off after translucent parts, as the Jetpack's, while vanilla's glint takes it as on. */
+-    @WrapOperation(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/IBakedModel;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderItem;renderModel(Lnet/minecraft/client/renderer/block/model/IBakedModel;Lnet/minecraft/item/ItemStack;)V"))
+-    private void renderMekanismItem(RenderItem instance, IBakedModel model, ItemStack stack, Operation<Void> original) {
+-        if (!model.isBuiltInRenderer()) {
+-            original.call(instance, model, stack);
+-            return;
+-        }
+-        boolean blend = GL11.glIsEnabled(GL11.GL_BLEND);
+-        GlStateManager.enableRescaleNormal();
+-        nin$renderInColor(stack.getItem().getTileEntityItemStackRenderer(), stack, () -> stack.getItem().getTileEntityItemStackRenderer().renderByItem(stack));
+-        if (blend) GlStateManager.enableBlend();
++    /** The Energy Cube's core sets the blend with GL11 itself, which would turn the glint opaque. */
++    @WrapWithCondition(method = "renderItem", at = {@At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glEnable(I)V"), @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glDisable(I)V")})
++    private boolean keepGlintBlend(int cap) {
++        return !(GlintEffect.layer != null && cap == GL11.GL_BLEND);
+@@ -45,28 +31,3 @@
+-    /** Mekanism's 3D items, glinting or not, drawn in their color, as their models take the current one. */
+-    @WrapOperation(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/IBakedModel;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/tileentity/TileEntityItemStackRenderer;renderByItem(Lnet/minecraft/item/ItemStack;)V"))
+-    private void renderMekanismItemInColor(TileEntityItemStackRenderer instance, ItemStack stack, Operation<Void> original) {
+-        nin$renderInColor(instance, stack, () -> original.call(instance, stack));
+-    }
+-
+-    /**
+-     * Sets in GL itself, before a Mekanism model, the color Random Things' Dyeing Machine gives the item (its rtDye), as Random Things sets for worn armor
+-     * since it colors items only by their quads, or white; GL itself, as vanilla's GlStateManager.color(1, 1, 1, 1) leaves GL as it is when GlStateManager
+-     * takes it as white already, as after the Dyeing Machine draws its arrow in the dye's color with GL11.
+-     */
+-    @Unique
+-    private static void nin$renderInColor(TileEntityItemStackRenderer renderer, ItemStack stack, Runnable render) {
+-        if (renderer instanceof MekanismItemStackRenderer) {
+-            NBTTagCompound tag = stack.getTagCompound();
+-            int color = tag != null && tag.hasKey("rtDye") ? tag.getInteger("rtDye") : 0xFFFFFF;
+-            float r = (color >> 16 & 255) / 255F, g = (color >> 8 & 255) / 255F, b = (color & 255) / 255F;
+-            GlStateManager.color(r, g, b, 1);
+-            GL11.glColor4f(r, g, b, 1);
+-        }
+-        render.run();
+-    }
+-
+-    @WrapOperation(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/IBakedModel;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderItem;renderEffect(Lnet/minecraft/client/renderer/block/model/IBakedModel;)V"))
+-    private void keepMekanismItem(RenderItem instance, IBakedModel model, Operation<Void> original, @Local(argsOnly = true) ItemStack stack) {
+-        if (model.isBuiltInRenderer()) GlintEffect.mekanismItem = () -> stack.getItem().getTileEntityItemStackRenderer().renderByItem(stack);
+-        original.call(instance, model);
+-        GlintEffect.mekanismItem = null;
++    @WrapWithCondition(method = "renderItem", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glBlendFunc(II)V"))
++    private boolean keepGlintBlendFunc(int sfactor, int dfactor) {
++        return GlintEffect.layer == null;

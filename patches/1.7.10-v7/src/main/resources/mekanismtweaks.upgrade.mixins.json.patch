@@ -1,0 +1,14 @@
+--- a/src/main/resources/mekanismtweaks.upgrade.mixins.json
++++ b/src/main/resources/mekanismtweaks.upgrade.mixins.json
+@@ -14 +14 @@
+-    "EnumUpgrade",
++    "ComponentUpgrade",
+@@ -18,2 +17,0 @@
+-    "machine.ElectricBlock",
+-    "machine.ExpScaledUsage",
+@@ -22 +19,0 @@
+-    "machine.MaxOperationsExpScaled",
+@@ -34 +31,2 @@
+-    "EnergyWarning"
++    "EnergyWarning",
++    "EnergyWarningTile"

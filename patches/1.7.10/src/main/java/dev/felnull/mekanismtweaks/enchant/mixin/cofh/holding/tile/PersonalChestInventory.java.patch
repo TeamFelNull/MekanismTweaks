@@ -1,0 +1,17 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestInventory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestInventory.java
+@@ -5,2 +5,3 @@
+ import mekanism.common.inventory.InventoryPersonalChest;
++import net.minecraft.entity.player.EntityPlayer;
+ import net.minecraft.item.ItemStack;
+@@ -14 +15 @@
+-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/InventoryBasic;<init>(Ljava/lang/String;ZI)V", remap = true), index = 2)
++    @ModifyArg(method = "<init>(Lnet/minecraft/item/ItemStack;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/InventoryBasic;<init>(Ljava/lang/String;ZI)V", remap = true), index = 2)
+@@ -18,2 +19,7 @@
+ 
++    @ModifyArg(method = "<init>(Lnet/minecraft/entity/player/EntityPlayer;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/InventoryBasic;<init>(Ljava/lang/String;ZI)V", remap = true), index = 2)
++    private static int holdingSlotsInHand(int slotCount, @Local(argsOnly = true) EntityPlayer player) {
++        return slotCount + 54 * (EnchantmentEffect.holdingPages(player.getCurrentEquippedItem()) - 1);
++    }
++
+ }

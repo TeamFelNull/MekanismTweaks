@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GasTank.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GasTank.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -5,2 +3,0 @@
+-import cpw.mods.fml.relauncher.Side;
+-import cpw.mods.fml.relauncher.SideOnly;
+@@ -8 +4,0 @@
+-import mekanism.api.gas.IGasItem;
+@@ -20 +16,2 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTank;setMaxGas(I)V", shift = At.Shift.AFTER))
++    /** Before the gas is put in, since the tank's capacity limits it. */
++    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTank;setGas(Lmekanism/api/gas/GasStack;)V"))
+@@ -25,6 +21,0 @@
+-    @SideOnly(Side.CLIENT)
+-    @ModifyExpressionValue(method = "addInformation", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$GasTankTier;storage:I", remap = false), remap = true)
+-    private int showHoldingCapacity(int storage, @Local(argsOnly = true) ItemStack itemstack) {
+-        return ((IGasItem) this).getMaxGas(itemstack);
+-    }
+-

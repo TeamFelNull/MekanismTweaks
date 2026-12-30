@@ -1,0 +1,38 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
+@@ -24,3 +24,3 @@
+-        if (!MekanismTweaks.useUnconvertedSecondaryFuel || type != RecipeType.INFUSING || input.isEmpty() || stack.isEmpty()) return stack;
+-        InfuseObject fuel = storage.getType() == null ? InfuseRegistry.getObject(stack) : null;
+-        if (storage.getType() == null && fuel == null) return stack;
++        if (!MekanismTweaks.useUnconvertedSecondaryFuel || type != RecipeType.INFUSING || input == null || stack == null) return stack;
++        InfuseObject fuel = storage.type == null ? InfuseRegistry.getObject(stack) : null;
++        if (storage.type == null && fuel == null) return stack;
+@@ -29 +29 @@
+-        return recipe == null ? stack : use(stack, storage, recipe.getInput().infuse, recipe.getInput().infuse.getAmount());
++        return recipe == null ? stack : use(stack, storage, recipe.getInput().infuse, recipe.getInput().infuse.amount);
+@@ -58 +58 @@
+-        int items = (int) Math.min(stack.getCount(), ((long) needed - tank.getStored() + perItem.amount - 1) / perItem.amount);
++        int items = (int) Math.min(stack.stackSize, ((long) needed - tank.getStored() + perItem.amount - 1) / perItem.amount);
+@@ -59,4 +59,4 @@
+         add(tank, new GasStack(perItem.getGas(), items * perItem.amount));
+-        stack.shrink(items);
+-        return stack.isEmpty() ? ItemStack.EMPTY : stack;
++        stack.stackSize -= items;
++        return stack.stackSize == 0 ? null : stack;
+     }
+@@ -72,3 +72,2 @@
+-        if (stack == null || stack.isEmpty()) return stack;
+-        InfuseObject perItem = MekanismTweaks.useUnconvertedSecondaryFuel ? InfuseRegistry.getObject(stack) : null;
+-        if (perItem == null || storage.getAmount() >= needed || storage.getType() != null && storage.getType() != perItem.type) return stack;
++        InfuseObject perItem = MekanismTweaks.useUnconvertedSecondaryFuel && stack != null ? InfuseRegistry.getObject(stack) : null;
++        if (perItem == null || storage.amount >= needed || storage.type != null && storage.type != perItem.type) return stack;
+@@ -76,4 +75,5 @@
+-        int items = Math.min(stack.getCount(), (needed - storage.getAmount() + perItem.stored - 1) / perItem.stored);
+-        storage.increase(new InfuseStorage(perItem.type, items * perItem.stored));
+-        stack.shrink(items);
+-        return stack.isEmpty() ? ItemStack.EMPTY : stack;
++        int items = Math.min(stack.stackSize, (needed - storage.amount + perItem.stored - 1) / perItem.stored);
++        storage.type = perItem.type;
++        storage.amount += items * perItem.stored;
++        stack.stackSize -= items;
++        return stack.stackSize == 0 ? null : stack;

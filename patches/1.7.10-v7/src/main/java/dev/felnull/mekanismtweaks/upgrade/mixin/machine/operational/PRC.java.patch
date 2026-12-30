@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/PRC.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/PRC.java
+@@ -5 +5 @@
+-import mekanism.common.base.IUpgradeTile;
++import mekanism.common.IUpgradeManagement;
+@@ -21 +21 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityPRC;operate(Lmekanism/common/recipe/machines/PressurizedRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityPRC;operate()V"))
+@@ -36,2 +36,2 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/base/IUpgradeTile;D)D"))
+-    private double correctEnergyPerTick(IUpgradeTile mgmt, double def) {
++    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
++    private double correctEnergyPerTick(IUpgradeManagement mgmt, double def) {

@@ -1,0 +1,181 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -3 +3 @@
+-import cofh.core.init.CoreEnchantments;
++import cofh.core.enchantment.CoFHEnchantment;
+@@ -6,2 +6,3 @@
+ import dev.felnull.mekanismtweaks.module.IModularGear;
++import ganymedes01.etfuturum.ModEnchantments;
+ import mekanism.api.EnumColor;
+@@ -13,3 +14 @@
+-import mekanism.common.MekanismFluids;
+-import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
+-import mekanism.common.block.states.BlockStateMachine.MachineType;
++import mekanism.common.block.BlockMachine.MachineType;
+@@ -16,2 +15,3 @@
+ import mekanism.common.item.*;
++import mekanism.common.multipart.ItemPartTransmitter;
+ import mekanism.generators.common.GeneratorsItems;
+@@ -24,3 +24,5 @@
+ import net.minecraft.entity.Entity;
++import net.minecraft.entity.EntityLivingBase;
+ import net.minecraft.entity.EnumCreatureAttribute;
++import net.minecraft.entity.player.EntityPlayer;
+ import net.minecraft.entity.projectile.EntityArrow;
+@@ -27 +28,0 @@
+-import net.minecraft.init.Enchantments;
+@@ -35,2 +36 @@
+-import net.minecraftforge.fluids.capability.CapabilityFluidHandler;
+-import net.minecraftforge.fluids.capability.IFluidHandlerItem;
++import net.minecraftforge.fluids.IFluidContainerItem;
+@@ -39,2 +39,3 @@
+ import java.util.concurrent.ThreadLocalRandom;
++import java.util.function.Consumer;
+ import java.util.function.Supplier;
+@@ -47,2 +48,2 @@
+-        static final ItemStack AXE = new ItemStack(Items.DIAMOND_AXE);
+-        static final ItemStack SWORD = new ItemStack(Items.DIAMOND_SWORD);
++        static final ItemStack AXE = new ItemStack(Items.diamond_axe);
++        static final ItemStack SWORD = new ItemStack(Items.diamond_sword);
+@@ -65,3 +66,3 @@
+-    /** Enchantments the enchanting table may offer, unless treasure, as Mending, which it never offers: what Item.canApplyAtEnchantingTable answers, also asked for the anvil through Enchantment.canApply. */
+-    public static boolean canApplyPrimaryOrTreasure(boolean original, ItemStack stack, Enchantment enchantment) {
+-        if (isPaxel(stack)) return original || MekanismTweaks.allowAxeEnchantPaxel && enchantment.canApplyAtEnchantingTable(Reference.AXE); // As an axe at the enchanting table; canApplySecondary adds the anvil's.
++    /** What Enchantment.canApply answers, which Forge's Enchantment.canApplyAtEnchantingTable also asks for the enchanting table. */
++    public static boolean canApply(boolean original, ItemStack stack, Enchantment enchantment) {
++        if (isPaxel(stack)) return original || MekanismTweaks.allowAxeEnchantPaxel && enchantment.canApply(Reference.AXE); // As an axe, also at the enchanting table, which Forge asks through canApply.
+@@ -69 +70 @@
+-        if (MixinPlugin.cofh && enchantment == CoreEnchantments.holding) return canHold(stack); // CoFH Core's class only once it is there.
++        if (MixinPlugin.cofh && enchantment == CoFHEnchantment.holding) return canHold(stack); // CoFH Core's class only once it is there.
+@@ -71,4 +72,4 @@
+-        if (enchantment.type == EnumEnchantmentType.ALL) return true;
+-        if (enchantment == Enchantments.UNBREAKING) return canNegateDamage(stack);
+-        if (enchantment == Enchantments.MENDING) return canRecharge(stack);
+-        if (enchantment == Enchantments.INFINITY) return allowInfinity(item);
++        if (enchantment.type == EnumEnchantmentType.all) return true;
++        if (enchantment == Enchantment.unbreaking) return canNegateDamage(stack);
++        if (MixinPlugin.etfuturum && enchantment == ModEnchantments.mending) return canRecharge(stack); // Et Futurum Requiem's class only once it is there.
++        if (enchantment == Enchantment.infinity) return allowInfinity(item);
+@@ -77,3 +78,3 @@
+-            if (enchantment == Enchantments.EFFICIENCY) return MekanismTweaks.enableEfficiencyAtomicDisassembler;
+-            if (swordEnchantAtomicDisassembler(enchantment) && enchantment.canApplyAtEnchantingTable(Reference.SWORD)) return true; // As a sword at the enchanting table; canApplySecondary adds the anvil's.
+-            return enchantment.type == EnumEnchantmentType.DIGGER;
++            if (enchantment == Enchantment.efficiency) return MekanismTweaks.enableEfficiencyAtomicDisassembler;
++            if (swordEnchantAtomicDisassembler(enchantment) && enchantment.canApply(Reference.SWORD)) return true; // As a sword, also at the enchanting table, which Forge asks through canApply.
++            return enchantment.type == EnumEnchantmentType.digger;
+@@ -82,7 +82,0 @@
+-    }
+-
+-    /** Enchantments only the anvil applies, which Enchantment.canApply adds on top: the Paxel and the Atomic Disassembler take there what an axe and a sword take there, as Sharpness on an axe. */
+-    public static boolean canApplySecondary(ItemStack stack, Enchantment enchantment) {
+-        if (isPaxel(stack)) return MekanismTweaks.allowAxeEnchantPaxel && enchantment.canApply(Reference.AXE);
+-        Item item = stack.getItem();
+-        return takesDisassemblerEnchant(item) && swordEnchantAtomicDisassembler(enchantment) && enchantment.canApply(Reference.SWORD);
+@@ -96 +90 @@
+-    // A sword's enchantment the Atomic Disassembler may take: not Sweeping Edge, as it sweeps only with a sword, and Sharpness and the like only while their effect is enabled.
++    // A sword's enchantment the Atomic Disassembler may take: Sharpness and the like only while their effect is enabled.
+@@ -98 +92 @@
+-        return MekanismTweaks.allowSwordEnchantAtomicDisassembler && enchantment != Enchantments.SWEEPING && (!(enchantment instanceof EnchantmentDamage) || MekanismTweaks.enableDamageAtomicDisassembler);
++        return MekanismTweaks.allowSwordEnchantAtomicDisassembler && (!(enchantment instanceof EnchantmentDamage) || MekanismTweaks.enableDamageAtomicDisassembler);
+@@ -103,2 +97,2 @@
+-        if (item instanceof ItemElectricBow || item instanceof ItemFlamethrower) return type == EnumEnchantmentType.BOW;
+-        return takesDisassemblerEnchant(item) && (type == EnumEnchantmentType.DIGGER || type == EnumEnchantmentType.WEAPON && MekanismTweaks.allowSwordEnchantAtomicDisassembler);
++        if (item instanceof ItemElectricBow || item instanceof ItemFlamethrower) return type == EnumEnchantmentType.bow;
++        return takesDisassemblerEnchant(item) && (type == EnumEnchantmentType.digger || type == EnumEnchantmentType.weapon && MekanismTweaks.allowSwordEnchantAtomicDisassembler);
+@@ -132 +126 @@
+-        int level = EnchantmentHelper.getEnchantmentLevel(Enchantments.UNBREAKING, stack);
++        int level = EnchantmentHelper.getEnchantmentLevel(Enchantment.unbreaking.effectId, stack);
+@@ -161 +155 @@
+-        return (isHohlraum(stack.getItem()) ? MekanismTweaks.enableInfinityHohlraum : MekanismTweaks.enableInfinityProjectile) && EnchantmentHelper.getEnchantmentLevel(Enchantments.INFINITY, stack) > 0;
++        return (isHohlraum(stack.getItem()) ? MekanismTweaks.enableInfinityHohlraum : MekanismTweaks.enableInfinityProjectile) && EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
+@@ -172 +166 @@
+-        return (item instanceof IGasItem || fluid(stack) != null) && (MekanismTweaks.allowMendingFluidStorage || !givesFluid(stack));
++        return (item instanceof IGasItem || item instanceof IFluidContainerItem) && (MekanismTweaks.allowMendingFluidStorage || !givesFluid(stack));
+@@ -204 +198,2 @@
+-        if (item.canReceiveGas(stack, MekanismFluids.Hydrogen)) return MekanismFluids.Hydrogen;
++        Gas hydrogen = GasRegistry.getGas("hydrogen");
++        if (item.canReceiveGas(stack, hydrogen)) return hydrogen;
+@@ -209,2 +204,8 @@
+-    private static IFluidHandlerItem fluid(ItemStack stack) {
+-        return stack.getCapability(CapabilityFluidHandler.FLUID_HANDLER_ITEM_CAPABILITY, null);
++    /** Recharges the held item and the armor with Et Futurum Requiem's Mending in its order, and leaves the rest of the experience to the player. */
++    public static int rechargeEquipment(EntityPlayer player, int xp) {
++        if (ModEnchantments.mending == null) return xp; // Disabled in Et Futurum Requiem's config.
++        for (int slot = 0; slot <= 4 && xp > 0; slot++) {
++            ItemStack stack = player.getEquipmentInSlot(slot);
++            if (stack != null && canRecharge(stack) && EnchantmentHelper.getEnchantmentLevel(ModEnchantments.mending.effectId, stack) > 0) xp -= (int) recharge(stack, xp); // Rounded down as vanilla 1.12.2, so a last partial XP is free.
++        }
++        return xp;
+@@ -227,3 +228,3 @@
+-            IFluidHandlerItem fluid = fluid(stack);
+-            FluidStack contents = fluid == null ? null : fluid.drain(Integer.MAX_VALUE, false);
+-            return contents == null ? 0 : fluid.fill(new FluidStack(contents, budget), true) / perXp;
++            IFluidContainerItem fluid = item instanceof IFluidContainerItem ? (IFluidContainerItem) item : null;
++            FluidStack contents = fluid == null ? null : fluid.getFluid(stack);
++            return contents == null ? 0 : fluid.fill(stack, new FluidStack(contents, budget), true) / perXp;
+@@ -278 +279 @@
+-                || item instanceof ItemBlockBasic && (BasicBlockType.get(stack) == BasicBlockType.INDUCTION_CELL || BasicBlockType.get(stack) == BasicBlockType.INDUCTION_PROVIDER);
++                || Holding.isPlacedTile(stack);
+@@ -283 +284 @@
+-        return item instanceof ItemBlockTransmitter;
++        return item instanceof ItemPartTransmitter;
+@@ -318 +319 @@
+-        return MixinPlugin.cofh ? EnchantmentHelper.getEnchantmentLevel(CoreEnchantments.holding, stack) : 0;
++        return MixinPlugin.cofh ? EnchantmentHelper.getEnchantmentLevel(CoFHEnchantment.holding.effectId, stack) : 0;
+@@ -364 +365 @@
+-        ItemStack sword = new ItemStack(Items.DIAMOND_SWORD);
++        ItemStack sword = new ItemStack(Items.diamond_sword);
+@@ -381,2 +382,2 @@
+-        for (Map.Entry<Enchantment, Integer> entry : EnchantmentHelper.getEnchantments(stack).entrySet()) {
+-            Enchantment enchantment = entry.getKey();
++        for (Map.Entry<Integer, Integer> entry : ((Map<Integer, Integer>) EnchantmentHelper.getEnchantments(stack)).entrySet()) {
++            Enchantment enchantment = Enchantment.enchantmentsList[entry.getKey()];
+@@ -406 +407 @@
+-        int power = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER, bow);
++        int power = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, bow);
+@@ -408 +409 @@
+-        int punch = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH, bow);
++        int punch = EnchantmentHelper.getEnchantmentLevel(Enchantment.punch.effectId, bow);
+@@ -410 +411 @@
+-        int flame = EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAME, bow) + extraFlame;
++        int flame = EnchantmentHelper.getEnchantmentLevel(Enchantment.flame.effectId, bow) + extraFlame;
+@@ -428 +429,5 @@
+-    public static final String VOLLEY = "MekanismTweaksVolley"; // Flames fired together hit through each other's invulnerability.
++    public static final String VOLLEY = "MekanismTweaksVolley"; // A target is hit by every flame of a Flamethrower volley, despite invulnerability.
++
++    public static int multishot(ItemStack stack) {
++        return MixinPlugin.cofh && MekanismTweaks.enableMultishot ? EnchantmentHelper.getEnchantmentLevel(CoFHEnchantment.multishot.effectId, stack) : 0; // CoFH Core's class only once it is there.
++    }
+@@ -435,2 +440,21 @@
+-    public static void setVolley(Entity flame, long volley) {
+-        flame.getEntityData().setLong(VOLLEY, volley);
++    public static void setVolley(Entity projectile, long volley) {
++        projectile.getEntityData().setLong(VOLLEY, volley);
++    }
++
++    /** Multishot's extra arrows, spread by the arrow's own inaccuracy; CoFH Core 3.1.4 makes them only for its own bows. */
++    public static void multishotArrows(World world, EntityPlayer player, ItemStack bow, EntityArrow arrow, float charge, int extraFlame, Consumer<EntityArrow> spawn) {
++        int multishot = multishot(bow);
++        for (int shot = 0; shot < multishot; shot++) {
++            EntityArrow extra = new EntityArrow(world, player, charge * 2.0F);
++            extra.setIsCritical(arrow.getIsCritical());
++            extra.canBePickedUp = 0;
++            enchantArrow(extra, bow, extraFlame);
++            spawn.accept(extra);
++        }
++    }
++
++    /** An arrow hits through invulnerability while its shooter holds an Electric Bow with Multishot, as with any weapon in CoFH Core 4 on 1.12.2; CoFH Core 3.1.4 lets none through, which stays so for other bows. */
++    public static void ignoreMultishotInvulnerability(EntityArrow arrow, Entity target) {
++        if (!(arrow.shootingEntity instanceof EntityLivingBase)) return;
++        ItemStack held = ((EntityLivingBase) arrow.shootingEntity).getHeldItem();
++        if (held != null && held.getItem() instanceof ItemElectricBow && multishot(held) > 0) target.hurtResistantTime = 0;
+@@ -461 +485 @@
+-        addFlame(arrow, EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAME, bow));
++        addFlame(arrow, EnchantmentHelper.getEnchantmentLevel(Enchantment.flame.effectId, bow));
+@@ -481 +505 @@
+-        return MekanismTweaks.enableEfficiencyAtomicDisassembler ? efficiencyMultiplier(EnchantmentHelper.getEnchantmentLevel(Enchantments.EFFICIENCY, stack)) : 1;
++        return MekanismTweaks.enableEfficiencyAtomicDisassembler ? efficiencyMultiplier(EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, stack)) : 1;
+@@ -490 +514 @@
+-        int level = EnchantmentHelper.getEnchantmentLevel(Enchantments.EFFICIENCY, stack);
++        int level = EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, stack);

@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
+@@ -9 +8,0 @@
+-import mekanism.common.tile.TileEntitySolarNeutronActivator;
+@@ -13 +12 @@
+-@Mixin(value = {TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityRotaryCondensentrator.class, TileEntitySolarNeutronActivator.class}, remap = false)
++@Mixin(value = {TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityRotaryCondensentrator.class}, remap = false)

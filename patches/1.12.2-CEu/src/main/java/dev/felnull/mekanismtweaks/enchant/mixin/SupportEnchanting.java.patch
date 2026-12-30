@@ -1,0 +1,42 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
+@@ -5,2 +5,5 @@
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import mekanism.common.item.ItemAtomicDisassembler;
++import mekanism.common.item.ItemMekaFishingRod;
++import mekanism.common.item.ItemMekaTool;
+ import net.minecraft.enchantment.Enchantment;
+@@ -42 +45,33 @@
+ }
++
++/** The same for the items that override them to refuse enchanting. */
++@Mixin({ItemAtomicDisassembler.class, ItemMekaTool.class, ItemMekaFishingRod.class})
++class SupportEnchantingOverridden {
++
++    @ModifyReturnValue(method = "isEnchantable", at = @At("RETURN"))
++    private boolean enchantable(boolean original, ItemStack stack) {
++        return original || EnchantmentEffect.supportsEnchanting(stack);
++    }
++
++    @ModifyReturnValue(method = "isBookEnchantable", at = @At("RETURN"), remap = false)
++    private boolean bookEnchantable(boolean original, ItemStack stack, ItemStack book) {
++        return EnchantmentEffect.supportsEnchanting(stack) ? MekanismTweaks.bookEnchantable : original;
++    }
++
++    @ModifyReturnValue(method = "canApplyAtEnchantingTable", at = @At("RETURN"), remap = false)
++    private boolean compatibleEnchantments(boolean original, ItemStack stack, Enchantment enchantment) {
++        return EnchantmentEffect.canApplyPrimaryOrTreasure(original, stack, enchantment);
++    }
++
++}
++
++/** The Meka Fishing Rod also refuses with the enchantability without the stack. */
++@Mixin(ItemMekaFishingRod.class)
++class SupportEnchantingOverriddenEnchantability {
++
++    @ModifyReturnValue(method = "getItemEnchantability()I", at = @At("RETURN"))
++    private int enchantabilityOfItem(int original) {
++        return EnchantmentEffect.supportsEnchanting((Item) (Object) this) ? MekanismTweaks.enchantability : original;
++    }
++
++}

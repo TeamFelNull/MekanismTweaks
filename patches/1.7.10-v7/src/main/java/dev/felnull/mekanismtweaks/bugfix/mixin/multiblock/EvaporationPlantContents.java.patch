@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/EvaporationPlantContents.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/EvaporationPlantContents.java
+@@ -11,2 +11,2 @@
+-import mekanism.common.tile.TileEntitySolarEvaporationBlock;
+-import mekanism.common.tile.TileEntitySolarEvaporationController;
++import mekanism.common.tile.TileEntitySalinationController;
++import mekanism.common.tile.TileEntitySalinationTank;
+@@ -29,2 +29,2 @@
+-@Mixin(value = TileEntitySolarEvaporationController.class, remap = false, priority = 1100)
+-public abstract class EvaporationPlantContents extends TileEntitySolarEvaporationBlock implements OpenTower.Sized {
++@Mixin(value = TileEntitySalinationController.class, remap = false, priority = 1100)
++public abstract class EvaporationPlantContents extends TileEntitySalinationTank implements OpenTower.Sized {
+@@ -32,2 +32,2 @@
+-    @Shadow public FluidTank inputTank, outputTank;
+-    @Shadow public Set<TileEntitySolarEvaporationBlock> tankParts;
++    @Shadow public FluidTank waterTank, brineTank;
++    @Shadow public Set<TileEntitySalinationTank> tankParts;
+@@ -38 +38 @@
+-    @Shadow public abstract int getMaxFluid();
++    @Shadow public abstract int getMaxWater();
+@@ -63 +63 @@
+-        outputTank.setCapacity(MultiblockHolding.multiply(TileEntitySolarEvaporationController.MAX_OUTPUT, nin$floors() * Holding.factor(this, MekanismTweaks.allowHoldingSalinationController)));
++        brineTank.setCapacity(MultiblockHolding.multiply(TileEntitySalinationController.MAX_BRINE, nin$floors() * Holding.factor(this, MekanismTweaks.allowHoldingSalinationController)));
+@@ -76 +76 @@
+-    @ModifyReturnValue(method = "getMaxFluid", at = @At("RETURN"))
++    @ModifyReturnValue(method = "getMaxWater", at = @At("RETURN"))
+@@ -81 +81 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationController;getTemperature()F"))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySalinationController;getTemperature()F"))
+@@ -86 +86 @@
+-    @ModifyConstant(method = "updateTemperature", constant = {@Constant(floatValue = 10000), @Constant(floatValue = 160000)})
++    @ModifyConstant(method = "updateTemperature", constant = @Constant(floatValue = 10000))
+@@ -91 +91 @@
+-    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
++    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySalinationTank;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
+@@ -98 +98 @@
+-    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
++    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySalinationTank;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
+@@ -109 +109 @@
+-        inputTank.setCapacity(getMaxFluid());
++        waterTank.setCapacity(getMaxWater());

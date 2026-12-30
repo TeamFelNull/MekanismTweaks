@@ -1,0 +1,100 @@
+package dev.felnull.mekanismtweaks.upgrade.mixin.machine;
+
+import dev.felnull.mekanismtweaks.MekanismTweaks;
+import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+import dev.felnull.mekanismtweaks.upgrade.Temp;
+import mekanism.common.ILogisticalTransporter;
+import mekanism.common.tile.TileEntityDigitalMiner;
+import mekanism.common.tile.component.TileComponentUpgrade;
+import mekanism.common.transporter.TransporterManager;
+import mekanism.common.util.InventoryUtils;
+import mekanism.common.util.TransporterUtils;
+import net.minecraft.inventory.IInventory;
+import net.minecraft.item.ItemStack;
+import net.minecraft.tileentity.TileEntity;
+import net.minecraftforge.common.util.ForgeDirection;
+import org.objectweb.asm.Opcodes;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+@Mixin(value = TileEntityDigitalMiner.class, remap = false)
+public abstract class Homoo implements IProgressData {
+
+    @Shadow public abstract void onUpdate();
+
+    @Shadow public abstract int getDelay();
+
+    @Shadow public int delay;
+
+    @Shadow public TileComponentUpgrade upgradeComponent;
+
+    @Shadow public abstract TileComponentUpgrade getComponent();
+
+    @Inject(method = "onUpdate", at = @At("TAIL"))
+    public void handleExcessOperations(CallbackInfo ci) {
+        Temp.injectProgress(this, this::onUpdate);
+    }
+
+    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;add(Ljava/util/List;)V"))
+    private void confirmOperated(CallbackInfo ci) {
+        Temp.hasOperated.set(true);
+    }
+
+    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityDigitalMiner;delay:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+    private void modifyOperatingTicksLater(TileEntityDigitalMiner instance, int value) {
+        Temp.modifyOperatingTicksLater((IProgressData) instance, value);
+    }
+
+    @Inject(method = "getPerTick", at = @At("HEAD"), cancellable = true)
+    private void correctEnergyPerTick(CallbackInfoReturnable<Double> cir) {
+        if (Temp.isInjecting.get()) cir.setReturnValue(0.);
+    }
+
+    @Override
+    public int nin$ticksRequired() {
+        return Temp.limitTicksRequired(getDelay(), MekanismTweaks.maxOperationsDigitalMiner);
+    }
+
+    @Override
+    public int nin$progress() {
+        return Math.max(0, getDelay() - delay);
+    }
+
+    @Override
+    public void nin$setProgress(int operatingTicks) {
+        delay = getDelay() - operatingTicks;
+    }
+
+    @Override
+    public int nin$toProgress(int value) {
+        return getDelay() - value;
+    }
+
+    /** A stack, as Mekanism ejects every 10 ticks. */
+    @Override
+    public boolean nin$ejectOutputs() {
+        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
+        ItemStack top = miner.getTopEject(false, null);
+        TileEntity ejectInv = miner.getEjectInv(), ejectTile = miner.getEjectTile();
+        if (!miner.doEject || top == null || ejectTile == null) return false;
+
+        ItemStack remains;
+        if (ejectInv instanceof IInventory) remains = InventoryUtils.putStackInInventory((IInventory) ejectInv, top, ForgeDirection.getOrientation(miner.facing).getOpposite().ordinal(), false);
+        else if (ejectInv instanceof ILogisticalTransporter) remains = TransporterUtils.insert(ejectTile, (ILogisticalTransporter) ejectInv, top, null, true, 0);
+        else return false;
+        if (!TransporterManager.didEmit(top, remains)) return false;
+        miner.getTopEject(true, remains);
+        return true;
+    }
+
+    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityDigitalMiner;delay:I", opcode = Opcodes.GETFIELD, ordinal = 2))
+    private int operateWithNegativeDelay(TileEntityDigitalMiner instance) {
+        return Math.max(instance.delay, 0);
+    }
+
+}

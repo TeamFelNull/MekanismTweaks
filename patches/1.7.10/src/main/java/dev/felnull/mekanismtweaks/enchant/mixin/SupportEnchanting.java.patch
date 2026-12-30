@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
+@@ -6 +5,0 @@
+-import net.minecraft.enchantment.Enchantment;
+@@ -15 +14,2 @@
+-    @ModifyReturnValue(method = "isEnchantable", at = @At("RETURN"))
++    // The enchanting table takes what Item.isItemTool says is a tool (ItemStack.isItemEnchantable), and the enchantments it offers are the ones that can be applied (SupportEnchantment).
++    @ModifyReturnValue(method = "isItemTool", at = @At("RETURN"))
+@@ -37,5 +36,0 @@
+-    @ModifyReturnValue(method = "canApplyAtEnchantingTable", at = @At("RETURN"), remap = false)
+-    private boolean compatibleEnchantments(boolean original, ItemStack stack, Enchantment enchantment) {
+-        return EnchantmentEffect.canApplyPrimaryOrTreasure(original, stack, enchantment);
+-    }
+-

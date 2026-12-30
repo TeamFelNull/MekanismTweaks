@@ -1,0 +1,65 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/SanitizeEnergyStorage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/SanitizeEnergyStorage.java
+@@ -9,2 +8,0 @@
+-import mekanism.common.content.matrix.MatrixUpdateProtocol;
+-import mekanism.common.item.ItemBlockBasic;
+@@ -15 +12,0 @@
+-import mekanism.common.tile.TileEntityInductionCell;
+@@ -31,7 +28,7 @@
+ abstract class SanitizeEnergyStorageCube {
+ 
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;maxEnergy:D"))
+-    private double sanitizeCapacity(double maxEnergy) {
+-        return EnergyStorage.sanitize(maxEnergy);
++    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;MAX_ELECTRICITY:D"))
++    private double sanitizeCapacity(double MAX_ELECTRICITY) {
++        return EnergyStorage.sanitize(MAX_ELECTRICITY);
+     }
+ 
+@@ -45,3 +42,3 @@
+-    @ModifyExpressionValue(method = "getSubBlocks", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;maxEnergy:D", remap = false), remap = true)
+-    private double sanitizeCapacity(double maxEnergy) {
+-        return EnergyStorage.sanitize(maxEnergy);
++    @ModifyExpressionValue(method = "getSubBlocks", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;MAX_ELECTRICITY:D", remap = false), remap = true)
++    private double sanitizeCapacity(double MAX_ELECTRICITY) {
++        return EnergyStorage.sanitize(MAX_ELECTRICITY);
+@@ -55,3 +52,3 @@
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;maxEnergy:D"))
+-    private double sanitizeCapacity(double maxEnergy) {
+-        return EnergyStorage.sanitize(maxEnergy);
++    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;MAX_ELECTRICITY:D"))
++    private double sanitizeCapacity(double MAX_ELECTRICITY) {
++        return EnergyStorage.sanitize(MAX_ELECTRICITY);
+@@ -60,3 +57,3 @@
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;output:D"))
+-    private double sanitizeOutput(double output) {
+-        return EnergyStorage.sanitize(output);
++    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;OUTPUT:D"))
++    private double sanitizeOutput(double OUTPUT) {
++        return EnergyStorage.sanitize(OUTPUT);
+@@ -66,25 +62,0 @@
+-
+-@Mixin(value = {MatrixUpdateProtocol.class, ItemBlockBasic.class}, remap = false)
+-abstract class SanitizeEnergyStorageMatrix {
+-
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D"))
+-    private double sanitizeCapacity(double maxEnergy) {
+-        return EnergyStorage.sanitize(maxEnergy);
+-    }
+-
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionProviderTier;output:D"))
+-    private double sanitizeOutput(double output) {
+-        return EnergyStorage.sanitize(output);
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntityInductionCell.class, remap = false)
+-abstract class SanitizeEnergyStorageCell {
+-
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D"))
+-    private double sanitizeCapacity(double maxEnergy) {
+-        return EnergyStorage.sanitize(maxEnergy);
+-    }
+-
+-}

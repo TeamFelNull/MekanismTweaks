@@ -1,0 +1,132 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
+@@ -3,2 +3,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import mekanism.api.fluid.IExtendedFluidTank;
+ import mekanism.api.gas.GasStack;
+@@ -5,2 +6,2 @@
+-import mekanism.api.gas.GasTank;
+-import mekanism.api.gas.IGasItem;
++import mekanism.api.gas.IExtendedGasTank;
++import mekanism.api.gas.IGasHandler;
+@@ -10,4 +11,2 @@
+-import mekanism.common.base.IFactory.RecipeType;
+-import mekanism.common.recipe.RecipeHandler;
+-import mekanism.common.recipe.inputs.InfusionInput;
+-import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
++import mekanism.common.inventory.slot.gas.GasInventorySlot;
++import mekanism.common.recipe.GasConversionHandler;
+@@ -15,2 +14,3 @@
+-
+-import javax.annotation.Nullable;
++import net.minecraftforge.fluids.FluidStack;
++import net.minecraftforge.fluids.FluidUtil;
++import net.minecraftforge.fluids.capability.IFluidHandlerItem;
+@@ -23,11 +23,4 @@
+-    public static ItemStack use(ItemStack stack, RecipeType type, InfuseStorage storage, ItemStack input) {
+-        if (!MekanismTweaks.useUnconvertedSecondaryFuel || type != RecipeType.INFUSING || input.isEmpty() || stack.isEmpty()) return stack;
+-        InfuseObject fuel = storage.getType() == null ? InfuseRegistry.getObject(stack) : null;
+-        if (storage.getType() == null && fuel == null) return stack;
+-        InfusionInput key = fuel == null ? new InfusionInput(storage, input) : new InfusionInput(fuel.type, fuel.stored, input);
+-        MetallurgicInfuserRecipe recipe = RecipeHandler.getMetallurgicInfuserRecipe(key);
+-        return recipe == null ? stack : use(stack, storage, recipe.getInput().infuse, recipe.getInput().infuse.getAmount());
+-    }
+-
+-    public static ItemStack use(ItemStack stack, Object storage, Object ingredient, int needed) {
+-        if (storage instanceof GasTank) return gas((GasTank) storage, needed, stack, (GasStack) ingredient);
++    public static ItemStack use(ItemStack stack, Object storage, Object ingredient, long needed) {
++        if (storage instanceof IExtendedGasTank) return gas((IExtendedGasTank) storage, needed, stack);
++        if (storage instanceof IExtendedFluidTank && ingredient instanceof FluidStack)
++            return fluid((IExtendedFluidTank) storage, (FluidStack) ingredient, needed, stack);
+@@ -39,2 +32,2 @@
+-     * Puts gas from the slot into the tank, beyond its capacity if need be, until it holds what the machine uses this tick: from a gas item's contents,
+-     * as often as its rate allows, or by converting items. [perItem] is the gas the machine takes from the item, or null when it takes none now.
++     * Puts gas from the slot into the tank, beyond its capacity if need be, until it holds what the machine uses: from a gas container's contents,
++     * as often as its rate allows, or by converting items.
+@@ -42,2 +35,3 @@
+-    private static ItemStack gas(GasTank tank, int needed, ItemStack stack, @Nullable GasStack perItem) {
+-        if (stack == null || !MekanismTweaks.useUnconvertedSecondaryFuel || tank.getStored() >= needed) return stack;
++    private static ItemStack gas(IExtendedGasTank tank, long needed, ItemStack stack) {
++        needed = Math.min(needed, Integer.MAX_VALUE);
++        if (!MekanismTweaks.useUnconvertedSecondaryFuel || tank.getStored() >= needed || stack.isEmpty()) return stack;
+@@ -45,4 +39,5 @@
+-        if (stack.getItem() instanceof IGasItem) {
+-            IGasItem item = (IGasItem) stack.getItem();
+-            GasStack contents = item.getGas(stack);
+-            if (contents == null || perItem == null && tank.getGasType() != contents.getGas()) return stack; // A full tank takes nothing now, but the same gas.
++        ItemStack container = stack.getCount() == 1 ? stack.copy() : ItemStack.EMPTY;
++        IGasHandler contents = GasInventorySlot.getCapability(container);
++        if (contents != null) {
++            GasStack gas = contents.drawGas(null, Integer.MAX_VALUE, false);
++            if (gas == null || !tank.canReceiveType(gas.getGas())) return stack;
+@@ -50,3 +45,3 @@
+-                GasStack removed = item.removeGas(stack, needed - tank.getStored());
+-                if (removed == null || removed.amount <= 0) return stack;
+-                add(tank, removed);
++                GasStack drawn = contents.drawGas(null, (int) Math.min(Integer.MAX_VALUE, needed - tank.getStored()), true);
++                if (drawn == null || drawn.amount <= 0) return container;
++                add(tank, drawn);
+@@ -54 +49 @@
+-            return stack;
++            return container;
+@@ -55,2 +50,3 @@
+         }
++        GasStack perItem = GasConversionHandler.getConversionGas(stack, tank::canReceiveType);
+         if (perItem == null) return stack;
+@@ -58,2 +54,31 @@
+-        int items = (int) Math.min(stack.getCount(), ((long) needed - tank.getStored() + perItem.amount - 1) / perItem.amount);
+-        add(tank, new GasStack(perItem.getGas(), items * perItem.amount));
++        int items = (int) Math.min(stack.getCount(), (needed - tank.getStored() + perItem.amount - 1) / perItem.amount);
++        add(tank, perItem.withAmount((int) Math.min(Integer.MAX_VALUE, (long) items * perItem.amount)));
++        stack.shrink(items);
++        return stack.isEmpty() ? ItemStack.EMPTY : stack;
++    }
++
++    private static ItemStack fluid(IExtendedFluidTank tank, FluidStack ingredient, long needed, ItemStack stack) {
++        needed = Math.min(needed, Integer.MAX_VALUE);
++        int stored = tank.getFluidAmount();
++        if (!MekanismTweaks.useUnconvertedSecondaryFuel || stored >= needed || stack.getCount() != 1 || !tank.isFluidValid(ingredient)) return stack;
++        FluidStack present = tank.getFluid();
++        if (present != null && !present.isFluidEqual(ingredient)) return stack;
++        IFluidHandlerItem contents = FluidUtil.getFluidHandler(stack.copy());
++        if (contents == null) return stack;
++        while (stored < needed) {
++            FluidStack drawn = contents.drain(new FluidStack(ingredient, (int) (needed - stored)), true);
++            if (drawn == null || drawn.amount <= 0) break;
++            stored = (int) Math.min(Integer.MAX_VALUE, (long) stored + drawn.amount);
++            tank.setStackUnchecked(new FluidStack(ingredient, stored));
++        }
++        return contents.getContainer();
++    }
++
++    /** Converts items in the slot into the infuse storage until it holds what the machine uses. */
++    private static ItemStack infuse(InfuseStorage storage, long needed, ItemStack stack) {
++        if (!MekanismTweaks.useUnconvertedSecondaryFuel || storage.getAmount() >= needed || stack.isEmpty()) return stack;
++        InfuseObject perItem = InfuseRegistry.getObject(stack);
++        if (perItem == null || perItem.stored <= 0 || !storage.canReceive(perItem)) return stack;
++
++        int items = (int) Math.min(stack.getCount(), (needed - storage.getAmount() + perItem.stored - 1) / perItem.stored);
++        storage.increase(perItem, items);
+@@ -65,3 +90,2 @@
+-    private static void add(GasTank tank, GasStack gas) {
+-        int received = tank.receive(gas, true);
+-        if (received < gas.amount) tank.getGas().amount += gas.amount - received;
++    private static void add(IExtendedGasTank tank, GasStack gas) {
++        tank.setStackUnchecked(gas.copy().withAmount((int) Math.min(Integer.MAX_VALUE, (long) tank.getStored() + gas.amount)));
+@@ -70,5 +94,2 @@
+-    /** Converts items in the slot into the infuse storage until it holds what an operation uses. */
+-    private static ItemStack infuse(InfuseStorage storage, int needed, ItemStack stack) {
+-        if (stack == null || stack.isEmpty()) return stack;
+-        InfuseObject perItem = MekanismTweaks.useUnconvertedSecondaryFuel ? InfuseRegistry.getObject(stack) : null;
+-        if (perItem == null || storage.getAmount() >= needed || storage.getType() != null && storage.getType() != perItem.type) return stack;
++    /** A machine with secondary fuel or infuse converted from the items in its slot. */
++    public interface Machine {
+@@ -76,4 +97,4 @@
+-        int items = Math.min(stack.getCount(), (needed - storage.getAmount() + perItem.stored - 1) / perItem.stored);
+-        storage.increase(new InfuseStorage(perItem.type, items * perItem.stored));
+-        stack.shrink(items);
+-        return stack.isEmpty() ? ItemStack.EMPTY : stack;
++        /** Converts items in the slot until the tank holds what the machine uses. */
++        default void nin$useUnconvertedSecondaryFuel(Object ingredient, long needed) {
++        }
++

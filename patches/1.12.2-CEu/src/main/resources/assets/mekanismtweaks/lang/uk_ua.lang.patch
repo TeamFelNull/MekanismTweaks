@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/uk_ua.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/uk_ua.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Налаштування відображення
++mekanismtweaks.module.fortune_level=Рівень вдачі
++mekanismtweaks.module.luck_level=Рівень рибальської вдачі
++mekanismtweaks.module.frosting_radius=Радіус заморожування
++mekanismtweaks.module.counter_damage=Шкода контратаки
++mekanismtweaks.module.attack_players=Атакувати гравців
++mekanismtweaks.module.attack_hostile=Атакувати ворожих мобів
++mekanismtweaks.module.attack_neutral=Атакувати нейтральних мобів
++mekanismtweaks.module.attack_friendly=Атакувати дружніх мобів
++mekanismtweaks.module.attack_other=Атакувати інших мобів
++mekanismtweaks.module.attack_nonliving=Атакувати інші сутності
++mekanismtweaks.module.attack_delay=Інтервал атаки

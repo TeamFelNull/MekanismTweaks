@@ -1,0 +1,84 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/EnergyCubeTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/EnergyCubeTile.java
+@@ -2,2 +2,3 @@
+ 
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+@@ -8 +9,2 @@
+-import mekanism.api.energy.IStrictEnergyStorage;
++import mekanism.common.capabilities.energy.EnergyCubeEnergyContainer;
++import mekanism.common.inventory.slot.EnergyInventorySlot;
+@@ -9,2 +11,3 @@
+ import mekanism.common.tile.TileEntityEnergyCube;
++import mekanism.common.util.StorageUtils;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -13,2 +16,4 @@
+ 
++import java.util.function.IntSupplier;
++
+ @Mixin(value = TileEntityEnergyCube.class, remap = false)
+@@ -15 +20 @@
+-public class EnergyCubeTile implements Holding.Tile {
++abstract class EnergyCubeTile {
+@@ -17 +22,34 @@
+-    @Unique private int nin$holding;
++    @ModifyExpressionValue(method = "/^lambda\\$new\\$/", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/EnergyCubeTier;getOutput()D"))
++    private double holdingEjection(double original) {
++        return ((TileEntityEnergyCube) (Object) this).getMaxOutput();
++    }
++
++    @ModifyExpressionValue(method = "getEnergyContainer(Lmekanism/api/IContentsListener;)Lmekanism/common/capabilities/energy/EnergyCubeEnergyContainer;", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/energy/EnergyCubeEnergyContainer;create(Ljava/util/function/Supplier;Ljava/util/function/DoubleSupplier;Ljava/util/function/DoubleConsumer;Lmekanism/api/IContentsListener;)Lmekanism/common/capabilities/energy/EnergyCubeEnergyContainer;"))
++    private EnergyCubeEnergyContainer holdingContainer(EnergyCubeEnergyContainer container) {
++        ((Holding.Part) container).nin$setHolding(((Holding.Tile) this)::nin$getHoldingLevel);
++        return container;
++    }
++
++    /** Mekanism moves an item's rate once a tick, so a Holding cube moves that many times over, until one moves nothing. */
++    @WrapOperation(method = "onUpdateServer", at = {@At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/EnergyInventorySlot;drainContainer()V"),
++            @At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/EnergyInventorySlot;fillContainerOrConvert()V")})
++    private void holdingSlot(EnergyInventorySlot instance, Operation<Void> original) {
++        TileEntityEnergyCube cube = (TileEntityEnergyCube) (Object) this;
++        int transfers = EnchantmentEffect.holdingCapacity(1, ((Holding.Tile) this).nin$getHoldingLevel());
++        original.call(instance);
++        for (int i = 1; i < transfers && !instance.isEmpty(); i++) {
++            double stored = cube.getEnergy();
++            double itemEnergy = StorageUtils.getStoredEnergy(instance.getStack());
++            int count = instance.getStack().getCount();
++            original.call(instance);
++            if (cube.getEnergy() == stored && instance.getStack().getCount() == count
++                    && StorageUtils.getStoredEnergy(instance.getStack()) == itemEnergy) break;
++        }
++    }
++
++}
++
++@Mixin(value = EnergyCubeEnergyContainer.class, remap = false)
++class EnergyCubeTileStorage implements Holding.Part {
++
++    @Unique private IntSupplier nin$holding = () -> 0;
+@@ -20,6 +58 @@
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
++    public void nin$setHolding(IntSupplier level) {
+@@ -30,3 +63,3 @@
+     private double holdingCapacity(double original) {
+-        return EnchantmentEffect.holdingCapacity(original, nin$holding);
++        return EnchantmentEffect.holdingCapacity(original, nin$holding.getAsInt());
+     }
+@@ -34,9 +67,3 @@
+-    @ModifyReturnValue(method = "getMaxOutput", at = @At("RETURN"))
+-    private double holdingOutput(double original) {
+-        return EnchantmentEffect.holdingCapacity(original, nin$holding);
+-    }
+-
+-    @WrapOperation(method = "onUpdate", at = {@At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;charge(ILmekanism/api/energy/IStrictEnergyStorage;)V"),
+-            @At(value = "INVOKE", target = "Lmekanism/common/util/ChargeUtils;discharge(ILmekanism/api/energy/IStrictEnergyStorage;)V")})
+-    private void holdingSlot(int slotID, IStrictEnergyStorage storer, Operation<Void> original) {
+-        Holding.atSlotSpeed(nin$holding, () -> original.call(slotID, storer));
++    @ModifyExpressionValue(method = {"getInsertRate", "getExtractRate"}, at = @At(value = "INVOKE", target = "Lmekanism/common/tier/EnergyCubeTier;getOutput()D"))
++    private double holdingRate(double original) {
++        return EnchantmentEffect.holdingCapacity(original, nin$holding.getAsInt());

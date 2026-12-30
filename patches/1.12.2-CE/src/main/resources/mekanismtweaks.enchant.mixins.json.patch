@@ -1,0 +1,44 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -24,2 +24,3 @@
+     "SupportEnchantingArmor",
++    "SupportEnchantingOverriddenEnchantable",
+     "SupportEnchantment",
+@@ -51,2 +52,3 @@
+     "cofh.holding.PlacedMekanismBlock",
++    "cofh.holding.PlacedNuclearPort",
+     "cofh.holding.PlacedReactorBlock",
+@@ -61,2 +63,4 @@
+     "cofh.holding.tile.BoilerContents",
++    "cofh.holding.tile.BoilerCoolantHeat",
++    "cofh.holding.tile.BoilerCoolants",
+     "cofh.holding.tile.BoilerHolding",
+@@ -65,3 +69,8 @@
+     "cofh.holding.tile.DropGenerator",
++    "cofh.holding.tile.DropNuclearPort",
+     "cofh.holding.tile.DynamicTankCapacity",
++    "cofh.holding.tile.DynamicTankChemicalTank",
++    "cofh.holding.tile.DynamicTankChemicals",
++    "cofh.holding.tile.DynamicTankChemicalsForm",
++    "cofh.holding.tile.DynamicTankChemicalsTile",
+     "cofh.holding.tile.DynamicTankContents",
+@@ -68,2 +77,3 @@
+     "cofh.holding.tile.DynamicTankFluid",
++    "cofh.holding.tile.DynamicTankScale",
+     "cofh.holding.tile.EnergyCubeTile",
+@@ -70,2 +80,5 @@
+     "cofh.holding.tile.EvaporationPlantMember",
++    "cofh.holding.tile.FissionReactorContents",
++    "cofh.holding.tile.FissionReactorFactors",
++    "cofh.holding.tile.FissionReactorHolding",
+     "cofh.holding.tile.FluidTankTile",
+@@ -87,2 +100,5 @@
+     "cofh.holding.tile.MultiblockWalls",
++    "cofh.holding.tile.NuclearBlockHolding",
++    "cofh.holding.tile.NuclearBlockTiles",
++    "cofh.holding.tile.NuclearWallTile",
+     "cofh.holding.tile.PersonalChestContainer",
+@@ -126,2 +142,3 @@
+     "cofh.holding.tile.LaserAmplifierGui",
++    "cofh.holding.tile.PersonalBarrelGui",
+     "cofh.holding.tile.PersonalChestGui",

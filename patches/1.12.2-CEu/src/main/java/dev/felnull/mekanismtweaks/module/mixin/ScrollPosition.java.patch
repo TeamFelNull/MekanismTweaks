@@ -1,0 +1,17 @@
+--- /dev/null
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/mixin/ScrollPosition.java
+@@ -0,0 +1,14 @@
++package dev.felnull.mekanismtweaks.module.mixin;
++
++import mekanism.client.gui.element.scroll.GuiScrollableElement;
++import org.spongepowered.asm.mixin.gen.Accessor;
++import org.spongepowered.asm.mixin.Mixin;
++
++@Mixin(value = GuiScrollableElement.class, remap = false)
++public interface ScrollPosition {
++
++    @Accessor("scroll") double nin$scroll();
++
++    @Accessor("scroll") void nin$scroll(double scroll);
++
++}

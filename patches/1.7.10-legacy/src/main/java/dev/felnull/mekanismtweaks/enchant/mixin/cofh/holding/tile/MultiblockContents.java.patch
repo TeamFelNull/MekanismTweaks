@@ -1,0 +1,210 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockContents.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockContents.java
+@@ -9 +8,0 @@
+-import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -11 +9,0 @@
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+@@ -15 +12,0 @@
+-import dev.felnull.mekanismtweaks.misc.TurbineBlades;
+@@ -19 +15,0 @@
+@@ -21,5 +16,0 @@
+-import mekanism.common.content.boiler.BoilerSteamTank;
+-import mekanism.common.content.boiler.BoilerTank;
+-import mekanism.common.content.boiler.BoilerUpdateProtocol;
+-import mekanism.common.content.boiler.BoilerWaterTank;
+-import mekanism.common.content.boiler.SynchronizedBoilerData;
+@@ -31 +21,0 @@
+-import mekanism.common.tile.TileEntityBoilerCasing;
+@@ -34,6 +24,2 @@
+-import mekanism.common.tile.TileEntityPressureDisperser;
+-import mekanism.common.tile.TileEntitySuperheatingElement;
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
+-import mekanism.generators.common.content.turbine.SynchronizedTurbineData;
+-import mekanism.generators.common.content.turbine.TurbineUpdateProtocol;
++import mekanism.common.tile.TileEntitySolarEvaporationBlock;
++import mekanism.common.tile.TileEntitySolarEvaporationController;
+@@ -41,6 +26,0 @@
+-import mekanism.generators.common.tile.turbine.TileEntityElectromagneticCoil;
+-import mekanism.generators.common.tile.turbine.TileEntitySaturatingCondenser;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineRotor;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineVent;
+-import net.minecraft.world.World;
+-import org.objectweb.asm.Opcodes;
+@@ -107 +87 @@
+-@Mixin(value = TileEntityThermalEvaporationBlock.class, remap = false)
++@Mixin(value = TileEntitySolarEvaporationBlock.class, remap = false)
+@@ -110 +90 @@
+-    @Shadow public abstract TileEntityThermalEvaporationController getController();
++    @Shadow public TileEntitySolarEvaporationController master;
+@@ -116,2 +96 @@
+-        TileEntityThermalEvaporationController controller = getController();
+-        if (controller == null) updateController();
++        if (master == null) updateController();
+@@ -119,2 +98,2 @@
+-            controller.updatedThisTick = false;
+-            controller.onNeighborChange(null);
++            master.updatedThisTick = false;
++            master.onNeighborChange(null);
+@@ -137 +116 @@
+-        else for (IFusionReactor reactor : (Object) this instanceof FusionReactorState.Wall ? ((FusionReactorState.Wall) this).nin$getReactors() : Collections.singletonList(getReactor())) reactor.formMultiblock(true);
++        else for (IFusionReactor reactor : (Object) this instanceof FusionReactorState.Wall ? ((FusionReactorState.Wall) this).nin$getReactors() : Collections.singletonList(getReactor())) reactor.formMultiblock();
+@@ -212,158 +190,0 @@
+-
+-@Mixin(value = BoilerUpdateProtocol.class, remap = false)
+-abstract class BoilerHolding extends UpdateProtocol<SynchronizedBoilerData> {
+-
+-    BoilerHolding() {
+-        super(null);
+-    }
+-
+-    @Definition(id = "waterVolume", field = "Lmekanism/common/content/boiler/SynchronizedBoilerData;waterVolume:I")
+-    @Expression("?.waterVolume * ?")
+-    @ModifyExpressionValue(method = "onFormed", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int holdingWater(int capacity) {
+-        return MultiblockHolding.water(structureFound);
+-    }
+-
+-    @Definition(id = "steamVolume", field = "Lmekanism/common/content/boiler/SynchronizedBoilerData;steamVolume:I")
+-    @Expression("?.steamVolume * ?")
+-    @ModifyExpressionValue(method = "onFormed", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int holdingSteam(int capacity) {
+-        return MultiblockHolding.steam(structureFound);
+-    }
+-
+-    /** The dispersers are the floor of the steam's room and the ceiling of the water's. */
+-    @ModifyReturnValue(method = "canForm", at = @At("RETURN"))
+-    private boolean countHolding(boolean formed, SynchronizedBoilerData structure) {
+-        if (!formed) return false;
+-        World world = pointer.getWorldObj();
+-        MultiblockHolding.averageRooms(world, structure, structure.upperRenderLocation.yCoord - 1);
+-        structure.superheatingElements = MultiblockHolding.multiply(MultiblockHolding.count(world, structure.internalLocations, TileEntitySuperheatingElement.class, MekanismTweaks.allowHoldingSteamParts), 1);
+-        return true;
+-    }
+-
+-}
+-
+-/** More water and steam take as much more heat, or the boiler would come to a boil as soon as ever. */
+-@Mixin(value = SynchronizedBoilerData.class, remap = false)
+-abstract class BoilerContents extends SynchronizedData<SynchronizedBoilerData> {
+-
+-    @Definition(id = "temperature", field = "Lmekanism/common/content/boiler/SynchronizedBoilerData;temperature:D")
+-    @Expression("this.temperature - ?")
+-    @ModifyExpressionValue(method = "getHeatAvailable", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double holdingHeat(double temperature) {
+-        return temperature * MultiblockHolding.factor(this, MultiblockHolding.WALLS);
+-    }
+-
+-    @ModifyExpressionValue(method = "applyTemperatureChange", at = @At(value = "FIELD", target = "Lmekanism/common/content/boiler/SynchronizedBoilerData;heatToAbsorb:D", opcode = Opcodes.GETFIELD))
+-    private double warmHolding(double heat) {
+-        return heat / MultiblockHolding.factor(this, MultiblockHolding.WALLS);
+-    }
+-
+-}
+-
+-@Mixin(value = {BoilerWaterTank.class, BoilerSteamTank.class}, remap = false)
+-abstract class BoilerTankCapacity extends BoilerTank {
+-
+-    BoilerTankCapacity() {
+-        super(null);
+-    }
+-
+-    @ModifyReturnValue(method = "getCapacity", at = @At("RETURN"))
+-    private int holdingTank(int capacity) {
+-        SynchronizedBoilerData structure = steamBoiler.structure;
+-        return structure == null ? 0 : (Object) this instanceof BoilerWaterTank ? MultiblockHolding.water(structure) : MultiblockHolding.steam(structure);
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntityBoilerCasing.class, remap = false)
+-abstract class BoilerCapacity extends TileEntityMultiblock<SynchronizedBoilerData> {
+-
+-    BoilerCapacity() {
+-        super(null);
+-    }
+-
+-    @Definition(id = "waterVolume", field = "Lmekanism/common/content/boiler/SynchronizedBoilerData;waterVolume:I")
+-    @Expression("?.waterVolume * ?")
+-    @ModifyExpressionValue(method = "getNetworkedData", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int holdingWater(int capacity) {
+-        return MultiblockHolding.water(structure);
+-    }
+-
+-    @Definition(id = "steamVolume", field = "Lmekanism/common/content/boiler/SynchronizedBoilerData;steamVolume:I")
+-    @Expression("?.steamVolume * ?")
+-    @ModifyExpressionValue(method = {"getNetworkedData", "onUpdate"}, at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private int holdingSteam(int capacity) {
+-        return MultiblockHolding.steam(structure);
+-    }
+-
+-    /** Boiling cools the water by its heat. */
+-    @Definition(id = "getHeatEnthalpy", method = "Lmekanism/common/content/boiler/SynchronizedBoilerData;getHeatEnthalpy()D")
+-    @Expression("? * getHeatEnthalpy()")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double coolHolding(double heat) {
+-        return heat / MultiblockHolding.factor(structure, MultiblockHolding.WALLS);
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TurbineUpdateProtocol.class, remap = false)
+-abstract class TurbineHolding extends UpdateProtocol<SynchronizedTurbineData> {
+-
+-    TurbineHolding() {
+-        super(null);
+-    }
+-
+-    @ModifyReturnValue(method = "canForm", at = @At("RETURN"))
+-    private boolean countHolding(boolean formed, SynchronizedTurbineData structure) {
+-        if (!formed) return false;
+-        World world = pointer.getWorldObj();
+-        MultiblockHolding.averageRooms(world, structure, structure.complex.yCoord);
+-        ((MultiblockHolding.Structure) structure).nin$getFactors()[MultiblockHolding.DISPERSERS] = MultiblockHolding.count(world, innerNodes, TileEntityPressureDisperser.class, MekanismTweaks.allowHoldingSteamParts) / structure.getDispersers();
+-        structure.vents = MultiblockHolding.multiply(MultiblockHolding.count(world, structure.locations, TileEntityTurbineVent.class, MekanismTweaks.allowHoldingSteamParts), 1);
+-        structure.coils = MultiblockHolding.multiply(MultiblockHolding.count(world, innerNodes, TileEntityElectromagneticCoil.class, MekanismTweaks.allowHoldingSteamParts), 1);
+-        structure.condensers = MultiblockHolding.multiply(MultiblockHolding.count(world, innerNodes, TileEntitySaturatingCondenser.class, MekanismTweaks.allowHoldingSteamParts), 1);
+-        return true;
+-    }
+-
+-    /** Longer blades need the room, and with Mekanism's formula count as more. */
+-    @ModifyReturnValue(method = "canForm", at = @At("RETURN"))
+-    private boolean fitBlades(boolean formed, SynchronizedTurbineData structure) {
+-        if (!formed) return false;
+-        int floor = structure.minLocation.yCoord + 1;
+-        double blades = 0;
+-        for (int y = floor; y < structure.complex.yCoord; y++) {
+-            TileEntityTurbineRotor rotor = (TileEntityTurbineRotor) pointer.getWorldObj().getTileEntity(structure.complex.xCoord, y, structure.complex.zCoord);
+-            double times = Math.sqrt(Holding.factor(rotor, MekanismTweaks.allowHoldingSteamParts));
+-            if (times > 1 && rotor.getHousedBlades() > 0 && TurbineBlades.length((y - floor) * 2 + rotor.getHousedBlades() - 1, times) > Math.min(structure.volLength - 2, structure.volWidth - 2) / 2F) return false;
+-            blades += rotor.getHousedBlades() * times * times;
+-        }
+-        if (!TurbineBlades.isSwept(structure)) structure.blades = MultiblockHolding.multiply(blades, 1);
+-        return true;
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = SynchronizedTurbineData.class, remap = false)
+-class TurbineContents {
+-
+-    @Shadow public int lowerVolume, condensers;
+-
+-    @ModifyReturnValue(method = "getDispersers", at = @At("RETURN"))
+-    private int holdingDispersers(int dispersers) {
+-        return MultiblockHolding.multiply(dispersers, MultiblockHolding.factor(this, MultiblockHolding.DISPERSERS));
+-    }
+-
+-    @ModifyReturnValue(method = "getFluidCapacity", at = @At("RETURN"))
+-    private int holdingSteam(int capacity) {
+-        return MultiblockHolding.multiply((double) lowerVolume * TurbineUpdateProtocol.FLUID_PER_TANK, MultiblockHolding.factor(this, MultiblockHolding.LOWER));
+-    }
+-
+-    @ModifyReturnValue(method = "getEnergyCapacity", at = @At("RETURN"))
+-    private double holdingEnergy(double capacity) {
+-        return capacity * MultiblockHolding.factor(this, MultiblockHolding.WALLS);
+-    }
+-
+-}

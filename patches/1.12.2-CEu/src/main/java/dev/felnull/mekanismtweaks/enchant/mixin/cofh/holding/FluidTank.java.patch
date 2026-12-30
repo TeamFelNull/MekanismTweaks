@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/FluidTank.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/FluidTank.java
+@@ -8 +8 @@
+-import mekanism.common.base.IFluidItemWrapper;
++import mekanism.api.IContentsListener;
+@@ -13,2 +13,3 @@
+ import net.minecraftforge.fml.relauncher.SideOnly;
++import org.objectweb.asm.Opcodes;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -17 +18,4 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++
++import java.util.function.IntSupplier;
+@@ -27,2 +31,2 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V", shift = At.Shift.AFTER))
+-    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local TileEntityFluidTank tile) {
++    @Inject(method = "restorePlacementData", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFluidTank;tier:Lmekanism/common/tier/FluidTankTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
++    private void placeHolding(CallbackInfo ci, @Local(argsOnly = true) ItemStack stack, @Local TileEntityFluidTank tile) {
+@@ -35 +39 @@
+-        return ((IFluidItemWrapper) this).getCapacity(itemstack);
++        return EnchantmentEffect.holdingCapacity(original, itemstack);
+@@ -38 +42,17 @@
+ }
++
++/** The item's tank reads the tier alone; its handler is the item's. */
++@Mixin(targets = "mekanism.common.capabilities.fluid.item.RateLimitFluidHandler$FluidTankRateLimitFluidTank", remap = false)
++class FluidTankHandler {
++
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/fluid/item/RateLimitFluidHandler$RateLimitFluidTank;<init>(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;Lmekanism/api/IContentsListener;)V"), index = 0)
++    private static IntSupplier holdingRate(IntSupplier rate, @Local(argsOnly = true) IContentsListener listener) {
++        return () -> Holding.holdingCapacity(rate.getAsInt(), listener);
++    }
++
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/fluid/item/RateLimitFluidHandler$RateLimitFluidTank;<init>(Ljava/util/function/IntSupplier;Ljava/util/function/IntSupplier;Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;Lmekanism/api/IContentsListener;)V"), index = 1)
++    private static IntSupplier holdingCapacity(IntSupplier capacity, @Local(argsOnly = true) IContentsListener listener) {
++        return () -> Holding.holdingCapacity(capacity.getAsInt(), listener);
++    }
++
++}

@@ -1,0 +1,46 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
+@@ -3 +3,3 @@
+-import mekanism.client.gui.GuiMekanism;
++import mekanism.api.PressurizedRecipe;
++import mekanism.client.gui.GuiElement;
++import mekanism.client.gui.GuiEnergyInfo;
+@@ -5,3 +6,0 @@
+-import mekanism.client.gui.element.GuiElement;
+-import mekanism.client.gui.element.GuiEnergyInfo;
+-import mekanism.common.recipe.machines.PressurizedRecipe;
+@@ -9 +7,0 @@
+-import mekanism.common.util.LangUtils;
+@@ -29 +27 @@
+-    @ModifyArg(method = "renderForeground", at = @At(value = "INVOKE", target = "Lmekanism/client/gui/element/GuiEnergyInfo;displayTooltips(Ljava/util/List;II)V", ordinal = 0))
++    @ModifyArg(method = "renderForeground", at = @At(value = "INVOKE", target = "Lmekanism/client/gui/GuiEnergyInfo;displayTooltips(Ljava/util/List;II)V", ordinal = 0))
+@@ -33 +31 @@
+-        warned.add(EnumChatFormatting.RED + LangUtils.localize("mekanismtweaks.gui.insufficientBuffer"));
++        warned.add(EnumChatFormatting.RED + MekanismUtils.localize("mekanismtweaks.gui.insufficientBuffer"));
+@@ -37 +35 @@
+-    /** Whether the energy for a tick is more than the machine can hold, so it cannot operate even once. */
++    /** Whether the energy for a tick is more than the machine can hold, so it cannot operate even once. Mekanism 7's machines without upgrades use a fixed energy per tick. */
+@@ -40,2 +38,2 @@
+-        if (!(guiObj instanceof GuiMekanism)) return false;
+-        TileEntity tile = ((GuiMekanism) guiObj).getTileEntity();
++        if (!(guiObj instanceof EnergyWarningTile)) return false;
++        TileEntity tile = ((EnergyWarningTile) guiObj).nin$tileEntity();
+@@ -47,11 +45,7 @@
+-            required = MekanismUtils.getEnergyPerTick(prc, prc.BASE_ENERGY_PER_TICK + (recipe == null ? 0 : recipe.extraEnergy));
+-        } else if (tile instanceof TileEntityBasicMachine) required = ((TileEntityBasicMachine<?, ?, ?>) tile).energyPerTick;
+-        else if (tile instanceof TileEntityMetallurgicInfuser) required = ((TileEntityMetallurgicInfuser) tile).energyPerTick;
+-        else if (tile instanceof TileEntityChemicalInfuser) required = ((TileEntityChemicalInfuser) tile).energyPerTick;
+-        else if (tile instanceof TileEntityChemicalWasher) required = ((TileEntityChemicalWasher) tile).energyPerTick;
+-        else if (tile instanceof TileEntityElectrolyticSeparator) required = ((TileEntityElectrolyticSeparator) tile).energyPerTick;
+-        else if (tile instanceof TileEntityRotaryCondensentrator) required = ((TileEntityRotaryCondensentrator) tile).energyPerTick;
+-        else if (tile instanceof TileEntityFactory) required = ((TileEntityFactory) tile).energyPerTick;
+-        else if (tile instanceof TileEntityChemicalCrystallizer) required = ((TileEntityChemicalCrystallizer) tile).energyUsage;
+-        else if (tile instanceof TileEntityChemicalOxidizer) required = ((TileEntityChemicalOxidizer) tile).energyUsage;
+-        else if (tile instanceof TileEntityChemicalDissolutionChamber) required = ((TileEntityChemicalDissolutionChamber) tile).energyUsage;
++            required = MekanismUtils.getEnergyPerTick(prc, prc.ENERGY_PER_TICK + (recipe == null ? 0 : recipe.extraEnergy));
++        } else if (tile instanceof TileEntityBasicMachine) required = MekanismUtils.getEnergyPerTick((TileEntityBasicMachine) tile, ((TileEntityBasicMachine) tile).ENERGY_PER_TICK);
++        else if (tile instanceof TileEntityMetallurgicInfuser) required = MekanismUtils.getEnergyPerTick((TileEntityMetallurgicInfuser) tile, ((TileEntityMetallurgicInfuser) tile).ENERGY_PER_TICK);
++        else if (tile instanceof TileEntityFactory) required = MekanismUtils.getEnergyPerTick((TileEntityFactory) tile, ((TileEntityFactory) tile).ENERGY_PER_TICK);
++        else if (tile instanceof TileEntityChemicalCrystallizer) required = MekanismUtils.getEnergyPerTick((TileEntityChemicalCrystallizer) tile, ((TileEntityChemicalCrystallizer) tile).ENERGY_USAGE);
++        else if (tile instanceof TileEntityChemicalOxidizer) required = MekanismUtils.getEnergyPerTick((TileEntityChemicalOxidizer) tile, ((TileEntityChemicalOxidizer) tile).ENERGY_USAGE);
++        else if (tile instanceof TileEntityChemicalDissolutionChamber) required = MekanismUtils.getEnergyPerTick((TileEntityChemicalDissolutionChamber) tile, ((TileEntityChemicalDissolutionChamber) tile).ENERGY_USAGE);

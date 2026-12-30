@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/lt_lt.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/lt_lt.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Atvaizdavimo nustatymai
++mekanismtweaks.module.fortune_level=Sėkmės lygis
++mekanismtweaks.module.luck_level=Žvejybos sėkmės lygis
++mekanismtweaks.module.frosting_radius=Užšaldymo spindulys
++mekanismtweaks.module.counter_damage=Kontratakos žala
++mekanismtweaks.module.attack_players=Pulti žaidėjus
++mekanismtweaks.module.attack_hostile=Pulti priešiškas būtybes
++mekanismtweaks.module.attack_neutral=Pulti neutralias būtybes
++mekanismtweaks.module.attack_friendly=Pulti draugiškas būtybes
++mekanismtweaks.module.attack_other=Pulti kitas būtybes
++mekanismtweaks.module.attack_nonliving=Pulti kitas esybes
++mekanismtweaks.module.attack_delay=Puolimo intervalas

@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
+@@ -58,2 +58,4 @@
+     public final int particleLimit;
++    public final boolean selectiveBlasting, selectiveVeinBlasting, blastingZeroHardness; // Meka-Tool's Blasting, kept while GabaAna is disabled.
++    public final double blastingTrim;
+     private GabaAna withoutGabaAna;
+@@ -61 +63,2 @@
+-    private GabaAna(boolean disassembler, boolean vein, boolean expansion, boolean depthFirst, boolean gather, int particleLimit) {
++    private GabaAna(boolean disassembler, boolean vein, boolean expansion, boolean depthFirst, boolean gather, int particleLimit,
++                    boolean selectiveBlasting, boolean selectiveVeinBlasting, boolean blastingZeroHardness, double blastingTrim) {
+@@ -67,2 +70,6 @@
+         this.particleLimit = Math.max(0, Math.min(AtomicDisassemblerParticles.MAX_LIMIT, particleLimit));
++        this.selectiveBlasting = selectiveBlasting;
++        this.selectiveVeinBlasting = selectiveVeinBlasting;
++        this.blastingZeroHardness = blastingZeroHardness;
++        this.blastingTrim = Math.max(0, Math.min(0.5, blastingTrim));
+     }
+@@ -90 +97,3 @@
+-                client.getBoolean("gabaAnaDepthFirst"), client.getBoolean("gabaAnaGather"), client.getInt("gabaAnaParticleLimit"));
++                client.getBoolean("gabaAnaDepthFirst"), client.getBoolean("gabaAnaGather"), client.getInt("gabaAnaParticleLimit"),
++                client.getBoolean("mekaToolSelectiveBlasting"), client.getBoolean("mekaToolSelectiveVeinBlasting"), client.getBoolean("mekaToolBlastingZeroHardness"),
++                client.getDouble("mekaToolBlastingTrim"));
+@@ -95 +104 @@
+-        if (withoutGabaAna == null) withoutGabaAna = new GabaAna(false, false, false, depthFirst, false, 0);
++        if (withoutGabaAna == null) withoutGabaAna = new GabaAna(false, false, false, depthFirst, false, 0, selectiveBlasting, selectiveVeinBlasting, blastingZeroHardness, blastingTrim);
+@@ -199,2 +208,3 @@
+         public enum Part {
++            DROP_ITEMS, DROP_EVENT, DROP_ENTITY, DROP_SPAWN, DROP_GATHER,
+             INTERACTION, BREAK_EVENT, REMOVE, CHUNK_WRITE, LIGHT, SKY_LIGHT, NOTIFY, CLIENT_UPDATE, NEIGHBOR_UPDATE, DROPS, EXPERIENCE, EFFECTS

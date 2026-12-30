@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FlameBatching.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FlameBatching.java
+@@ -21 +21 @@
+-    @Inject(method = "renderEntities", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/BlockPos$PooledMutableBlockPos;release()V"))
++    @Inject(method = "renderEntities", at = @At(value = "INVOKE_STRING", target = "Lnet/minecraft/profiler/Profiler;endStartSection(Ljava/lang/String;)V", args = "ldc=blockentities"))
+@@ -32 +32 @@
+-    @Inject(method = "doRender(Lmekanism/common/entity/EntityFlame;DDDFF)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;pushMatrix()V", remap = true), cancellable = true)
++    @Inject(method = "doRender(Lmekanism/common/entity/EntityFlame;DDDFF)V", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glPushMatrix()V"), cancellable = true)

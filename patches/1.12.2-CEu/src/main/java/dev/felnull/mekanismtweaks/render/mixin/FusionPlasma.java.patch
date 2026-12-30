@@ -1,0 +1,74 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FusionPlasma.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FusionPlasma.java
+@@ -2,2 +2,3 @@
+ 
++import com.jerry.mekextras.client.render.tileentity.RenderExtraNaquadahReactor;
+ import com.llamalad7.mixinextras.sugar.Local;
+@@ -4,3 +4,0 @@
+-import com.llamalad7.mixinextras.sugar.Share;
+-import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+-import com.llamalad7.mixinextras.sugar.ref.LocalLongRef;
+@@ -20,7 +18,4 @@
+-    /** Mekanism pulses and turns by ticks × scaledTemp, which this splits into the ticks for each, with scaledTemp 1. */
+-    @ModifyVariable(method = "render", at = @At("STORE"), ordinal = 2) // After partialTick and alpha.
+-    private float plasmaPulse(float ticks, @Local LocalLongRef scaledTemp, @Share("turn") LocalFloatRef turn) {
+-        turn.set(FusionPlasmaEffect.turn(ticks, scaledTemp.get()));
+-        float pulse = FusionPlasmaEffect.pulse(ticks, scaledTemp.get());
+-        scaledTemp.set(1);
+-        return pulse;
++    /** CEu sizes each part by scaledTemp alone, to which this adds the pulsing at Mekanism 1.7.10's speeds of the parts. */
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;toRadians(D)D", ordinal = 0))
++    private double plasmaPulseAqua(double angdeg, @Local(ordinal = 2) float ticks, @Local long scaledTemp) {
++        return angdeg + 3.14 * FusionPlasmaEffect.pulse(ticks, scaledTemp);
+@@ -29,3 +24,14 @@
+-    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lmekanism/generators/client/render/RenderReactor;renderPart(Lmekanism/api/EnumColor;DFJIIII)V"), index = 2)
+-    private float plasmaTurn(float ticks, @Share("turn") LocalFloatRef turn) {
+-        return turn.get();
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;toRadians(D)D", ordinal = 1))
++    private double plasmaPulseRed(double angdeg, @Local(ordinal = 2) float ticks, @Local long scaledTemp) {
++        return angdeg + 3 * FusionPlasmaEffect.pulse(ticks, scaledTemp);
++    }
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Ljava/lang/Math;toRadians(D)D", ordinal = 2))
++    private double plasmaPulseOrange(double angdeg, @Local(ordinal = 2) float ticks, @Local long scaledTemp) {
++        return angdeg + 4 * FusionPlasmaEffect.pulse(ticks, scaledTemp);
++    }
++
++    /** CEu turns by ticks alone. */
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lmekanism/generators/client/render/RenderReactor;renderPart(Lmekanism/api/EnumColor;DFIIII)V"), index = 2)
++    private float plasmaTurn(float ticks, @Local long scaledTemp) {
++        return FusionPlasmaEffect.turn(ticks, scaledTemp);
+@@ -39 +45,33 @@
+ }
++
++/** Mekanism Extras' reactor draws the same parts in other colors, in floats, which the angles are kept small for. */
++@RequiresMod("mekanism_extras")
++@Mixin(value = RenderExtraNaquadahReactor.class, remap = false)
++class NaquadahPlasma {
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/client/render/tileentity/RenderExtraNaquadahReactor;sinDegrees(F)F", ordinal = 0))
++    private float plasmaPulseGreen(float degrees, @Local(ordinal = 2) float ticks, @Local long scaledTemperature) {
++        return (float) ((degrees + 3.14 * FusionPlasmaEffect.pulse(ticks, scaledTemperature)) % 360);
++    }
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/client/render/tileentity/RenderExtraNaquadahReactor;sinDegrees(F)F", ordinal = 1))
++    private float plasmaPulseYellow(float degrees, @Local(ordinal = 2) float ticks, @Local long scaledTemperature) {
++        return (float) ((degrees + 3 * FusionPlasmaEffect.pulse(ticks, scaledTemperature)) % 360);
++    }
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/client/render/tileentity/RenderExtraNaquadahReactor;sinDegrees(F)F", ordinal = 2))
++    private float plasmaPulseWhite(float degrees, @Local(ordinal = 2) float ticks, @Local long scaledTemperature) {
++        return (float) ((degrees + 4 * FusionPlasmaEffect.pulse(ticks, scaledTemperature)) % 360);
++    }
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/client/render/tileentity/RenderExtraNaquadahReactor;renderPart(Lmekanism/api/EnumColor;FFIIII)V"), index = 2)
++    private float plasmaTurn(float ticks, @Local long scaledTemperature) {
++        return FusionPlasmaEffect.turn(ticks, scaledTemperature);
++    }
++
++    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/client/render/tileentity/RenderExtraNaquadahReactor;renderPart(Lmekanism/api/EnumColor;FFIIII)V"), index = 1)
++    private float plasmaSize(float scale) {
++        return scale * MekanismTweaks.plasmaSize;
++    }
++
++}

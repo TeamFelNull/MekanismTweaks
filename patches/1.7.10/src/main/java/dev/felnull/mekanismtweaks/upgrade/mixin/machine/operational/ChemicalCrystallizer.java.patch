@@ -1,0 +1,47 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalCrystallizer.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalCrystallizer.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+ import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+@@ -13,2 +14,3 @@
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+@@ -16 +18 @@
+-public abstract class ChemicalCrystallizer {
++public abstract class ChemicalCrystallizer implements IProgressData {
+@@ -27 +29 @@
+-        Temp.injectProgress((IProgressData) this, this::onUpdate);
++        Temp.injectProgress(this, this::onUpdate);
+@@ -35,3 +37,27 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalCrystallizer;energyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctEnergyPerTick(double energyPerTick) {
+-        return Temp.correctEnergyPerTick(energyPerTick);
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalCrystallizer;energyUsage:D", opcode = Opcodes.GETFIELD))
++    private double correctEnergyPerTick(double energyUsage) {
++        return Temp.correctEnergyPerTick(energyUsage);
++    }
++
++    @Shadow public int ticksRequired;
++
++    @Shadow public int operatingTicks;
++
++    @Override
++    public int nin$ticksRequired() {
++        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++    }
++
++    @Override
++    public int nin$progress() {
++        return operatingTicks;
++    }
++
++    @Override
++    public void nin$setProgress(int operatingTicks) {
++        this.operatingTicks = operatingTicks;
++    }
++
++    @Inject(method = "getScaledProgress", at = @At("HEAD"), cancellable = true)
++    public void getScaledProgress(CallbackInfoReturnable<Double> cir) {
++        cir.setReturnValue(nin$scaledProgress());

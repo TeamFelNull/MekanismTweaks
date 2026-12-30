@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/Magnet.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/Magnet.java
+@@ -2,2 +2,5 @@
+ 
++import cpw.mods.fml.common.network.simpleimpl.IMessage;
++import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
++import cpw.mods.fml.common.network.simpleimpl.MessageContext;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -15 +18 @@
+-import net.minecraft.network.play.server.SPacketEntityVelocity;
++import net.minecraft.network.play.server.S12PacketEntityVelocity;
+@@ -17,3 +19,0 @@
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+@@ -58 +58 @@
+-        if (!entity.getEntityBoundingBox().intersects(player.getEntityBoundingBox().grow(1, 0.5, 1).expand(-step.x, -step.y, -step.z))) {
++        if (!entity.boundingBox.intersectsWith(player.boundingBox.expand(1, 0.5, 1).addCoord(-step.x, -step.y, -step.z))) {
+@@ -116 +116 @@
+-            long now = entity.world.getTotalWorldTime();
++            long now = entity.worldObj.getTotalWorldTime();
+@@ -143,2 +143,2 @@
+-        EntityTracker tracker = ((WorldServer) entity.world).getEntityTracker();
+-        tracker.sendToTracking(entity, new SPacketEntityVelocity(entity)); // Now, as the tracker sends what friction and gravity leave after the move, while the next move starts from another velocity again.
++        EntityTracker tracker = ((WorldServer) entity.worldObj).getEntityTracker();
++        tracker.sendToTracking(entity, new S12PacketEntityVelocity(entity)); // Now, as the tracker sends what friction and gravity leave after the move, while the next move starts from another velocity again.
+@@ -146 +146 @@
+-        EntityTrackerEntry entry = ((TrackedEntities) tracker).nin$entries().lookup(entity.getEntityId());
++        EntityTrackerEntry entry = (EntityTrackerEntry) ((TrackedEntities) tracker).nin$entries().lookup(entity.getEntityId());
+@@ -152 +152 @@
+-        return !entity.isDead && !(entity instanceof EntityItem) && MinecraftUtil.isPickedUp(entity) && !(entity instanceof EntityXPOrb && ((EntityXPOrb) entity).delayBeforeCanPickup != 0);
++        return !entity.isDead && !(entity instanceof EntityItem) && MinecraftUtil.isPickedUp(entity) && !(entity instanceof EntityXPOrb && ((EntityXPOrb) entity).field_70532_c != 0);
+@@ -156 +156 @@
+-        if (!orb.getEntityBoundingBox().intersects(player.getEntityBoundingBox())) {
++        if (!orb.boundingBox.intersectsWith(player.boundingBox)) {
+@@ -171 +171 @@
+-        if (player.world.isRemote) {
++        if (player.worldObj.isRemote) {
+@@ -202 +202 @@
+-            Entity entity = player.world.getEntityByID(id);
++            Entity entity = player.worldObj.getEntityByID(id);

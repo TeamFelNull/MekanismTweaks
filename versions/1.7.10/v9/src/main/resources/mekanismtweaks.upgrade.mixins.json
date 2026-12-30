@@ -1,0 +1,41 @@
+{
+  "required": false,
+  "compatibilityLevel": "JAVA_8",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "minVersion": "0.8.7",
+  "package": "dev.felnull.mekanismtweaks.upgrade.mixin",
+  "plugin": "dev.felnull.mekanismtweaks.MixinPlugin",
+  "mixins": [
+    "EnumUpgrade",
+    "MixinMekanismUtils",
+    "UpgradeItem",
+    "machine.ChemicalDissolutionChamber",
+    "machine.EjectAtOnce",
+    "machine.ElectricBlock",
+    "machine.ElectricPump",
+    "machine.ElectricPumpNodes",
+    "machine.ExpScaledUsage",
+    "machine.Factory",
+    "machine.FluidicPlenisher",
+    "machine.FormulaicAssemblicator",
+    "machine.Homoo",
+    "machine.MaxOperationsExpScaled",
+    "machine.MixinChargeUtils",
+    "machine.operational.AdvancedElectricMachine",
+    "machine.operational.BasicMachine",
+    "machine.operational.ChanceMachine",
+    "machine.operational.ChemicalCrystallizer",
+    "machine.operational.ChemicalOxidizer",
+    "machine.operational.ElectricMachine",
+    "machine.operational.MetallurgicInfuser",
+    "machine.operational.PRC"
+  ],
+  "client": [
+    "EnergyWarning",
+    "MufflerBlockBreak",
+    "MufflerParticles",
+    "machine.FormulaicAssemblicatorGui"
+  ]
+}

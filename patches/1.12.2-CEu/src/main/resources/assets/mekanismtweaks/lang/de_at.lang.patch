@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/de_at.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/de_at.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Render-Einstellungen
++mekanismtweaks.module.fortune_level=Glücksstufn
++mekanismtweaks.module.luck_level=Angelglücksstufn
++mekanismtweaks.module.frosting_radius=Gfrierradius
++mekanismtweaks.module.counter_damage=Gegenongriffsschodn
++mekanismtweaks.module.attack_players=Spieler angreifn
++mekanismtweaks.module.attack_hostile=Feindliche Viecha angreifn
++mekanismtweaks.module.attack_neutral=Neutrale Viecha angreifn
++mekanismtweaks.module.attack_friendly=Freindliche Viecha angreifn
++mekanismtweaks.module.attack_other=Andre Viecha angreifn
++mekanismtweaks.module.attack_nonliving=Andre Objekte angreifn
++mekanismtweaks.module.attack_delay=Angriffsintervall

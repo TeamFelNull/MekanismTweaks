@@ -1,0 +1,86 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
+@@ -8,2 +8,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerEnergy;
+@@ -11,2 +12,3 @@
+ import dev.felnull.mekanismtweaks.misc.BlockBreakEffects;
++import dev.felnull.mekanismtweaks.misc.BlockBreakEffects;
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
+@@ -13 +14,0 @@
+-import dev.felnull.mekanismtweaks.misc.MiningBlockUpdates;
+@@ -14,2 +15,3 @@
+ import mekanism.api.Coord4D;
++import mekanism.api.MekanismConfig.general;
+ import mekanism.api.energy.IEnergizedItem;
+@@ -19 +20,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -24,2 +25 @@
+-import net.minecraft.server.management.PlayerInteractionManager;
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.server.management.ItemInWorldManager;
+@@ -40 +40 @@
+-    @Shadow protected abstract int getDestroyEnergy(ItemStack itemStack, float hardness);
++    @Shadow public abstract int getEfficiency(ItemStack itemStack);
+@@ -54,3 +54,5 @@
+-        BlockPos originPos = orig.getPos();
+-        IBlockState origin = user.world.getBlockState(originPos);
+-        double reserved = AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(itemstack, origin.getBlockHardness(user.world, originPos)), origin, user, user.world, originPos);
++        double destroyEnergy = general.DISASSEMBLER_USAGE * EnchantmentEffect.disassemblerEfficiency(itemstack, getEfficiency(itemstack));
++        Block origin = orig.getBlock(user.worldObj);
++        float originHardness = origin.getBlockHardness(user.worldObj, orig.xCoord, orig.yCoord, orig.zCoord);
++        double reserved = AtomicDisassemblerEnergy.breakEnergy(originHardness == 0 ? destroyEnergy / 2 : destroyEnergy,
++                origin, user, user.worldObj, orig.xCoord, orig.yCoord, orig.zCoord);
+@@ -59 +61 @@
+-        Harvest harvest = new Harvest(user, coord -> nin$harvest(coord, itemstack, user, effects, reserved, playerAction));
++        Harvest harvest = new Harvest(user, coord -> nin$harvest(coord, itemstack, user, effects, destroyEnergy, reserved, playerAction));
+@@ -78,6 +80,7 @@
+-    private Harvest.Result nin$harvest(Coord4D coord, ItemStack itemstack, EntityPlayerMP user, AtomicDisassemblerHarvest.Effects effects, double reserved, boolean playerAction) {
+-        BlockPos pos = coord.getPos();
+-        IBlockState state = user.world.getBlockState(pos);
+-        float hardness = state.getBlockHardness(user.world, pos);
+-        if (state.getBlock() == Blocks.AIR || hardness < 0) return Harvest.Result.SKIP;
+-        double cost = AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(itemstack, hardness), state, user, user.world, pos);
++    private Harvest.Result nin$harvest(Coord4D coord, ItemStack itemstack, EntityPlayerMP user, AtomicDisassemblerHarvest.Effects effects, double destroyEnergy, double reserved, boolean playerAction) {
++        Block block = coord.getBlock(user.worldObj);
++        if (block == Blocks.air) return Harvest.Result.SKIP;
++        float hardness = block.getBlockHardness(user.worldObj, coord.xCoord, coord.yCoord, coord.zCoord);
++        if (hardness < 0) return Harvest.Result.SKIP;
++        double base = hardness == 0 ? destroyEnergy / 2 : destroyEnergy;
++        double cost = AtomicDisassemblerEnergy.breakEnergy(base, block, user, user.worldObj, coord.xCoord, coord.yCoord, coord.zCoord);
+@@ -85,2 +88,3 @@
+         if (tool.getEnergy(itemstack) < reserved + cost) return Harvest.Result.STOP;
++        int meta = coord.getMetadata(user.worldObj);
+         long harvestStarted = Harvest.startPart();
+@@ -87 +91 @@
+-        boolean mined = playerAction ? AtomicDisassemblerHarvest.breakBlock(user, pos, itemstack, true) : nin$harvestNative(user, pos, state, itemstack);
++        boolean mined = playerAction ? AtomicDisassemblerHarvest.breakBlock(user, coord, itemstack, true) : nin$harvestNative(user, coord, block, meta, itemstack);
+@@ -91 +95 @@
+-        effects.broke(user, pos, state);
++        effects.broke(user, coord, block, meta);
+@@ -96,7 +100,7 @@
+-    private boolean nin$harvestNative(EntityPlayerMP user, BlockPos pos, IBlockState state, ItemStack tool) {
+-        World world = user.world;
+-        Block block = state.getBlock();
+-        block.onBlockHarvested(world, pos, state, user);
+-        if (!MiningBlockUpdates.remove(world, pos, () -> world.setBlockToAir(pos))) return false;
+-        block.breakBlock(world, pos, state);
+-        block.dropBlockAsItem(world, pos, state, 0);
++    private boolean nin$harvestNative(EntityPlayerMP user, Coord4D pos, Block block, int meta, ItemStack tool) {
++        World world = user.worldObj;
++        int x = pos.xCoord, y = pos.yCoord, z = pos.zCoord;
++        block.onBlockDestroyedByPlayer(world, x, y, z, meta);
++        if (!world.setBlockToAir(x, y, z)) return false;
++        block.breakBlock(world, x, y, z, block, meta);
++        block.dropBlockAsItem(world, x, y, z, meta, 0);
+@@ -109 +113 @@
+-@Mixin(PlayerInteractionManager.class)
++@Mixin(ItemInWorldManager.class)
+@@ -112,3 +116,3 @@
+-    @WrapWithCondition(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(Lnet/minecraft/entity/player/EntityPlayer;ILnet/minecraft/util/math/BlockPos;I)V"))
+-    private boolean showByEachSettings(World instance, EntityPlayer player, int type, BlockPos pos, int data) {
+-        return BlockBreakEffects.useVanillaEvent(instance, player, type, pos, data);
++    @WrapWithCondition(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playAuxSFXAtEntity(Lnet/minecraft/entity/player/EntityPlayer;IIIII)V"))
++    private boolean showByEachSettings(World instance, EntityPlayer player, int type, int x, int y, int z, int data) {
++        return BlockBreakEffects.useVanillaEvent(instance, player, type, x, y, z, data);

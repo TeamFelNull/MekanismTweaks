@@ -1,0 +1,11 @@
+# The variants bundle.py puts in the jar, one per line, tab-separated:
+# - the name, which is in the jar's name (MekanismTweaks-1.7.10[v7+v8+v9+CE]-<mod_version>.jar) and, in lower case, the package the variant's classes are moved under (dev.felnull.mekanismtweaks.ce);
+# - the version it is built in (versions/<version>);
+# - a regular expression found in "<name> <version>" of Mekanism's mcmod.info ("Mekanism 9.1.1", "Mekanism Community Edition 9.10.51"). The first match is the variant for that Mekanism.
+# By the version, whatever the name, so that a fork keeping Mekanism's version is taken as what it is from; CE also by its name. [ -] is before the version, also with Minecraft's (1.12.2-9.8.3).
+v7	1.7.10-v7	[ -]7\.
+v8	1.7.10-v8	[ -]8\.
+v9	1.7.10-v9	^(?!.*Community Edition).*[ -]9\.\d\.
+CE	1.7.10-CE	Community Edition|[ -]9\.[1-9]\d\.
+# The variant for a Mekanism none of the above matches.
+fallback	v9

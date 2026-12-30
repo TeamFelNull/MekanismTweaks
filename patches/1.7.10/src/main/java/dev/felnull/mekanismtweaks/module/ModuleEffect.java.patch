@@ -1,0 +1,61 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
+@@ -5,3 +4,0 @@
+-import net.minecraft.entity.EntityLivingBase;
+-import net.minecraft.entity.ai.attributes.AttributeModifier;
+-import net.minecraft.entity.ai.attributes.IAttributeInstance;
+@@ -13 +9,0 @@
+-import java.util.UUID;
+@@ -20 +16 @@
+-    // The levels the modules give, by enchantment name. They add to the gear's own as a level is read, so that the enchantments on it are only what was put on it, for whatever takes them off.
++    // The levels the modules give, by enchantment ID. They add to the gear's own as a level is read, so that the enchantments on it are only what was put on it, for whatever takes them off.
+@@ -23,2 +19,2 @@
+-    private static String key(Enchantment enchantment) {
+-        return String.valueOf(Enchantment.REGISTRY.getNameForObject(enchantment));
++    private static NBTTagCompound moduleLevels(ItemStack stack) {
++        return stack.hasTagCompound() && stack.getTagCompound().hasKey(MODULE_LEVELS) ? stack.getTagCompound().getCompoundTag(MODULE_LEVELS) : null;
+@@ -27,3 +23,3 @@
+-    public static int moduleLevel(ItemStack stack, Enchantment enchantment) {
+-        NBTTagCompound levels = stack.getSubCompound(MODULE_LEVELS);
+-        return levels == null ? 0 : levels.getInteger(key(enchantment));
++    public static int moduleLevel(ItemStack stack, int enchantment) {
++        NBTTagCompound levels = stack == null ? null : moduleLevels(stack);
++        return levels == null ? 0 : levels.getInteger(String.valueOf(enchantment));
+@@ -34 +30 @@
+-        if (stack.getItem() instanceof IModularGear) stack.getOrCreateSubCompound(MODULE_LEVELS);
++        if (stack.getItem() instanceof IModularGear && moduleLevels(stack) == null) stack.setTagInfo(MODULE_LEVELS, new NBTTagCompound());
+@@ -38,3 +34,3 @@
+-        NBTTagCompound levels = stack.getOrCreateSubCompound(MODULE_LEVELS);
+-        if (level > 0) levels.setInteger(key(enchantment), level);
+-        else levels.removeTag(key(enchantment));
++        if (moduleLevels(stack) == null) stack.setTagInfo(MODULE_LEVELS, new NBTTagCompound());
++        if (level > 0) moduleLevels(stack).setInteger(String.valueOf(enchantment.effectId), level);
++        else moduleLevels(stack).removeTag(String.valueOf(enchantment.effectId));
+@@ -45 +41 @@
+-        if (stack.getItem() instanceof IModularGear && stack.isItemEnchanted() && stack.getSubCompound(MODULE_LEVELS) == null) {
++        if (stack.getItem() instanceof IModularGear && stack.isItemEnchanted() && moduleLevels(stack) == null) {
+@@ -51,2 +47,3 @@
+     /** Takes as many levels off the gear's own. */
++    @SuppressWarnings("unchecked")
+     public static void takeLevels(ItemStack stack, Enchantment enchantment, int levels) {
+@@ -53,3 +50,3 @@
+-        Map<Enchantment, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
+-        if (levels <= 0 || !enchantments.containsKey(enchantment)) return;
+-        enchantments.computeIfPresent(enchantment, (key, own) -> own > levels ? own - levels : null);
++        Map<Integer, Integer> enchantments = EnchantmentHelper.getEnchantments(stack);
++        if (levels <= 0 || !enchantments.containsKey(enchantment.effectId)) return;
++        enchantments.computeIfPresent(enchantment.effectId, (id, own) -> own > levels ? own - levels : null);
+@@ -105,3 +102 @@
+-    private static final UUID SWIM_BOOST = UUID.fromString("42e1d260-e0b1-4e79-86c3-981c81dc540e");
+-
+-    /** Adds the boost to the player's swim speed, 1 per Hydrostatic Repulsor Unit, or takes it away at 0. */
++    /** Adds the boost to the player's strokes in water each tick, as Forge's swim speed does on 1.12.2. */
+@@ -109,7 +104 @@
+-        IAttributeInstance speed = player.getEntityAttribute(EntityLivingBase.SWIM_SPEED);
+-        AttributeModifier current = speed.getModifier(SWIM_BOOST);
+-        if (current != null) {
+-            if (current.getAmount() == boost) return;
+-            speed.removeModifier(current);
+-        }
+-        if (boost > 0) speed.applyModifier(new AttributeModifier(SWIM_BOOST, "Swim Boost", boost, 0).setSaved(false));
++        if (boost > 0 && player.isInWater()) player.moveFlying(player.moveStrafing, player.moveForward, 0.02F * boost);

@@ -1,0 +1,16 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerContainerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerContainerDrops.java
+@@ -12 +12 @@
+-import net.minecraft.block.state.IBlockState;
++import net.minecraft.block.Block;
+@@ -28,3 +28,4 @@
+-                                          @Local IBlockState state, @Share("containerDrops") LocalRef<DigitalMinerDrops> captured) {
+-        if (!state.getBlock().hasTileEntity(state)) return original.call(miner, coord, index);
+-        DigitalMinerDrops drops = DigitalMinerDrops.forContainer(miner.getWorld(), coord.x, coord.y, coord.z, coord.getTileEntity(miner.getWorld()));
++                                          @Local Block block, @Local(name = "meta") int meta, @Share("containerDrops") LocalRef<DigitalMinerDrops> captured) {
++        if (!block.hasTileEntity(meta)) return original.call(miner, coord, index);
++        World world = miner.getWorldObj();
++        DigitalMinerDrops drops = DigitalMinerDrops.forContainer(world, coord.xCoord, coord.yCoord, coord.zCoord, coord.getTileEntity(world));
+@@ -59 +60 @@
+-    @Inject(method = "spawnEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/math/MathHelper;floor(D)I", ordinal = 0), cancellable = true)
++    @Inject(method = "spawnEntityInWorld", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/MathHelper;floor_double(D)I", ordinal = 0), cancellable = true)

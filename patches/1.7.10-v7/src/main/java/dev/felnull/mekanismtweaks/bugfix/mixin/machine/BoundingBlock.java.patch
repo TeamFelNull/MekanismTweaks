@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
+@@ -6,2 +6 @@
+-import mekanism.common.base.IBoundingBlock;
+-import mekanism.common.tile.*;
++import mekanism.common.IBoundingBlock;
+@@ -8,2 +7,3 @@
+ import mekanism.common.tile.TileEntityBoundingBlock;
++import mekanism.common.tile.TileEntityDigitalMiner;
+ import mekanism.common.util.MekanismUtils;
+@@ -51 +51 @@
+-    private static void setClientBoundingLocation(World world, Coord4D boundingLocation, Coord4D orig, CallbackInfo ci) {
++    private static void setClientBoundingLocation(World world, int x, int y, int z, Coord4D orig, CallbackInfo ci) {
+@@ -53 +53 @@
+-            TileEntity tile = boundingLocation.getTileEntity(world);
++            TileEntity tile = world.getTileEntity(x, y, z);
+@@ -102 +102 @@
+-@Mixin(value = {TileEntityDigitalMiner.class, TileEntitySolarNeutronActivator.class}, remap = false) // Mekanism 8's Seismic Vibrator is one block.
++@Mixin(value = TileEntityDigitalMiner.class, remap = false)

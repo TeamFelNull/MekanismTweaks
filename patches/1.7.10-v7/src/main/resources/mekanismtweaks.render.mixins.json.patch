@@ -1,0 +1,11 @@
+--- a/src/main/resources/mekanismtweaks.render.mixins.json
++++ b/src/main/resources/mekanismtweaks.render.mixins.json
+@@ -15,3 +14,0 @@
+-    "FlameBatching",
+-    "FusionPlasma",
+-    "GatheredFlame",
+@@ -26,3 +25 @@
+-    "GlintVanillaHeld",
+-    "LightingFlamethrower",
+-    "LightingReactor"
++    "GlintVanillaHeld"

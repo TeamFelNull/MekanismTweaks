@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/id_id.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/id_id.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Pengaturan Render
++mekanismtweaks.module.fortune_level=Tingkat Keberuntungan
++mekanismtweaks.module.luck_level=Tingkat Keberuntungan Memancing
++mekanismtweaks.module.frosting_radius=Radius Pembekuan
++mekanismtweaks.module.counter_damage=Kerusakan Serangan Balik
++mekanismtweaks.module.attack_players=Serang pemain
++mekanismtweaks.module.attack_hostile=Serang makhluk ganas
++mekanismtweaks.module.attack_neutral=Serang makhluk netral
++mekanismtweaks.module.attack_friendly=Serang makhluk ramah
++mekanismtweaks.module.attack_other=Serang makhluk lain
++mekanismtweaks.module.attack_nonliving=Serang entitas lain
++mekanismtweaks.module.attack_delay=Jeda serangan

@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankGui.java
+@@ -11 +11 @@
+-    @ModifyExpressionValue(method = "drawGuiContainerForegroundLayer", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getStorage()I", remap = false), remap = true)
++    @ModifyExpressionValue(method = "getCapacityDisplay", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getStorage()I"))
+@@ -13,6 +13 @@
+-        return ((GuiGasTank) (Object) this).getTileEntity().gasTank.getMaxGas();
+-    }
+-
+-    @ModifyExpressionValue(method = "drawGuiContainerBackgroundLayer(II)V", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getStorage()I"))
+-    private int holdingCapacityGauge(int original) {
+-        return ((GuiGasTank) (Object) this).getTileEntity().gasTank.getMaxGas();
++        return ((GuiGasTank) (Object) this).getTileEntity().gasTank.getCapacity();

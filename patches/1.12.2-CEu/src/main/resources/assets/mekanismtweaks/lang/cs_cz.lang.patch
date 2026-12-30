@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/cs_cz.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/cs_cz.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Nastavení Vykreslování
++mekanismtweaks.module.fortune_level=Úroveň štěstí
++mekanismtweaks.module.luck_level=Úroveň rybářského štěstí
++mekanismtweaks.module.frosting_radius=Poloměr zmrazení
++mekanismtweaks.module.counter_damage=Poškození protiútokem
++mekanismtweaks.module.attack_players=Útočit na hráče
++mekanismtweaks.module.attack_hostile=Útočit na nepřátelské tvory
++mekanismtweaks.module.attack_neutral=Útočit na neutrální tvory
++mekanismtweaks.module.attack_friendly=Útočit na přátelské tvory
++mekanismtweaks.module.attack_other=Útočit na ostatní tvory
++mekanismtweaks.module.attack_nonliving=Útočit na ostatní entity
++mekanismtweaks.module.attack_delay=Interval útoku

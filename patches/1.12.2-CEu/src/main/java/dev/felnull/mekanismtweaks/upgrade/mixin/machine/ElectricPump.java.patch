@@ -1,0 +1,58 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricPump.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricPump.java
+@@ -3,3 +3,5 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.upgrade.IExcessOperations;
+ import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+@@ -7 +9,2 @@
+-import mekanism.common.tile.TileEntityElectricPump;
++import mekanism.common.tile.machine.TileEntityElectricPump;
++import mekanism.common.util.MekanismUtils;
+@@ -17 +20 @@
+-public abstract class ElectricPump implements IProgressData {
++public abstract class ElectricPump implements IExcessOperations.Operator {
+@@ -19 +22 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow public abstract void onUpdateServer();
+@@ -21,4 +24,4 @@
+-    @Inject(method = "onUpdate", at = @At(value = "TAIL"))
+-    public void handleExcessOperations(CallbackInfo ci) {
+-        Temp.hasOperated.set(suckedLastOperation);
+-        Temp.injectProgress(this, this::onUpdate);
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityElectricPump;suck()Z"))
++    private boolean confirmOperated(boolean operated) {
++        Temp.hasOperated.set(operated);
++        return operated;
+@@ -27 +30,23 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityElectricPump;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
++    @Inject(method = "onUpdateServer", at = @At(value = "TAIL"))
++    public void handleExcessOperations(CallbackInfo ci) {
++        IExcessOperations.Laps.operate(this);
++    }
++
++    @Override
++    public void nin$operate() {
++        onUpdateServer();
++    }
++
++    @Override
++    public boolean nin$outputFull() {
++        TileEntityElectricPump pump = (TileEntityElectricPump) (Object) this;
++        return MekanismUtils.canFunction(pump) && !pump.fluidTank.isEmpty() && pump.estimateIncrementAmount() > pump.fluidTank.getNeeded();
++    }
++
++    /** Adds no tick to the excess progress, as Mekanism 9 counts no tick when it operates every tick. */
++    @WrapWithCondition(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityElectricPump;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
++    private boolean countTickBeforeOperation(TileEntityElectricPump instance, int value) {
++        return ticksRequired >= 0;
++    }
++
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityElectricPump;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+@@ -32 +57 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityElectricPump;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityElectricPump;energyPerTick:D", opcode = Opcodes.GETFIELD))
+@@ -40,2 +64,0 @@
+-
+-    @Shadow public boolean suckedLastOperation;

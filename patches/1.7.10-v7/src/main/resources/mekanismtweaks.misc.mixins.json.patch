@@ -1,0 +1,26 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -32,2 +31,0 @@
+-    "FlamethrowerIgnoreInvulnerability",
+-    "FlamethrowerTargets",
+@@ -39 +36,0 @@
+-    "InductionMatrixSlotRate",
+@@ -45,2 +41,0 @@
+-    "PlayerActionFlamethrower",
+-    "SanitizeEnergyStorageCell",
+@@ -51 +45,0 @@
+-    "SanitizeEnergyStorageMatrix",
+@@ -53,8 +47 @@
+-    "UnlimitedDynamicTank",
+-    "UnlimitedInductionMatrix",
+-    "WorldFlameTargets",
+-    "multiblock.AnyShapeFusionReactor",
+-    "multiblock.AnyShapeReactorBlock",
+-    "multiblock.AnyShapeReactorController",
+-    "multiblock.AnySideReactorController",
+-    "multiblock.UnlimitedControllerFinder",
++    "UnlimitedBox",
+@@ -73,3 +59,0 @@
+-    "multiblock.AnyRateFusionCasing",
+-    "multiblock.AnyRateFusionPlasma",
+-    "multiblock.AnyShapePlasma",

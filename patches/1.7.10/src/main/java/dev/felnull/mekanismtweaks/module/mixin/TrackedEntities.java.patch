@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/mixin/TrackedEntities.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/mixin/TrackedEntities.java
+@@
+-import net.minecraft.entity.EntityTrackerEntry;
+@@
+-    @Accessor("trackedEntityHashTable")
+-    IntHashMap<EntityTrackerEntry> nin$entries();
++    @Accessor("trackedEntityIDs")
++    IntHashMap nin$entries();

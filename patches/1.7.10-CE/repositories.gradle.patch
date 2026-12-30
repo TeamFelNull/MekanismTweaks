@@ -1,0 +1,15 @@
+--- a/repositories.gradle
++++ b/repositories.gradle
+@@ -12,2 +12,12 @@
+     }
++    // Mekanism CE's own releases on GitHub, the only place with its Generators and Tools of each build.
++    ivy {
++        name = 'Mekanism CE GitHub releases'
++        url = 'https://github.com/Thorfusion/Mekanism-Community-Edition/releases/download/'
++        patternLayout {
++            artifact '[revision]/Mekanism-Community-Edition-1.7.10-[revision]-[module].[ext]'
++        }
++        metadataSources { artifact() }
++        content { includeGroup 'mekanism.ce' }
++    }
+ }

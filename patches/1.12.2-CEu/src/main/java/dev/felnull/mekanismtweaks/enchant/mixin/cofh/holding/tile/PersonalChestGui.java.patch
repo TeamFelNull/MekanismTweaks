@@ -1,0 +1,46 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
+@@ -4,2 +4,3 @@
+ import dev.felnull.mekanismtweaks.enchant.PageTurner;
++import mekanism.client.gui.GuiMekanism;
+ import mekanism.client.gui.GuiMekanismTile;
+@@ -6 +7,4 @@
+-import mekanism.client.gui.GuiPersonalChest;
++import mekanism.client.gui.GuiPersonalStorageTile;
++import mekanism.client.gui.item.GuiPersonalStorageItem;
++import mekanism.common.inventory.container.ContainerPersonalChest;
++import mekanism.common.inventory.container.item.PersonalStorageItemContainer;
+@@ -8,2 +12,5 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+@@ -10,2 +17,2 @@
+-@Mixin(value = GuiPersonalChest.class, remap = false)
+-abstract class PersonalChestGui extends GuiMekanismTile<TileEntityPersonalChest> {
++@Mixin(value = GuiPersonalStorageTile.class, remap = false)
++abstract class PersonalChestGui extends GuiMekanismTile<TileEntityPersonalChest, ContainerPersonalChest> {
+@@ -18,3 +25,3 @@
+-    public void initGui() {
+-        super.initGui();
+-        buttonList.add(new PageTurner((Holding.Pages) inventorySlots, guiLeft + 61, guiTop + 134));
++    protected void addGuiElements() {
++        super.addGuiElements();
++        addButton(new PageTurner(this, (Holding.Pages) tileEntity, 61, 126));
+@@ -23 +30,15 @@
+ }
++
++@Mixin(value = GuiPersonalStorageItem.class, remap = false)
++abstract class PersonalChestItemGui extends GuiMekanism<PersonalStorageItemContainer> {
++
++    PersonalChestItemGui() {
++        super(null);
++    }
++
++    @Inject(method = "addGuiElements", at = @At("TAIL"))
++    private void addPageTurner(CallbackInfo ci) {
++        addButton(new PageTurner(this, (Holding.Pages) ((PersonalChestContainer) inventorySlots).nin$getItemInventory(), 61, 126));
++    }
++
++}

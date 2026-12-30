@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
+@@ -11,2 +11,3 @@
+ 
++/** Mekanism 8 shows the amount by the item damage from getCapacity, without getDurabilityForDisplay. */
+ @Mixin(value = ItemGaugeDropper.class, remap = false)
+@@ -20,8 +21,3 @@
+-    @ModifyExpressionValue(method = "fill", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemGaugeDropper;CAPACITY:I"))
+-    private int holdingFillCapacity(int CAPACITY, @Local(argsOnly = true) ItemStack container) {
+-        return EnchantmentEffect.holdingCapacity(CAPACITY, container);
+-    }
+-
+-    @ModifyExpressionValue(method = "getDurabilityForDisplay", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemGaugeDropper;CAPACITY:I"))
+-    private int holdingDisplayCapacity(int CAPACITY, @Local(argsOnly = true) ItemStack stack) {
+-        return EnchantmentEffect.holdingCapacity(CAPACITY, stack);
++    @ModifyExpressionValue(method = "fill", at = @At(value = "CONSTANT", args = "intValue=14000")) // Mekanism 8 fills up to TileEntityPortableTank.MAX_FLUID, inlined.
++    private int holdingFillCapacity(int capacity, @Local(argsOnly = true) ItemStack container) {
++        return EnchantmentEffect.holdingCapacity(capacity, container);

@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AdditionalBlockTags.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AdditionalBlockTags.java
+@@ -3,6 +3 @@
+-import gregtech.api.recipes.Recipe;
+-import gregtech.api.recipes.RecipeMap;
+-import gregtech.api.recipes.RecipeMaps;
+-import gregtech.api.recipes.builders.SimpleRecipeBuilder;
+-import gregtech.api.recipes.category.RecipeCategories;
+-import mekanism.common.MekanismFluids;
++import mekanism.api.gas.GasRegistry;
+@@ -15 +9,0 @@
+-import net.minecraftforge.fml.common.Loader;
+@@ -18 +11,0 @@
+-import java.util.Collections;
+@@ -33 +25,0 @@
+-        register("blockNetherBrick", "red_nether_brick", 0);
+@@ -52,2 +44,3 @@
+ 
++    @SuppressWarnings("unchecked") // Mekanism 1.7.10 returns its recipe maps without type arguments.
+     public static void extendRecipes() {
+@@ -54,8 +46,0 @@
+-        extendInjectionRecipe();
+-        if (Loader.isModLoaded("gregtech") && AdditionalBlockTags.class.getClassLoader()
+-                .getResource("gregtech/api/recipes/category/RecipeCategories.class") != null) {
+-            GregTech.extendMaceratorRecipe();
+-        }
+-    }
+-
+-    private static void extendInjectionRecipe() {
+@@ -63 +48 @@
+-        AdvancedMachineInput plain = new AdvancedMachineInput(new ItemStack(vanillaBlock("hardened_clay")), MekanismFluids.Water);
++        AdvancedMachineInput plain = new AdvancedMachineInput(new ItemStack(vanillaBlock("hardened_clay")), GasRegistry.getGas("water"));
+@@ -69 +54 @@
+-            stack.setCount(original.getInput().itemStack.getCount());
++            stack.stackSize = original.getInput().itemStack.stackSize;
+@@ -76,16 +60,0 @@
+-    private static final class GregTech {
+-
+-        private static void extendMaceratorRecipe() {
+-            RecipeMap<SimpleRecipeBuilder> macerator = RecipeMaps.MACERATOR_RECIPES;
+-            ItemStack plain = new ItemStack(vanillaBlock("hardened_clay"));
+-            Recipe original = macerator.findRecipe(Long.MAX_VALUE, Collections.singletonList(plain), Collections.emptyList());
+-            if (original == null || original.getRecipeCategory() != RecipeCategories.MACERATOR_RECYCLING
+-                    || original.getInputs().size() != 1 || original.getInputs().get(0).isOreDict()
+-                    || !original.getFluidInputs().isEmpty()) return;
+-            SimpleRecipeBuilder tagged = new SimpleRecipeBuilder(original, macerator).clearInputs()
+-                    .input(HARDENED_CLAY, original.getInputs().get(0).getAmount());
+-            if (macerator.addRecipe(tagged.build())) macerator.removeRecipe(original);
+-        }
+-
+-    }
+-

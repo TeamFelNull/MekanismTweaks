@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MiningTool.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MiningTool.java
+@@ -4 +4 @@
+-import net.minecraft.block.state.IBlockState;
++import net.minecraft.block.Block;
+@@ -7 +7 @@
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.world.World;
+@@ -19,3 +19,4 @@
+-    default double nin$miningWork(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos) {
+-        float hardness = state.getBlockHardness(player.world, pos);
+-        float strength = ForgeHooks.blockStrength(state, player, player.world, pos);
++    default double nin$miningWork(EntityPlayer player, ItemStack stack, Block block, int x, int y, int z) {
++        World world = player.worldObj;
++        float hardness = block.getBlockHardness(world, x, y, z);
++        float strength = ForgeHooks.blockStrength(block, player, world, x, y, z);
+@@ -27 +28 @@
+-    double nin$breakEnergy(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos);
++    double nin$breakEnergy(EntityPlayer player, ItemStack stack, Block block, int x, int y, int z);

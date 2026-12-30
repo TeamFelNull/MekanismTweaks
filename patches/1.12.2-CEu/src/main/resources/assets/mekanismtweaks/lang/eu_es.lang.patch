@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/eu_es.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/eu_es.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Errendatze-ezarpenak
++mekanismtweaks.module.fortune_level=Aberastasun maila
++mekanismtweaks.module.luck_level=Arrantza zortearen maila
++mekanismtweaks.module.frosting_radius=Izozte erradioa
++mekanismtweaks.module.counter_damage=Kontraerasoaren kaltea
++mekanismtweaks.module.attack_players=Eraso jokalariei
++mekanismtweaks.module.attack_hostile=Eraso izaki etsaiei
++mekanismtweaks.module.attack_neutral=Eraso izaki neutralei
++mekanismtweaks.module.attack_friendly=Eraso izaki lagunkoiei
++mekanismtweaks.module.attack_other=Eraso beste izakiei
++mekanismtweaks.module.attack_nonliving=Eraso beste entitateei
++mekanismtweaks.module.attack_delay=Eraso-tartea

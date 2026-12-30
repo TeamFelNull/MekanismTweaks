@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
+@@ -33 +33 @@
+-        gasTank.setMaxGas(EnchantmentEffect.holdingCapacity(TileEntityGasTank.MAX_GAS, level));
++        ((GasTankCapacity) gasTank).nin$setMaxGas(EnchantmentEffect.holdingCapacity(TileEntityGasTank.MAX_GAS, level));

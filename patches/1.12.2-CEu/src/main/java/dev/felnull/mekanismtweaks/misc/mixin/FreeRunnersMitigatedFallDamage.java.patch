@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersMitigatedFallDamage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersMitigatedFallDamage.java
+@@ -6,2 +6,2 @@
+-import mekanism.common.item.ItemFreeRunners;
+-import net.minecraftforge.event.entity.living.LivingAttackEvent;
++import mekanism.common.CommonPlayerTickHandler;
++import net.minecraft.entity.EntityLivingBase;
+@@ -11,2 +11,2 @@
+-@Mixin(value = ItemFreeRunners.class, remap = false)
+-public class FreeRunnersMitigatedFallDamage {
++@Mixin(value = CommonPlayerTickHandler.class, remap = false)
++class FreeRunnersMitigatedFallDamage {
+@@ -14,4 +14,4 @@
+-    /** A fall uses energy for the damage left after mitigation, not for the damage before it as Mekanism does. */
+-    @ModifyExpressionValue(method = "onEntityAttacked", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/event/entity/living/LivingAttackEvent;getAmount()F"))
+-    private float mitigateFall(float amount, @Local(argsOnly = true) LivingAttackEvent event) {
+-        return amount * Ikistep.fallEnergyFactor(event.getEntityLiving());
++    /** Applies mitigation to the boots' cost per point of damage for both full and partial absorption. */
++    @ModifyExpressionValue(method = "getFallAbsorptionEnergyInfo", at = @At(value = "INVOKE", target = "Lmekanism/common/config/options/FloatOption;val()F"))
++    private float mitigateFall(float energyCost, @Local(argsOnly = true) EntityLivingBase base) {
++        return energyCost * Ikistep.fallEnergyFactor(base);

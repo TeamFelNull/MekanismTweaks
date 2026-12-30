@@ -1,0 +1,26 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -40,2 +40,9 @@
+     "ItemDropMerge",
++    "MekaSuitIkistep",
++    "MekaToolAdaptive",
++    "MekaToolAdaptiveArea",
++    "MekaToolContinuousTool",
++    "MekaToolGabaAna",
++    "MekaToolNestedVein",
++    "MekaToolVeinPosition",
+     "PlayerActionAtomicDisassembler",
+@@ -58 +64,0 @@
+-    "multiblock.AnyShapeReactorBlock",
+@@ -59,2 +65,3 @@
+     "multiblock.AnyShapeReactorController",
++    "multiblock.AnyShapeSPS",
+     "multiblock.AnySideReactorController",
+@@ -65,2 +72,3 @@
+     "multiblock.UnlimitedControllerFinder",
++    "multiblock.UnlimitedFissionReactor",
+     "multiblock.UnlimitedThermalEvaporationPlant"
+@@ -81,2 +89,3 @@
+     "multiblock.AnyShapePlasma",
++    "multiblock.AnyShapeSPSCore",
+     "multiblock.TurbineBladesInfo",

@@ -1,0 +1,16 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PersonalChest.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PersonalChest.java
+@@ -7 +6,0 @@
+-import mekanism.common.tile.prefab.TileEntityBasicBlock;
+@@ -8,2 +7,3 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.tileentity.TileEntity;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -12 +12 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -18,2 +18,2 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/common/base/ISustainedInventory;setInventory(Lnet/minecraft/nbt/NBTTagList;[Ljava/lang/Object;)V"))
+-    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local TileEntityBasicBlock tileEntity) {
++    @Inject(method = "restorePlacementData", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismPlacementData;restoreCommon(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/EntityLivingBase;Lnet/minecraft/tileentity/TileEntity;)V"))
++    private void placeHolding(CallbackInfo ci, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) TileEntity tileEntity) {

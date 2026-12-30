@@ -1,0 +1,60 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -45 +44,0 @@
+-    public static int maxMuffling;
+@@ -53,3 +51,0 @@
+-    public static int maxOperationsPump;
+-    public static int maxOperationsPlenisher;
+-    public static int maxOperationsFormulaicAssemblicator;
+@@ -79,2 +75,3 @@
+     public static boolean allowHoldingMultiblockHousing;
++    public static boolean allowHoldingReactorController;
+     public static boolean allowHoldingSalinationController;
+@@ -81,2 +77,0 @@
+-    public static boolean allowHoldingReactorController;
+-    public static boolean allowHoldingSteamParts;
+@@ -92,2 +86,0 @@
+-    public static boolean unlimitIndustrialTurbine;
+-    public static boolean unlimitThermoelectricBoiler;
+@@ -188,4 +180,0 @@
+-        maxMuffling = config.getInt("MaxMuffling", category, 4, 1, 64,
+-                "Maximum Muffling Upgrades installed in a machine. 1 to silence machines with one upgrade as in Mekanism 1.21.\n" +
+-                        "Can also be installed in Digital Miners to reduce block break particles exponentially, at max sending no event for far lighter operation.\n" +
+-                        "Larger max allows finer control over sound and particles, at most 64 steps due to packet bit width.");
+@@ -216,6 +204,0 @@
+-        maxOperationsPump = config.getInt("MaxOperationsPump", category, 4096, 1, Integer.MAX_VALUE / 20,
+-                "Maximum pumping operations per Electric Pump per tick.");
+-        maxOperationsPlenisher = config.getInt("MaxOperationsPlenisher", category, 4096, 1, Integer.MAX_VALUE / 20,
+-                "Maximum placement operations per Fluidic Plenisher per tick.");
+-        maxOperationsFormulaicAssemblicator = config.getInt("MaxOperationsFormulaicAssemblicator", category, 4096, 1, Integer.MAX_VALUE / 20,
+-                "Maximum crafts per Formulaic Assemblicator per tick.");
+@@ -282 +265 @@
+-                        "Provides 4 pages per level for Personal Chest and Robit, and multiplies item/fluid/gas/energy/heat capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
++                        "Provides 4 pages per level for Electric Chest and Robit, and multiplies item/fluid/gas/energy/heat capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
+@@ -290 +273 @@
+-                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Thermal Evaporation Plant, Fusion Reactor, Industrial Turbine and Thermoelectric Boiler.");
++                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Solar Evaporation Plant and Fusion Reactor.");
+@@ -292 +275 @@
+-                "Allow Holding on Thermal Evaporation Controller, multiplying output tank.");
++                "Allow Holding on Solar Evaporation Controller, multiplying output tank.");
+@@ -295,2 +277,0 @@
+-        allowHoldingSteamParts = config.getBoolean("AllowHoldingSteamParts", category, true,
+-                "Allow Holding on parts of Industrial Turbine and Thermoelectric Boiler, multiplying heat transfer for Superheating Element, steam flow for Turbine Vent and Pressure Disperser, water recovery for Saturating Condenser, harnessed blades for Electromagnetic Coil, and blade length for Turbine Rotor which must fit inside the turbine.");
+@@ -326 +307 @@
+-                "Relieve Dynamic Tank of the 18-block size limit, scaling capacity with volume.");
++                "Relieve Dynamic Tank of the 5832-block volume limit, scaling capacity with volume.");
+@@ -328,3 +309,2 @@
+-                "Relieve Thermal Evaporation Plant of the 4x4 base and the 3-18 height limit (down to 3x3x2), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +
+-                        "Solar generators work anywhere on surfaces within the plant, and the water level renders up to the leaking height, so solars along the edges (except the corners) lower the water level and internal volume.\n" +
+-                        "Maximum temperature is set by general/EvaporationMaxTemp in mekanism.cfg.");
++                "Relieve Solar Evaporation Plant of the 4x4 base and the 3-18 height limit (down to 3x3x2), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +
++                        "Solar generators work anywhere on surfaces within the plant, and the water level renders up to the leaking height, so solars along the edges (except the corners) lower the water level and internal volume.");
+@@ -332,7 +312 @@
+-                "Relieve Induction Matrix of the 18-block size limit, while also charging and discharging items via GUI up to the output rate and 256 times the item's transfer rate.");
+-        unlimitIndustrialTurbine = config.getBoolean("UnlimitIndustrialTurbine", category, true,
+-                "Relieve Industrial Turbine of the 18-block size limit, scaling energy capacity with volume, steam tank with steam volume, steam flow with steam volume times Pressure Dispersers, and blade length with rotor height though larger blades must fit inside turbines, while also blades beyond Electromagnetic Coil harnessing spin freely.\n" +
+-                        "Note that efficiency is the total share of steam captured across the area each blade sweeps, with full remixing between stages yielding 1 − ∏(1 − (swept area) / (floor area)), reaching 91.0% with 28 blades in 17x17 turbines and 99.96% in 11x11 turbines.\n" +
+-                        "Disabled, efficiency is (blades)/28, reaching 100% with 28 blades in any shape as in Mekanism.");
+-        unlimitThermoelectricBoiler = config.getBoolean("UnlimitThermoelectricBoiler", category, true,
+-                "Relieve Thermoelectric Boiler of the 18-block size limit, scaling water tank with water volume, steam tank with steam volume, and heat capacity with housing blocks.");
++                "Relieve Induction Matrix of the 5832-block volume limit, while also charging and discharging items via GUI up to the output rate and 256 times the item's transfer rate.");

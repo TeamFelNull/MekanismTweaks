@@ -1,0 +1,23 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
+@@ -11,2 +11,3 @@
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerHarvest;
++import dev.felnull.mekanismtweaks.misc.GabaAna;
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
+@@ -43,2 +44,7 @@
+         return isRemote || nin$miningVein.get() != null;
++    }
++
++    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$Finder;access$000(Lmekanism/common/item/ItemAtomicDisassembler$Finder;Lmekanism/api/Coord4D;)Z"))
++    private boolean allowGabaAnaNeighbor(Finder finder, Coord4D position, Operation<Boolean> original, @Local(argsOnly = true) EntityPlayer player) {
++        return GabaAna.of(player).disassembler || original.call(finder, position);
+     }
+@@ -99,7 +105 @@
+-        World world = user.worldObj;
+-        int x = pos.xCoord, y = pos.yCoord, z = pos.zCoord;
+-        block.onBlockDestroyedByPlayer(world, x, y, z, meta);
+-        if (!world.setBlockToAir(x, y, z)) return false;
+-        block.breakBlock(world, x, y, z, block, meta);
+-        block.dropBlockAsItem(world, x, y, z, meta, 0);
+-        return true;
++        return AtomicDisassemblerHarvest.breakBlock(user, pos, tool, false);

@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/MiningNeighborUpdates.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/MiningNeighborUpdates.java
+@@ -10 +10 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -78 +78 @@
+-    @WrapMethod(method = "onUpdate")
++    @WrapMethod(method = "onUpdateServer")
+@@ -81 +81 @@
+-        if (miner.getWorld().isRemote || miner.oresToMine.isEmpty()) original.call();
++        if (miner.oresToMine.isEmpty()) original.call();

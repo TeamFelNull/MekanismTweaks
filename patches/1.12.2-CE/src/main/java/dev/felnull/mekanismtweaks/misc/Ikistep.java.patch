@@ -1,0 +1,33 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
+@@ -4,2 +4,3 @@
+ import dev.felnull.mekanismtweaks.MinecraftUtil;
++import dev.felnull.mekanismtweaks.ModPresence;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -9,2 +10,5 @@
+ import mekanism.common.item.ItemFreeRunners;
++import mekanism.mekasuit.common.config.MekaSuitConfig;
++import mekanism.mekasuit.common.content.gear.MekaSuitMobilityHelper;
++import mekanism.mekasuit.common.item.ItemMekaSuitArmor;
+ import net.minecraft.client.entity.EntityPlayerSP;
+@@ -36,2 +40,2 @@
+-        if (!(boots.getItem() instanceof ItemFreeRunners) || !Mekanism.freeRunnerOn.contains(player.getUniqueID())) return null;
+-        return boots;
++        if (boots.getItem() instanceof ItemFreeRunners) return Mekanism.freeRunnerOn.contains(player.getUniqueID()) ? boots : null;
++        return mekaStep(boots) > 0 ? boots : null;
+@@ -42 +46,7 @@
+-        return 1.002F + MinecraftUtil.jumpBoostHeightBonus(player) + stepHeight - MinecraftUtil.PLAYER_STEP_HEIGHT;
++        float assist = mekaStep(player.getItemStackFromSlot(EntityEquipmentSlot.FEET));
++        return (assist > 0 ? stepHeight + assist : stepHeight + 1.002F - MinecraftUtil.PLAYER_STEP_HEIGHT) + MinecraftUtil.jumpBoostHeightBonus(player);
++    }
++
++    private static float mekaStep(ItemStack boots) {
++        return boots != null && ModPresence.exists("mekanismmekasuit") && boots.getItem() instanceof ItemMekaSuitArmor
++                ? MekaSuitMobilityHelper.getStepHeight(boots) : 0;
+@@ -50,2 +60,4 @@
+-        double left = storedEnergy(freeRunners) - MinecraftUtil.fallDamage(player) * 50 * fallEnergyFactor(player)
+-                - ground * MekanismTweaks.energyUsageMidair;
++        double fallDamage = MinecraftUtil.fallDamage(player);
++        double fallCost = freeRunners.getItem() instanceof ItemFreeRunners ? fallDamage * 50 * fallEnergyFactor(player)
++                : Math.ceil(fallDamage * ((ItemMekaSuitArmor) freeRunners.getItem()).getDamageAbsorptionRatio() * MekaSuitConfig.suitDamageUsage);
++        double left = storedEnergy(freeRunners) - fallCost - ground * MekanismTweaks.energyUsageMidair;

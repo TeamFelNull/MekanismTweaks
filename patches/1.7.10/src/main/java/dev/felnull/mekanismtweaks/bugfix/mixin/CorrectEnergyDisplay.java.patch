@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
+@@ -5,2 +5,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import mekanism.api.util.UnitDisplayUtils;
+ import mekanism.common.tile.TileEntityChemicalInfuser;
+@@ -11 +11,0 @@
+-import mekanism.common.util.UnitDisplayUtils;
+@@ -33 +33 @@
+-    @ModifyConstant(method = "getDisplayShort(DLmekanism/common/util/UnitDisplayUtils$ElectricUnit;)Ljava/lang/String;", constant = @Constant(intValue = 2))
++    @ModifyConstant(method = "getDisplayShort(DLmekanism/api/util/UnitDisplayUtils$ElectricUnit;)Ljava/lang/String;", constant = @Constant(intValue = 2))

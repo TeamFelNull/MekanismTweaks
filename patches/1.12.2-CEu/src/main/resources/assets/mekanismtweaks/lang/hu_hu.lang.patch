@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/hu_hu.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/hu_hu.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Megjelenítési beállítások
++mekanismtweaks.module.fortune_level=Szerencse szintje
++mekanismtweaks.module.luck_level=Horgászszerencse szintje
++mekanismtweaks.module.frosting_radius=Fagyasztási sugár
++mekanismtweaks.module.counter_damage=Ellentámadás sebzése
++mekanismtweaks.module.attack_players=Játékosok támadása
++mekanismtweaks.module.attack_hostile=Ellenséges lények támadása
++mekanismtweaks.module.attack_neutral=Semleges lények támadása
++mekanismtweaks.module.attack_friendly=Barátságos lények támadása
++mekanismtweaks.module.attack_other=Egyéb lények támadása
++mekanismtweaks.module.attack_nonliving=Egyéb entitások támadása
++mekanismtweaks.module.attack_delay=Támadási időköz

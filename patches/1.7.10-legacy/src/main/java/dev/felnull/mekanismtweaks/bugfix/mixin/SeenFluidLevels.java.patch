@@ -1,0 +1,24 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SeenFluidLevels.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SeenFluidLevels.java
+@@ -10,2 +9,0 @@
+-import mekanism.client.render.tileentity.RenderThermoelectricBoiler;
+-import mekanism.common.tile.TileEntityBoilerCasing;
+@@ -43,18 +40,0 @@
+-
+-@Mixin(value = RenderThermoelectricBoiler.class, remap = false)
+-abstract class SeenBoilerLevels {
+-
+-    @Shadow protected abstract int getStages(int height);
+-
+-    @WrapOperation(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/tileentity/RenderThermoelectricBoiler;getLowerDisplay(Lmekanism/client/render/tileentity/RenderDynamicTank$RenderData;Lnet/minecraftforge/fluids/Fluid;Lnet/minecraft/world/World;)[Lmekanism/client/render/MekanismRenderer$DisplayInteger;"))
+-    private DisplayInteger[] listNone(RenderThermoelectricBoiler renderer, RenderDynamicTank.RenderData data, Fluid fluid, World world, Operation<DisplayInteger[]> original) {
+-        return null;
+-    }
+-
+-    @Expression("?[?]")
+-    @WrapOperation(method = "renderAModelAt", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntityBoilerCasing tileEntity, @Local(ordinal = 0) RenderDynamicTank.RenderData data) {
+-        return FluidBox.get(tileEntity.structure.waterStored.getFluid(), data.length, data.height, data.width, stage, getStages(data.height));
+-    }
+-
+-}

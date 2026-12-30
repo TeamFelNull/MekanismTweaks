@@ -1,0 +1,32 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerContinuousClick.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerContinuousClick.java
+@@ -5,2 +5,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -12,2 +13,5 @@
+ import mekanism.common.item.ItemAtomicDisassembler.Mode;
++import mekanism.mekasuit.common.config.MekaSuitConfig;
++import mekanism.mekasuit.common.content.gear.MekaToolModuleHelper;
++import mekanism.mekasuit.common.item.ItemMekaTool;
+ import net.minecraft.block.state.IBlockState;
+@@ -143,4 +147,11 @@
+         return AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(stack, state.getBlockHardness(player.world, pos)), state, player, player.world, pos);
+     }
+ 
++}
++
++/** Its energy as the Atomic Disassembler's, by the rate of its mining usage. */
++@RequiresMod("mekanismmekasuit")
++@Mixin(value = ItemMekaTool.class, remap = false)
++abstract class MekaToolContinuousTool implements MiningTool {
++
+     @Override
+@@ -147,2 +158,5 @@
+-    public boolean nin$hitsByAttack() {
+-        return false; // Mekanism 9's hits again in hitEntity, measured there (AtomicDisassemblerAdaptive).
++    public double nin$breakEnergy(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos) {
++        long cost = MekaToolModuleHelper.getMiningEnergyCost(stack, state.getBlockHardness(player.world, pos));
++        long rate = MekaToolModuleHelper.hasSilkTouch(stack) ? MekaSuitConfig.toolSilkMiningUsage : MekaSuitConfig.toolMiningUsage;
++        return AtomicDisassemblerEnergy.breakEnergy(cost, rate, ((ItemMekaTool) (Object) this).getEnergy(stack), state, player, player.world, pos,
++                MekanismTweaks.atomicDisassemblerAdaptive);

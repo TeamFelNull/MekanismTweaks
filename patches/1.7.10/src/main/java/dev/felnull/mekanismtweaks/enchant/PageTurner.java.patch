@@ -1,0 +1,37 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/PageTurner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/PageTurner.java
+@@ -2,2 +2,5 @@
+ 
++import cpw.mods.fml.client.config.GuiUtils;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import net.minecraft.client.gui.FontRenderer;
+@@ -6,4 +9 @@
+-import net.minecraft.client.renderer.GlStateManager;
+-import net.minecraftforge.fml.client.config.GuiUtils;
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
++import org.lwjgl.opengl.GL11;
+@@ -27,2 +27,2 @@
+-        if (mouseY < y || mouseY >= y + height || mouseX < x || mouseX >= x + width) return 0;
+-        return mouseX < x + ARROW ? -1 : mouseX >= x + width - ARROW ? 1 : 0;
++        if (mouseY < yPosition || mouseY >= yPosition + height || mouseX < xPosition || mouseX >= xPosition + width) return 0;
++        return mouseX < xPosition + ARROW ? -1 : mouseX >= xPosition + width - ARROW ? 1 : 0;
+@@ -32 +32 @@
+-    public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
++    public void drawButton(Minecraft mc, int mouseX, int mouseY) {
+@@ -35,2 +35,2 @@
+-        drawArrow(mc, x, "<", pointed < 0);
+-        drawArrow(mc, x + width - ARROW, ">", pointed > 0);
++        drawArrow(mc, xPosition, "<", pointed < 0);
++        drawArrow(mc, xPosition + width - ARROW, ">", pointed > 0);
+@@ -39 +39 @@
+-        font.drawString(page, x + (width - font.getStringWidth(page) + 1) / 2, y + 2, 0x404040);
++        font.drawString(page, xPosition + (width - font.getStringWidth(page) + 1) / 2, yPosition + 2, 0x404040);
+@@ -43,3 +43,3 @@
+-        GlStateManager.color(1, 1, 1, 1);
+-        GuiUtils.drawContinuousTexturedBox(BUTTON_TEXTURES, x, y, 0, pointed ? 86 : 66, ARROW, ARROW, 200, 20, 2, 3, 2, 2, zLevel);
+-        drawCenteredString(mc.fontRenderer, arrow, x + ARROW / 2, y + 2, pointed ? 0xFFFFA0 : 0xE0E0E0);
++        GL11.glColor4f(1, 1, 1, 1);
++        GuiUtils.drawContinuousTexturedBox(buttonTextures, x, yPosition, 0, pointed ? 86 : 66, ARROW, ARROW, 200, 20, 2, 3, 2, 2, zLevel);
++        drawCenteredString(mc.fontRenderer, arrow, x + ARROW / 2, yPosition + 2, pointed ? 0xFFFFA0 : 0xE0E0E0);

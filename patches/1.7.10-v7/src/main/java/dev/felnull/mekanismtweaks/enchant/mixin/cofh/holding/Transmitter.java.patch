@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
+@@ -28,4 +28 @@
+-            @At(value = "FIELD", target = "Lmekanism/common/Tier$PipeTier;pipePullAmount:I", remap = false),
+-            @At(value = "FIELD", target = "Lmekanism/common/Tier$TubeTier;tubeCapacity:I", remap = false),
+-            @At(value = "FIELD", target = "Lmekanism/common/Tier$TubeTier;tubePullAmount:I", remap = false),
+-            @At(value = "FIELD", target = "Lmekanism/common/Tier$TransporterTier;pullAmount:I", remap = false)}, remap = true)
++            @At(value = "FIELD", target = "Lmekanism/common/Tier$PipeTier;pipePullAmount:I", remap = false)}, remap = true)

@@ -1,0 +1,47 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/ConfigGuiFactory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/ConfigGuiFactory.java
+@@ -8,5 +8,5 @@
+-import net.minecraftforge.fml.client.IModGuiFactory;
+-import net.minecraftforge.fml.client.config.GuiConfig;
+-import net.minecraftforge.fml.client.config.GuiConfigEntries;
+-import net.minecraftforge.fml.client.config.GuiConfigEntries.IConfigEntry;
+-import net.minecraftforge.fml.client.config.IConfigElement;
++import cpw.mods.fml.client.IModGuiFactory;
++import cpw.mods.fml.client.config.GuiConfig;
++import cpw.mods.fml.client.config.GuiConfigEntries;
++import cpw.mods.fml.client.config.GuiConfigEntries.IConfigEntry;
++import cpw.mods.fml.client.config.IConfigElement;
+@@ -25,2 +25,2 @@
+-    public boolean hasConfigGui() {
+-        return true;
++    public Class<? extends GuiScreen> mainConfigGuiClass() {
++        return ConfigScreen.class;
+@@ -29,6 +29,14 @@
+-    @Override
+-    public GuiScreen createConfigGui(GuiScreen parentScreen) {
+-        List<IConfigElement> elements = new ArrayList<>();
+-        for (String category : MekanismTweaks.config.getCategoryNames())
+-            elements.add(categoryElement(MekanismTweaks.config.getCategory(category)));
+-        return new GuiConfig(parentScreen, elements, "mekanismtweaks", false, false, "MekanismTweaks");
++    /** FML 1.7.10 makes the config screen from its class. */
++    public static class ConfigScreen extends GuiConfig {
++
++        public ConfigScreen(GuiScreen parentScreen) {
++            super(parentScreen, elements(), "mekanismtweaks", false, false, "MekanismTweaks");
++        }
++
++        private static List<IConfigElement> elements() {
++            List<IConfigElement> elements = new ArrayList<>();
++            for (String category : MekanismTweaks.config.getCategoryNames())
++                elements.add(categoryElement(MekanismTweaks.config.getCategory(category)));
++            return elements;
++        }
++
+@@ -79,2 +87,7 @@
+ 
++    @Override
++    public RuntimeOptionGuiHandler getHandlerFor(RuntimeOptionCategoryElement element) {
++        return null;
++    }
++
+ }

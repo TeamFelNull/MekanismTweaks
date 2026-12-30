@@ -1,0 +1,19 @@
+--- a/dependencies.gradle
++++ b/dependencies.gradle
+@@ -2,6 +2,3 @@
+-    // Mekanism 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:Mekanism-268560:2475797"))
+-    // Mekanism Generators 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-generators-268566:2475792"))
+-    // Mekanism Tools 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-tools-268567:2475793"))
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:Core:9.10.53"))
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:Generators:9.10.53"))
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:Tools:9.10.53"))
+@@ -17,2 +14,6 @@
+     // Mods to play with in the development client, as 1.12.2 has (NEI for JEI, Extra Utilities' Trash Can for Trash Cans).
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:Ultimate:9.10.53")) // CE's Ultimate factories and machines, a module of their own. The Pigment Mixer is a Mixin's target.
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:MekaSuit:9.10.53"))
++    devOnlyNonPublishable(rfg.deobf("mekanism.ce:Nuclear:9.10.53")) // The Isotopic Centrifuge is a Mixin's target.
++    runtimeOnlyNonPublishable(rfg.deobf("mekanism.ce:DefenseTech:9.10.53")) // CE's other module, only for 1.7.10.
+     runtimeOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:GTNHLib:0.11.48:dev"))

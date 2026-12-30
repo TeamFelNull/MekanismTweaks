@@ -1,0 +1,27 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
+@@ -3,3 +3,3 @@
+-import mekanism.api.IEvaporationSolar;
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
++import mekanism.api.ISalinationSolar;
++import mekanism.common.tile.TileEntitySolarEvaporationBlock;
++import mekanism.common.tile.TileEntitySolarEvaporationController;
+@@ -8 +8 @@
+-/** What Mekanism takes for a Thermal Evaporation Plant's blocks. */
++/** What Mekanism takes for a Solar Evaporation Plant's blocks. */
+@@ -11 +11 @@
+-    private final TileEntityThermalEvaporationController controller;
++    private final TileEntitySolarEvaporationController controller;
+@@ -13 +13 @@
+-    public EvaporationBlocks(TileEntityThermalEvaporationController controller) {
++    public EvaporationBlocks(TileEntitySolarEvaporationController controller) {
+@@ -20 +20 @@
+-        if (tile instanceof TileEntityThermalEvaporationController && tile != controller) {
++        if (tile instanceof TileEntitySolarEvaporationController && tile != controller) {
+@@ -24 +24 @@
+-        return tile instanceof TileEntityThermalEvaporationBlock;
++        return tile instanceof TileEntitySolarEvaporationBlock;
+@@ -30 +30 @@
+-        return tile instanceof IEvaporationSolar && !tile.isInvalid();
++        return tile instanceof ISalinationSolar && !tile.isInvalid();

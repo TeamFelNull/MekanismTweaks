@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/FlameTargets.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/FlameTargets.java
+@@ -5,3 +5,2 @@
+-import net.minecraft.util.EntitySelectors;
+-import net.minecraft.util.math.AxisAlignedBB;
+-import net.minecraft.util.math.MathHelper;
++import net.minecraft.util.AxisAlignedBB;
++import net.minecraft.util.MathHelper;
+@@ -35 +34 @@
+-            for (Entity entity : world.loadedEntityList) if (!(entity instanceof EntityFlame) && EntitySelectors.NOT_SPECTATING.apply(entity)) {
++            for (Entity entity : world.loadedEntityList) if (!(entity instanceof EntityFlame)) {
+@@ -43 +42 @@
+-            if (target.getEntityBoundingBox().intersects(box)) targets.add(target);
++            if (target.boundingBox.intersectsWith(box)) targets.add(target);
+@@ -49 +48 @@
+-        AxisAlignedBB box = target.getEntityBoundingBox().grow(REACH);
++        AxisAlignedBB box = target.boundingBox.expand(REACH, REACH, REACH);
+@@ -56 +55 @@
+-        return MathHelper.floor(position) >> 4;
++        return MathHelper.floor_double(position) >> 4;

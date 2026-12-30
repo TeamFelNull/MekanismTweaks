@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/BasicMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/BasicMachine.java
+@@ -5,3 +5,5 @@
+ import dev.felnull.mekanismtweaks.upgrade.Temp;
++import mekanism.common.IUpgradeManagement;
+ import mekanism.common.tile.TileEntityBasicMachine;
++import mekanism.common.util.MekanismUtils;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -16 +18 @@
+-    @Shadow public int ticksRequired;
++    @Shadow public int TICKS_REQUIRED;
+@@ -22 +24 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(MekanismUtils.getTicks((IUpgradeManagement) this, TICKS_REQUIRED), MekanismTweaks.maxOperationsOther);

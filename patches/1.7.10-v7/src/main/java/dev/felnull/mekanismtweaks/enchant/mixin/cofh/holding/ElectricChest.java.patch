@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/ElectricChest.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/ElectricChest.java
+@@ -18 +18 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/common/base/ISustainedInventory;setInventory(Lnet/minecraft/nbt/NBTTagList;[Ljava/lang/Object;)V"))
++    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/common/ISustainedInventory;setInventory(Lnet/minecraft/nbt/NBTTagList;[Ljava/lang/Object;)V"))

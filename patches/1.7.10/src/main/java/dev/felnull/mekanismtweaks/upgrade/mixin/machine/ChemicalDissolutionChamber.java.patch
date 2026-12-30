@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ChemicalDissolutionChamber.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ChemicalDissolutionChamber.java
+@@ -37,3 +37,3 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;energyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctEnergyPerTick(double energyPerTick) {
+-        return Temp.correctEnergyPerTick(energyPerTick);
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalDissolutionChamber;energyUsage:D", opcode = Opcodes.GETFIELD))
++    private double correctEnergyPerTick(double energyUsage) {
++        return Temp.correctEnergyPerTick(energyUsage);

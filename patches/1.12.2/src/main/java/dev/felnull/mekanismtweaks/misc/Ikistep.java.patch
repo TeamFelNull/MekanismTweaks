@@ -1,0 +1,141 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
+@@ -11,3 +11,5 @@
+ import net.minecraft.block.state.IBlockState;
++import net.minecraft.client.Minecraft;
+ import net.minecraft.client.entity.EntityPlayerSP;
++import net.minecraft.client.particle.ParticleDigging;
+ import net.minecraft.entity.EntityLivingBase;
+@@ -22,3 +24,5 @@
+ import net.minecraft.util.math.BlockPos;
++import net.minecraft.world.World;
+ import net.minecraft.world.WorldServer;
++import net.minecraftforge.fml.common.network.NetworkRegistry;
+ import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+@@ -110 +114 @@
+-    public static void kickStep(EntityPlayerMP player, float rise) {
++    public static void kickStep(EntityPlayerMP player, float rise) {
+@@ -113,2 +117,5 @@
+         WorldServer world = player.getServerWorld();
++        double fallDistance = Math.max(0, player.fallDistance - 3);
++        double groundDistance = midair ? distanceToGround(player) : 0;
++        if (midair) sendAirKick(player, kick.x, kick.y, kick.z, fallDistance + groundDistance);
+         BlockPos pos = new BlockPos(kick.x, kick.y - 0.2, kick.z);
+@@ -117 +124 @@
+-        int count = (int) (150 * Math.min(2.5, 0.2 + Math.ceil(10 * rise) / 150));
++        int count = kickParticleCount(fallDistance + rise);
+@@ -120,2 +127,15 @@
+         }
++    }
++
++    public static int kickParticleCount(double distance) {
++        return (int) (150 * Math.min(2.5, 0.2 + Math.ceil(10 * Math.max(0, distance)) / 150));
++    }
++
++    public static double airKickSpeed(double angle) {
++        return Math.max(0.15, 0.30 - 0.15 * angle / (Math.PI / 4));
++    }
++
++    private static void sendAirKick(EntityPlayerMP player, double x, double y, double z, double distance) {
++        MekanismTweaks.network.sendToAllAround(new AirKickParticles(kickParticleCount(distance), x, y, z),
++                new NetworkRegistry.TargetPoint(player.dimension, x, y, z, 64));
+     }
+@@ -263 +283,7 @@
+-                if (MekanismTweaks.enableIkistep && !player.onGround && payForAirJump(player)) {
++                boolean enabled = MekanismTweaks.enableIkistep;
++                boolean airborne = !player.onGround;
++                boolean canPay = enabled && airborne && canPayForAirJump(player);
++                logAirJump("server", player, enabled, airborne, canPay);
++                if (canPay) {
++                    double groundDistance = distanceToGround(player);
++                    double fallDistance = Math.max(0, player.fallDistance - 3);
+@@ -264,2 +290,10 @@
+-                    player.jump();
+-                    player.velocityChanged = true;
++                    payForAirJump(player);
++                    player.jump();
++                    sendAirKick(player, player.posX, player.posY, player.posZ, fallDistance + groundDistance);
++                    WorldServer world = player.getServerWorld();
++                    IBlockState state = Blocks.STAINED_GLASS.getDefaultState();
++                    int count = kickParticleCount(fallDistance + MinecraftUtil.jumpHeight(player.motionY));
++                    if (!state.getBlock().addLandingEffects(state, world, player.getPosition(), state, player, count)) {
++                        world.spawnParticle(EnumParticleTypes.BLOCK_DUST, player.posX, player.posY, player.posZ, count, 0, 0, 0, 0.15, Block.getStateId(state));
++                    }
++                    player.velocityChanged = true;
+@@ -272,2 +302,75 @@
+ 
++    public static class AirKickParticles implements IMessage, IMessageHandler<AirKickParticles, IMessage> {
++
++        private int count;
++        private double x, y, z;
++
++        public AirKickParticles() {
++        }
++
++        private AirKickParticles(int count, double x, double y, double z) {
++            this.count = count;
++            this.x = x;
++            this.y = y;
++            this.z = z;
++        }
++
++        @Override
++        public void fromBytes(ByteBuf buf) {
++            count = buf.readInt();
++            x = buf.readDouble();
++            y = buf.readDouble();
++            z = buf.readDouble();
++        }
++
++        @Override
++        public void toBytes(ByteBuf buf) {
++            buf.writeInt(count);
++            buf.writeDouble(x);
++            buf.writeDouble(y);
++            buf.writeDouble(z);
++        }
++
++        @Override
++        @SideOnly(Side.CLIENT)
++        public IMessage onMessage(AirKickParticles message, MessageContext context) {
++            Minecraft.getMinecraft().addScheduledTask(() -> spawnAirKick(message));
++            return null;
++        }
++
++        @SideOnly(Side.CLIENT)
++        private static void spawnAirKick(AirKickParticles message) {
++            Minecraft minecraft = Minecraft.getMinecraft();
++            World world = minecraft.world;
++            if (world == null) return;
++            for (int i = 0; i < message.count; i++) {
++                double azimuth = world.rand.nextDouble() * Math.PI * 2;
++                double horizontalX = Math.cos(azimuth), horizontalZ = Math.sin(azimuth);
++                double maxAngle = Math.atan(1 / Math.max(Math.abs(horizontalX), Math.abs(horizontalZ)));
++                double angle = world.rand.nextDouble() * maxAngle;
++                double horizontal = Math.sin(angle);
++                double directionX = horizontal * horizontalX;
++                double directionY = -Math.cos(angle);
++                double directionZ = horizontal * horizontalZ;
++                double speed = airKickSpeed(angle);
++                ParticleDigging particle = new KickParticle(world, message.x, message.y, message.z,
++                        directionX * speed, directionY * speed, directionZ * speed);
++                minecraft.effectRenderer.addEffect(particle);
++            }
++        }
++
++    }
++
++    @SideOnly(Side.CLIENT)
++    private static final class KickParticle extends ParticleDigging {
++
++        private KickParticle(World world, double x, double y, double z, double motionX, double motionY, double motionZ) {
++            super(world, x, y, z, motionX, motionY, motionZ, Blocks.STAINED_GLASS.getDefaultState());
++            this.init();
++            this.motionX = motionX;
++            this.motionY = motionY;
++            this.motionZ = motionZ;
++        }
++
++    }
++
+ }

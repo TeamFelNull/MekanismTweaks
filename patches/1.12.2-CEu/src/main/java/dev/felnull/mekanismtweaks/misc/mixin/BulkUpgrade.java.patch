@@ -1,0 +1,60 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
+@@ -8,2 +8 @@
+-import mekanism.client.gui.GuiUpgradeManagement;
+-import mekanism.common.PacketHandler;
++import mekanism.client.gui.element.window.GuiUpgradeWindow;
+@@ -11,2 +9,0 @@
+-import mekanism.common.tile.component.TileComponentUpgrade;
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
+@@ -15 +11,0 @@
+-import net.minecraft.client.gui.GuiScreen;
+@@ -18 +13,0 @@
+-import net.minecraft.tileentity.TileEntity;
+@@ -24 +18,0 @@
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+@@ -30,3 +23,0 @@
+-import org.spongepowered.asm.mixin.injection.Slice;
+-
+-import javax.annotation.Nullable;
+@@ -87,2 +78,2 @@
+-@Mixin(value = TileComponentUpgrade.class, remap = false)
+-abstract class BulkInstall {
++@Mixin(value = GuiUpgradeWindow.class, remap = false)
++class BulkRemoveGui {
+@@ -90,13 +81,3 @@
+-    @Shadow private int upgradeSlot;
+-
+-    @Shadow public TileEntityContainerBlock tileEntity;
+-
+-    @Shadow public abstract int getUpgrades(Upgrade upgrade);
+-
+-    @Shadow public abstract void addUpgrade(Upgrade upgrade);
+-
+-    @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;shrink(I)V", remap = true))
+-    private int installAllUpgradesInSlot(int quantity, @Local Upgrade type) {
+-        int amount = Math.min(tileEntity.inventory.get(upgradeSlot).getCount(), quantity + type.getMax() - getUpgrades(type));
+-        while (quantity++ < amount) addUpgrade(type);
+-        return amount;
++    @ModifyArg(method = "renderForeground", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/text/TextComponentString;<init>(Ljava/lang/String;)V", ordinal = 1, remap = true))
++    private String unlimit(String msg, @Local Upgrade selectedType) {
++        return selectedType.getMaxInstalled() == Integer.MAX_VALUE ? msg.split("/")[0] : msg;
+@@ -106,18 +86,0 @@
+-
+-@Mixin(value = GuiUpgradeManagement.class, remap = false)
+-class BulkRemoveGui {
+-
+-    @Shadow @Nullable private Upgrade selectedType;
+-
+-    @ModifyArg(method = "drawGuiContainerForegroundLayer", at = @At(value = "INVOKE", target = "Lmekanism/client/gui/GuiUpgradeManagement;renderText(Ljava/lang/String;IIFZ)V", ordinal = 2, remap = false), index = 0, remap = true)
+-    private String unlimit(String text) {
+-        return selectedType != null && selectedType.getMax() == Integer.MAX_VALUE ? text.split("/")[0] : text;
+-    }
+-
+-    /** The remove button removes all with Shift, one without. */
+-    @WrapOperation(method = "actionPerformed", at = @At(value = "INVOKE", target = "Lmekanism/common/PacketHandler;sendToServer(Lnet/minecraftforge/fml/common/network/simpleimpl/IMessage;)V", remap = false), slice = @Slice(from = @At(value = "NEW", target = "Lmekanism/common/network/PacketRemoveUpgrade$RemoveUpgradeMessage;", remap = false)), remap = true)
+-    private void removeByCount(PacketHandler instance, IMessage message, Operation<Void> original, @Local TileEntity tile) {
+-        Bulk.send(tile.getPos(), selectedType, GuiScreen.isShiftKeyDown() ? -Integer.MAX_VALUE : -1);
+-    }
+-
+-}

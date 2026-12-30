@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
+@@ -6 +6 @@
+-import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -10,2 +10,3 @@
+ import mekanism.common.tile.TileEntityInductionProvider;
++import net.minecraft.tileentity.TileEntity;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -16 +17 @@
+-class InductionCellTile implements Holding.Tile {
++abstract class InductionCellTile extends TileEntity implements Holding.Tile {
+@@ -29,2 +30,7 @@
+ 
++    @Override
++    public boolean nin$allowsHolding() {
++        return MekanismTweaks.allowHoldingInductionMatrix;
++    }
++
+     @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
+@@ -32 +38 @@
+-        return EnchantmentEffect.holdingCapacity(original, nin$holding);
++        return original * Holding.factor(this);
+@@ -49,6 +55,11 @@
+         nin$holding = level;
+     }
+ 
++    @Override
++    public boolean nin$allowsHolding() {
++        return MekanismTweaks.allowHoldingInductionMatrix;
++    }
++
+ }
+ 
+ /** The matrix adds up its cells' capacities and its providers' outputs from their tiers. */
+@@ -60 +71 @@
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) cell).nin$getHoldingLevel());
++        return original * Holding.factor(cell);
+@@ -65 +76 @@
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) provider).nin$getHoldingLevel());
++        return original * Holding.factor(provider);

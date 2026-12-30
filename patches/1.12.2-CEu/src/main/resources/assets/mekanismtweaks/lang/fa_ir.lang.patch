@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/fa_ir.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/fa_ir.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=تنظیمات رندر
++mekanismtweaks.module.fortune_level=سطح اقبال
++mekanismtweaks.module.luck_level=سطح بخت ماهیگیری
++mekanismtweaks.module.frosting_radius=شعاع انجماد
++mekanismtweaks.module.counter_damage=آسیب ضدحمله
++mekanismtweaks.module.attack_players=حمله به بازیکنان
++mekanismtweaks.module.attack_hostile=حمله به موجودات متخاصم
++mekanismtweaks.module.attack_neutral=حمله به موجودات خنثی
++mekanismtweaks.module.attack_friendly=حمله به موجودات دوستانه
++mekanismtweaks.module.attack_other=حمله به سایر موجودات
++mekanismtweaks.module.attack_nonliving=حمله به سایر موجودیت‌ها
++mekanismtweaks.module.attack_delay=فاصلهٔ حمله

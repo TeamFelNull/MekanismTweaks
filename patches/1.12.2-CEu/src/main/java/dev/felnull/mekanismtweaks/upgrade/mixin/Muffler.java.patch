@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/Muffler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/Muffler.java
+@@ -32 +32 @@
+-        return volume * (MufflerEffect.isEncoded(data) ? Math.max(0, 1 - (float) MufflerEffect.getMuffling(data) / Upgrade.MUFFLING.getMax()) : 1);
++        return volume * (MufflerEffect.isEncoded(data) ? Math.max(0, 1 - (float) MufflerEffect.getMuffling(data) / Upgrade.MUFFLING.getMaxInstalled()) : 1);

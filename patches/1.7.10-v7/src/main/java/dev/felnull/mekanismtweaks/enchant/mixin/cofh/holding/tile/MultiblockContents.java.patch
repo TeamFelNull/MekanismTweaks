@@ -1,0 +1,170 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockContents.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockContents.java
+@@ -9 +8,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -11 +9,0 @@
+-import dev.felnull.mekanismtweaks.misc.FusionReactorState;
+@@ -14 +11,0 @@
+-import mekanism.api.reactor.IFusionReactor;
+@@ -17,5 +14,3 @@
+-import mekanism.common.content.tank.DynamicFluidTank;
+-import mekanism.common.content.tank.SynchronizedTankData;
+-import mekanism.common.content.tank.TankUpdateProtocol;
+-import mekanism.common.multiblock.SynchronizedData;
+-import mekanism.common.multiblock.UpdateProtocol;
++import mekanism.common.tank.DynamicFluidTank;
++import mekanism.common.tank.SynchronizedTankData;
++import mekanism.common.tank.TankUpdateProtocol;
+@@ -23,4 +18,3 @@
+-import mekanism.common.tile.TileEntityMultiblock;
+-import mekanism.common.tile.TileEntitySolarEvaporationBlock;
+-import mekanism.common.tile.TileEntitySolarEvaporationController;
+-import mekanism.generators.common.tile.reactor.TileEntityReactorBlock;
++import mekanism.common.tile.TileEntitySalinationController;
++import mekanism.common.tile.TileEntitySalinationTank;
++import net.minecraft.tileentity.TileEntity;
+@@ -36 +29,0 @@
+-import java.util.Collections;
+@@ -38 +31 @@
+-@Mixin(value = SynchronizedData.class, remap = false)
++@Mixin(value = SynchronizedTankData.class, remap = false)
+@@ -41 +34 @@
+-    @Unique private double[] nin$factors = {1, 1, 1, 1};
++    @Unique private double nin$walls = 1;
+@@ -44,2 +37,2 @@
+-    public double[] nin$getFactors() {
+-        return nin$factors;
++    public double nin$getWalls() {
++        return nin$walls;
+@@ -49,2 +42,2 @@
+-    public void nin$setFactors(double[] factors) {
+-        nin$factors = factors;
++    public void nin$setWalls(double factor) {
++        nin$walls = factor;
+@@ -55,2 +48,2 @@
+-@Mixin(value = TileEntityMultiblock.class, remap = false)
+-abstract class MultiblockContentsSync implements MultiblockHolding.Member {
++@Mixin(value = TileEntitySalinationTank.class, remap = false)
++abstract class EvaporationPlantMember implements MultiblockHolding.Member {
+@@ -58,4 +51 @@
+-    @Shadow public SynchronizedData<?> structure;
+-    @Shadow public boolean clientHasStructure;
+-
+-    @Shadow public abstract void update();
++    @Shadow public TileEntitySalinationController master;
+@@ -65,52 +55,3 @@
+-        if (MultiblockRooms.update((TileEntityMultiblock<?>) (Object) this, true)) return;
+-        if (structure != null) structure.didTick = false;
+-        update();
+-    }
+-
+-    @Inject(method = "getNetworkedData", at = @At("RETURN"))
+-    private void sendFactors(ArrayList<Object> data, CallbackInfoReturnable<ArrayList<Object>> cir) {
+-        if (structure == null) return;
+-        data.add(structure.volume);
+-        for (double factor : ((MultiblockHolding.Structure) structure).nin$getFactors()) data.add(factor);
+-    }
+-
+-    @Inject(method = "handlePacketData", at = @At("TAIL"))
+-    private void receiveFactors(ByteBuf dataStream, CallbackInfo ci) {
+-        if (!FMLCommonHandler.instance().getEffectiveSide().isClient() || !clientHasStructure) return;
+-        structure.volume = dataStream.readInt();
+-        double[] factors = ((MultiblockHolding.Structure) structure).nin$getFactors();
+-        for (int of = 0; of < factors.length; of++) factors[of] = dataStream.readDouble();
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntitySolarEvaporationBlock.class, remap = false)
+-abstract class EvaporationPlantMember implements MultiblockHolding.Member {
+-
+-    @Shadow public TileEntitySolarEvaporationController master;
+-
+-    @Shadow public abstract void updateController();
+-
+-    @Override
+-    public void nin$formAgain() {
+-        if (master == null) updateController();
+-        else {
+-            master.updatedThisTick = false;
+-            master.onNeighborChange(null);
+-        }
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityReactorBlock.class, remap = false)
+-abstract class FusionReactorMember implements MultiblockHolding.Member {
+-
+-    @Shadow public abstract IFusionReactor getReactor();
+-
+-    @Shadow public abstract void updateController();
+-
+-    @Override
+-    public void nin$formAgain() {
+-        if (getReactor() == null) updateController();
+-        else for (IFusionReactor reactor : (Object) this instanceof FusionReactorState.Wall ? ((FusionReactorState.Wall) this).nin$getReactors() : Collections.singletonList(getReactor())) reactor.formMultiblock();
++        if (master == null) return; // Its screen builds it.
++        master.updatedThisTick = false;
++        master.onNeighborChange(null);
+@@ -122 +63 @@
+-abstract class DynamicTankHolding extends UpdateProtocol<SynchronizedTankData> {
++class DynamicTankHolding {
+@@ -124,3 +65,2 @@
+-    DynamicTankHolding() {
+-        super(null);
+-    }
++    @Shadow public SynchronizedTankData structureFound;
++    @Shadow public TileEntity pointer;
+@@ -127,3 +67,3 @@
+ 
+-    @Definition(id = "volume", field = "Lmekanism/common/content/tank/SynchronizedTankData;volume:I")
++    @Definition(id = "volume", field = "Lmekanism/common/tank/SynchronizedTankData;volume:I")
+     @Expression("?.volume * ?")
+@@ -130 +70 @@
+-    @ModifyExpressionValue(method = "onFormed", at = @At("MIXINEXTRAS:EXPRESSION"))
++    @ModifyExpressionValue(method = "updateTanks", at = @At("MIXINEXTRAS:EXPRESSION"))
+@@ -138 +78 @@
+-abstract class DynamicTankCapacity extends TileEntityMultiblock<SynchronizedTankData> {
++abstract class DynamicTankCapacity implements MultiblockHolding.Member {
+@@ -140,2 +80,10 @@
+-    DynamicTankCapacity() {
+-        super(null);
++    @Shadow public SynchronizedTankData structure;
++    @Shadow public boolean clientHasStructure;
++
++    @Shadow public abstract void update();
++
++    @Override
++    public void nin$formAgain() {
++        if (MultiblockRooms.update((TileEntityDynamicTank) (Object) this, true)) return;
++        if (structure != null) structure.didTick = false;
++        update();
+@@ -142,5 +90,19 @@
+     }
+ 
+-    @Definition(id = "volume", field = "Lmekanism/common/content/tank/SynchronizedTankData;volume:I")
++    @Inject(method = "getNetworkedData", at = @At("RETURN"))
++    private void sendWalls(ArrayList<Object> data, CallbackInfoReturnable<ArrayList<Object>> cir) {
++        if (structure == null) return;
++        data.add(structure.volume);
++        data.add(((MultiblockHolding.Structure) structure).nin$getWalls());
++    }
++
++    @Inject(method = "handlePacketData", at = @At("TAIL"))
++    private void receiveWalls(ByteBuf dataStream, CallbackInfo ci) {
++        if (!FMLCommonHandler.instance().getEffectiveSide().isClient() || !clientHasStructure) return;
++        structure.volume = dataStream.readInt();
++        ((MultiblockHolding.Structure) structure).nin$setWalls(dataStream.readDouble());
++    }
++
++    @Definition(id = "volume", field = "Lmekanism/common/tank/SynchronizedTankData;volume:I")
+     @Expression("?.volume * ?")
+     @ModifyExpressionValue(method = {"getNetworkedData", "manageInventory"}, at = @At("MIXINEXTRAS:EXPRESSION"))
+@@ -169 +131 @@
+-    @Definition(id = "volume", field = "Lmekanism/common/content/tank/SynchronizedTankData;volume:I")
++    @Definition(id = "volume", field = "Lmekanism/common/tank/SynchronizedTankData;volume:I")
+@@ -172 +134 @@
+-    private static int holdingTank(int capacity, @Local(argsOnly = true) TileEntityDynamicTank tileEntity) {
++    private int holdingTank(int capacity, @Local(argsOnly = true) TileEntityDynamicTank tileEntity) {

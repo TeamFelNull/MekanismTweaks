@@ -1,0 +1,16 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
+@@ -3,3 +3,3 @@
+-import org.objectweb.asm.Type;
+-import org.objectweb.asm.tree.AnnotationNode;
+-import org.objectweb.asm.tree.ClassNode;
++import org.spongepowered.asm.lib.Type;
++import org.spongepowered.asm.lib.tree.AnnotationNode;
++import org.spongepowered.asm.lib.tree.ClassNode;
+@@ -23 +23 @@
+-    private static final String REFMAP = "mekanismtweaks.refmap.json";
++    private static final String REFMAP = "mixins.mekanismtweaks.refmap.json"; // GTNHGradle names it so.
+@@ -26,2 +26,3 @@
+     public static final boolean cofh = ModPresence.exists("cofhcore");
++    public static final boolean etfuturum = ModPresence.exists("etfuturum");
+     public static final boolean generators = ModPresence.exists("mekanismgenerators");

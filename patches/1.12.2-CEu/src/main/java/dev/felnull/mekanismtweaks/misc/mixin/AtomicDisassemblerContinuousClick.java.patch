@@ -1,0 +1,131 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerContinuousClick.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerContinuousClick.java
+@@ -8,2 +8,3 @@
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerEnergy;
++import dev.felnull.mekanismtweaks.misc.MekaToolEnergy;
+ import dev.felnull.mekanismtweaks.misc.MiningAim;
+@@ -10,2 +11,3 @@
+ import dev.felnull.mekanismtweaks.misc.MiningTool;
++import mekanism.common.MekanismModules;
+ import mekanism.common.item.ItemAtomicDisassembler;
+@@ -12 +14,2 @@
+-import mekanism.common.item.ItemAtomicDisassembler.Mode;
++import mekanism.common.item.ItemAtomicDisassembler.DisassemblerMode;
++import mekanism.common.item.ItemMekaTool;
+@@ -26,2 +29,3 @@
+ import net.minecraft.util.math.RayTraceResult;
++import net.minecraft.util.math.Vec3d;
+ import net.minecraftforge.common.ForgeHooks;
+@@ -45,3 +49,5 @@
+     @Unique private boolean nin$heldAttack;
++    @Unique private boolean nin$sampleHold;
+     @Unique private boolean nin$burstMining;
++    @Unique private boolean nin$sentSinceTick;
+     @Unique private long nin$sampleTime;
+@@ -49,2 +55,3 @@
+     @Unique private EntityPlayerSP nin$lastAimPlayer;
++    @Unique private Vec3d nin$lastPosition;
+ 
+@@ -52,2 +59,4 @@
+     private void continueMining(boolean leftClick, CallbackInfo ci) {
++        boolean sent = nin$sentSinceTick;
++        nin$sentSinceTick = false;
+         boolean continued = nin$heldAttack && leftClick;
+@@ -55 +64,2 @@
+-        boolean burst = continued && player != null && !player.isHandActive() && (AtomicDisassemblerContinuousMining.canStart(player, objectMouseOver)
++        nin$sampleHold = continued && player != null && !player.isHandActive() && AtomicDisassemblerContinuousMining.limit(player.getHeldItemMainhand()) > 1;
++        boolean burst = nin$sampleHold && (AtomicDisassemblerContinuousMining.canStart(player, objectMouseOver)
+@@ -59,2 +69,7 @@
+             if (!nin$burstMining) playerController.resetBlockRemoving();
++            if (!sent && objectMouseOver != null && objectMouseOver.typeOfHit == RayTraceResult.Type.BLOCK) {
++                float yaw = MathHelper.wrapDegrees(player.rotationYaw), pitch = player.rotationPitch;
++                if (player != nin$lastAimPlayer) nin$aim.reset(yaw, pitch);
++                nin$sendMiningAim(yaw, pitch, player.getPositionVector(), 1);
++            }
+             ci.cancel();
+@@ -75,3 +90,5 @@
+             nin$heldAttack = false;
++            nin$sampleHold = false;
+             nin$burstMining = false;
++            nin$sentSinceTick = false;
+             nin$lastAimPlayer = null;
+@@ -81,2 +98,3 @@
+         float yaw = MathHelper.wrapDegrees(player.rotationYaw), pitch = player.rotationPitch;
++        Vec3d position = player.getPositionVector();
+         if (player != nin$lastAimPlayer) nin$aim.reset(yaw, pitch);
+@@ -84 +102,2 @@
+-        if (!nin$burstMining || objectMouseOver != null && objectMouseOver.typeOfHit == RayTraceResult.Type.ENTITY) {
++        boolean moved = !position.equals(nin$lastPosition) || yaw != nin$aim.yaw() || pitch != nin$aim.pitch();
++        if (!nin$sampleHold || player.isHandActive() || objectMouseOver != null && objectMouseOver.typeOfHit == RayTraceResult.Type.ENTITY) {
+@@ -85,2 +104,3 @@
+             nin$aim.reset(yaw, pitch);
++            nin$lastPosition = position;
+             return;
+@@ -87,2 +107,3 @@
+         }
++        if (!nin$burstMining && !moved) return;
+ 
+@@ -92 +113 @@
+-        if (requested == 0 && (yaw != nin$aim.yaw() || pitch != nin$aim.pitch())) requested = 1;
++        if (requested == 0 && moved) requested = 1;
+@@ -94,2 +115 @@
+-            MekanismTweaks.network.sendToServer(new AtomicDisassemblerContinuousMining.Message(nin$aim.yaw(), nin$aim.pitch(), yaw, pitch, requested));
+-            nin$aim.submitted(yaw, pitch);
++            nin$sendMiningAim(yaw, pitch, position, requested);
+@@ -98,2 +118,21 @@
+         }
++    }
++
++    @Unique
++    private void nin$sendMiningAim(float yaw, float pitch, Vec3d position, int requested) {
++        MekanismTweaks.network.sendToServer(new AtomicDisassemblerContinuousMining.Message(nin$aim.yaw(), nin$aim.pitch(), yaw, pitch, requested));
++        nin$aim.submitted(yaw, pitch);
++        nin$lastPosition = position;
++        nin$lastAimPlayer = player;
++        nin$sentSinceTick = true;
++    }
++
++}
++
++@Mixin(EntityPlayerMP.class)
++class AtomicDisassemblerContinuousEnergy {
++
++    @Inject(method = "onUpdate", at = @At("HEAD"))
++    private void settleMiningEnergy(CallbackInfo ci) {
++        AtomicDisassemblerContinuousMining.finishPreviousTick((EntityPlayerMP) (Object) this);
+     }
+@@ -113,5 +151,0 @@
+-    @Inject(method = "updateBlockRemoving", at = @At("HEAD"))
+-    private void settlePreviousTick(CallbackInfo ci) {
+-        AtomicDisassemblerContinuousMining.finishPreviousTick(player);
+-    }
+-
+@@ -119,2 +153,2 @@
+-    private boolean chargeActivation(BlockPos pos, Operation<Boolean> original) {
+-        return AtomicDisassemblerContinuousMining.measureHarvest(player, () -> original.call(pos));
++    private boolean accountFirstHarvest(BlockPos pos, Operation<Boolean> original) {
++        return AtomicDisassemblerContinuousMining.firstHarvest(player, pos, () -> original.call(pos));
+@@ -129 +163 @@
+-    @Shadow protected abstract int getDestroyEnergy(ItemStack itemStack, float hardness);
++    @Shadow protected abstract double getDestroyEnergy(ItemStack itemStack, float hardness);
+@@ -131 +165 @@
+-    @Shadow public abstract Mode getMode(ItemStack itemStack);
++    @Shadow public abstract DisassemblerMode getMode(ItemStack itemStack);
+@@ -143,4 +177,10 @@
+         return AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(stack, state.getBlockHardness(player.world, pos)), state, player, player.world, pos);
+     }
+ 
++}
++
++/** Its energy as the Atomic Disassembler's, by the rate of its destroy energy. */
++@Mixin(value = ItemMekaTool.class, remap = false)
++abstract class MekaToolContinuousTool implements MiningTool {
++
+     @Override
+@@ -147,2 +187,4 @@
+-    public boolean nin$hitsByAttack() {
+-        return false; // Mekanism 9's hits again in hitEntity, measured there (AtomicDisassemblerAdaptive).
++    public double nin$breakEnergy(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos) {
++        ItemMekaTool tool = (ItemMekaTool) (Object) this;
++        double cost = tool.getDestroyEnergy(stack, state.getBlockHardness(player.world, pos), tool.isModuleEnabled(stack, MekanismModules.SILK_TOUCH_UNIT));
++        return MekaToolEnergy.breakEnergy(cost, state, player, player.world, pos);

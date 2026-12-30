@@ -1,0 +1,22 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
+@@ -4,3 +4,5 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import mekanism.mekasuit.common.item.ItemMekaTool;
+ import net.minecraft.item.Item;
+@@ -37 +39,13 @@
+ }
++
++/** Mekanism CE's Meka-Tool refuses books itself. */
++@RequiresMod("mekanismmekasuit")
++@Mixin(value = ItemMekaTool.class, remap = false)
++class SupportEnchantingOverriddenBook {
++
++    @ModifyReturnValue(method = "isBookEnchantable", at = @At("RETURN"))
++    private boolean bookEnchantable(boolean original, ItemStack stack, ItemStack book) {
++        return EnchantmentEffect.supportsEnchanting(stack) ? MekanismTweaks.bookEnchantable : original;
++    }
++
++}

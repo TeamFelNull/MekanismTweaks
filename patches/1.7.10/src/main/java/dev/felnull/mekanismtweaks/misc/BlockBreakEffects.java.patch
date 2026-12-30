@@ -1,0 +1,49 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BlockBreakEffects.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BlockBreakEffects.java
+@@ -6,2 +5,0 @@
+-import net.minecraft.block.SoundType;
+-import net.minecraft.block.state.IBlockState;
+@@ -10,4 +8,2 @@
+-import net.minecraft.network.play.server.SPacketEffect;
+-import net.minecraft.network.play.server.SPacketSoundEffect;
+-import net.minecraft.util.SoundCategory;
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.network.play.server.S28PacketEffect;
++import net.minecraft.network.play.server.S29PacketSoundEffect;
+@@ -18,6 +14,7 @@
+-    public static boolean useVanillaEvent(World world, EntityPlayer player, int type, BlockPos pos, int data) {
+-        if (Harvest.breaking(player, pos.getX(), pos.getY(), pos.getZ())) return false;
+-        if (MekanismTweaks.enableGabaAna && type == 2001 && player instanceof EntityPlayerMP && player.getHeldItemMainhand().getItem() instanceof MiningTool) {
+-            IBlockState state = Block.getStateById(data);
+-            if (GabaAna.of(player).particleLimit == 0) show((EntityPlayerMP) player, pos, state);
+-            broadcast(world, player, pos, state);
++    public static boolean useVanillaEvent(World world, EntityPlayer player, int type, int x, int y, int z, int data) {
++        if (Harvest.breaking(player, x, y, z)) return false;
++        if (MekanismTweaks.enableGabaAna && type == 2001 && player instanceof EntityPlayerMP && player.getCurrentEquippedItem() != null
++                && player.getCurrentEquippedItem().getItem() instanceof MiningTool) {
++            Block block = Block.getBlockById(data & 4095);
++            if (GabaAna.of(player).particleLimit == 0) show((EntityPlayerMP) player, x, y, z, block, data >> 12);
++            broadcast(world, player, x, y, z, block, data >> 12);
+@@ -29,4 +26,6 @@
+-    public static void broadcast(World world, EntityPlayer excluded, BlockPos pos, IBlockState state) {
+-        for (EntityPlayer player : world.playerEntities)
+-            if (player != excluded && player instanceof EntityPlayerMP && player.getDistanceSq(pos) < 64 * 64)
+-                show((EntityPlayerMP) player, pos, state);
++    public static void broadcast(World world, EntityPlayer excluded, int x, int y, int z, Block block, int meta) {
++        for (Object entry : world.playerEntities) {
++            if (entry == excluded || !(entry instanceof EntityPlayerMP)) continue;
++            EntityPlayerMP player = (EntityPlayerMP) entry;
++            if (player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) < 64 * 64) show(player, x, y, z, block, meta);
++        }
+@@ -35 +34 @@
+-    public static void show(EntityPlayerMP viewer, BlockPos pos, IBlockState state) {
++    public static void show(EntityPlayerMP viewer, int x, int y, int z, Block block, int meta) {
+@@ -37 +36 @@
+-            viewer.connection.sendPacket(new SPacketEffect(2001, pos, Block.getStateId(state), false));
++            viewer.playerNetServerHandler.sendPacket(new S28PacketEffect(2001, x, y, z, Block.getIdFromBlock(block) | meta << 12, false));
+@@ -40,3 +39,2 @@
+-        SoundType sound = state.getBlock().getSoundType(state, viewer.world, pos, viewer);
+-        viewer.connection.sendPacket(new SPacketSoundEffect(sound.getBreakSound(), SoundCategory.BLOCKS,
+-                pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, (sound.getVolume() + 1) / 2, sound.getPitch() * 0.8F));
++        viewer.playerNetServerHandler.sendPacket(new S29PacketSoundEffect(block.stepSound.getBreakSound(), x + 0.5, y + 0.5, z + 0.5,
++                (block.stepSound.getVolume() + 1) / 2, block.stepSound.getPitch() * 0.8F));

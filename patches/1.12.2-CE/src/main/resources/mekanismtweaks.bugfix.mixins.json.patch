@@ -1,0 +1,15 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -22 +22,2 @@
++    "module.OrdinaryGearEnchantments",
++    "multiblock.FissionReactorPortShare",
++    "multiblock.FissionReactorPorts",
++    "multiblock.FissionReactorRooms",
++    "multiblock.SPSContents",
++    "multiblock.SPSPortHolding",
++    "multiblock.SPSPortShare",
++    "multiblock.SPSPorts",
++    "multiblock.SPSResult",
++    "multiblock.SPSResultShape",
++    "multiblock.SPSRoom",
+     "machine.SecondaryGasLookup"

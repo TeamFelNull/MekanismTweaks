@@ -1,0 +1,48 @@
+{
+  "required": false,
+  "compatibilityLevel": "JAVA_8",
+  "mixinextras": {
+    "minVersion": "0.5.0"
+  },
+  "minVersion": "0.8.7",
+  "package": "dev.felnull.mekanismtweaks.bugfix.mixin",
+  "plugin": "dev.felnull.mekanismtweaks.MixinPlugin",
+  "mixins": [
+    "DrawnEnergyUsage",
+    "DrawnEnergyUsageFactory",
+    "LargeBoilerGauges",
+    "LargeTurbineGauge",
+    "ReplacedMultiblockWall",
+    "RoundEnergyDisplay",
+    "machine.BoundingBlockPlace",
+    "machine.BoundingBlockSync",
+    "machine.BoundingOwnerBreak",
+    "machine.BoundingOwnerSync",
+    "machine.PoissonApproximation",
+    "machine.PunctualAssemblicator",
+    "machine.SecondaryGasLookup",
+    "multiblock.BoilerWalls",
+    "multiblock.BoilerWallsBoil",
+    "multiblock.EvaporationPlantContents",
+    "multiblock.FusionReactorContents",
+    "multiblock.FusionReactorRoom",
+    "multiblock.FusionReactorWall",
+    "multiblock.InductionPortOutput",
+    "multiblock.MultiblockBoxes",
+    "multiblock.MultiblockGlass",
+    "multiblock.MultiblockNodeCount",
+    "multiblock.MultiblockWall",
+    "multiblock.TurbineValveOutput"
+  ],
+  "client": [
+    "LargeGasTankGauges",
+    "LargeTankGauges",
+    "PickBlockContents",
+    "SeenBoilerLevels",
+    "SeenFluidLevels",
+    "SoundEquipment",
+    "SparkleDepth",
+    "machine.BoundingBlockBreak",
+    "multiblock.FusionReactorRate"
+  ]
+}

@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -245 +245 @@
+-    /** What wears equipment by durability, as other mods' enchantments, wears what it holds instead, as it has no durability. */
++    /** What wears equipment by durability, as other mods' enchantments, wears what it holds instead, which its durability only shows. */
+@@ -247 +247 @@
+-        return !stack.isItemStackDamageable() && (holdsEnergy(stack) || stack.getItem() instanceof IGasItem);
++        return holdsEnergy(stack) || stack.getItem() instanceof IGasItem;
+@@ -279 +279 @@
+-                || item instanceof ItemBlockMachine && (MachineType.get(stack) == MachineType.FLUID_TANK || MachineType.get(stack) == MachineType.PERSONAL_CHEST)
++                || item instanceof ItemBlockMachine && (MachineType.get(stack) == MachineType.PORTABLE_TANK || MachineType.get(stack) == MachineType.ELECTRIC_CHEST)

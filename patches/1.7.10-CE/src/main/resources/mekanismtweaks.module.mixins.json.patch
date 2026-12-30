@@ -1,0 +1,6 @@
+--- a/src/main/resources/mekanismtweaks.module.mixins.json
++++ b/src/main/resources/mekanismtweaks.module.mixins.json
+@@ -15 +15,2 @@
+-    "MagneticMotion"
++    "MagneticMotion",
++    "mekasuit.SneakingInput"

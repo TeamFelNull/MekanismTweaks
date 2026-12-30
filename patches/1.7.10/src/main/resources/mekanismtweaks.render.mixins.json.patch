@@ -1,0 +1,6 @@
+--- a/src/main/resources/mekanismtweaks.render.mixins.json
++++ b/src/main/resources/mekanismtweaks.render.mixins.json
+@@ -25,2 +25,3 @@
+     "GlintVanilla",
++    "GlintVanillaHeld",
+     "LightingFlamethrower",

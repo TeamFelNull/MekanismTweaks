@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MiningBlockUpdates.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MiningBlockUpdates.java
+@@ -121 +121,4 @@
+-        if (chunks == null) return;
++        if (chunks == null || chunks.isEmpty()) return;
++        VeinProfile profile = VeinProfile.ENABLED ? GabaAna.profile() : null;
++        long started = profile == null ? 0 : System.nanoTime();
++        long playerUpdateNanos = 0;
+@@ -125 +128,5 @@
+-                if (playerChunks != null) sendPlayerUpdates(entry.getLongKey(), column);
++                if (playerChunks != null) {
++                    long sending = profile == null ? 0 : System.nanoTime();
++                    sendPlayerUpdates(entry.getLongKey(), column);
++                    if (profile != null) playerUpdateNanos += System.nanoTime() - sending;
++                }
+@@ -144,2 +151,3 @@
+             chunks.clear();
++            if (profile != null) profile.blockUpdates(System.nanoTime() - started, playerUpdateNanos);
+         }

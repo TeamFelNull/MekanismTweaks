@@ -1,0 +1,13 @@
+repositories {
+    // Mekanism's own releases on GitHub, for the 1.7.10 builds that are not on CurseForge.
+    ivy {
+        name = 'Mekanism GitHub releases'
+        url = 'https://github.com/mekanism/Mekanism/releases/download/'
+        patternLayout {
+            artifact 'v[revision]/[module]-1.7.10-[revision].[ext]'
+            artifact '[classifier]/[module]-1.7.10-[revision].[classifier].[ext]'
+        }
+        metadataSources { artifact() }
+        content { includeGroup 'mekanism.github' }
+    }
+}

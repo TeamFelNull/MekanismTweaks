@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/hi_in.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/hi_in.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=रेंडर सेटिंग्स
++mekanismtweaks.module.fortune_level=भाग्य स्तर
++mekanismtweaks.module.luck_level=मछली पकड़ने का भाग्य स्तर
++mekanismtweaks.module.frosting_radius=जमाने की त्रिज्या
++mekanismtweaks.module.counter_damage=जवाबी हमले की क्षति
++mekanismtweaks.module.attack_players=खिलाड़ियों पर हमला करें
++mekanismtweaks.module.attack_hostile=शत्रु जीवों पर हमला करें
++mekanismtweaks.module.attack_neutral=तटस्थ जीवों पर हमला करें
++mekanismtweaks.module.attack_friendly=मित्र जीवों पर हमला करें
++mekanismtweaks.module.attack_other=अन्य जीवों पर हमला करें
++mekanismtweaks.module.attack_nonliving=अन्य एंटिटी पर हमला करें
++mekanismtweaks.module.attack_delay=हमले का अंतराल

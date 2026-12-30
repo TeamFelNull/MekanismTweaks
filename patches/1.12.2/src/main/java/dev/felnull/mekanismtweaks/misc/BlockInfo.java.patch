@@ -1,0 +1,46 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
+@@ -2,4 +2,7 @@
+ 
++import dev.felnull.mekanismtweaks.misc.GabaAna.Search;
+ import dev.felnull.mekanismtweaks.misc.GabaAna.Search.Candidate;
++import dev.felnull.mekanismtweaks.misc.GabaAna.Search.OreNames;
+ import dev.felnull.mekanismtweaks.misc.mixin.BlockSilkTouchDrop;
++import mekanism.api.Coord4D;
+ import net.minecraft.block.Block;
+@@ -44,2 +47,3 @@
+ import java.util.concurrent.atomic.AtomicLong;
++import java.util.function.Predicate;
+ 
+@@ -95,4 +98,0 @@
+-    public boolean canShareHardness(IBlockState state) {
+-        return state(state).sharedHardness;
+-    }
+-
+@@ -115,2 +115,26 @@
+         return canShareHarvest(state, info, checkProtection(checkUncollectible, dropsSelfNormally(info, normal, pickBlock)));
++    }
++
++    public Candidate<Placed> inspect(Search<Placed> search, Coord4D coordinate, IBlockState state) {
++        State info = state(state);
++        Candidate<Placed> cached = search.cachedState(info);
++        if (cached != null) return cached;
++
++        BlockPos pos = coordinate.getPos();
++        float hardness = hardness(state, pos);
++        if (hardness < 0) return info.sharedHardness ? search.rememberState(info, Candidate.skip()) : Candidate.skip();
++        ItemStack pick = pick(state, pos);
++        boolean share = canShareComparison(state, pos, pick);
++        OreNames ores = search.ores(pick);
++        if (!extended && ores.isEmpty()) return share ? search.rememberState(info, Candidate.skip()) : Candidate.skip();
++
++        Placed placed = new Placed(pos, state, pick, hardness);
++        Predicate<Coord4D> current = search.minesDuringSearch() ? position -> {
++            BlockPos target = position.getPos();
++            if (!world.isBlockLoaded(target) || world.getBlockState(target) != state) return false;
++            keep(placed);
++            return true;
++        } : null;
++        Candidate<Placed> candidate = new Candidate<>(null, ores, placed, state, current);
++        return share ? search.rememberState(info, candidate) : candidate;
+     }

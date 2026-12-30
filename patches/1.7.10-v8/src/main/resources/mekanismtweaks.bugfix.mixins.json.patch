@@ -1,0 +1,6 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -22,2 +22,3 @@
+     "multiblock.FusionReactorRoom",
++    "multiblock.FusionReactorWall",
+     "multiblock.InductionPortOutput",

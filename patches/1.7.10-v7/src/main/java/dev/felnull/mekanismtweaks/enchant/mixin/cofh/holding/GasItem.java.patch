@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GasItem.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GasItem.java
+@@ -10 +10 @@
+-@Mixin(value = {ItemFlamethrower.class, ItemJetpack.class, ItemScubaTank.class, ItemGaugeDropper.class, ItemBlockGasTank.class}, remap = false)
++@Mixin(value = {ItemJetpack.class, ItemScubaTank.class, ItemBlockGasTank.class}, remap = false)

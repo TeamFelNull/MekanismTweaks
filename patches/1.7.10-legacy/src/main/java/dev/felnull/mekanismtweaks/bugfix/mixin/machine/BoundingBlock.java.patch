@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/BoundingBlock.java
+@@ -8 +7,0 @@
+-import mekanism.common.tile.TileEntityBasicBlock;
+@@ -20,2 +19,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -82,2 +82,3 @@
+-@Mixin(value = TileEntityBasicBlock.class, remap = false)
+-abstract class BoundingOwnerSync extends TileEntity {
++/** Mekanism 8's TileEntityBasicBlock leaves invalidate to TileEntity. */
++@Mixin(TileEntity.class)
++abstract class BoundingOwnerSync {
+@@ -85 +86,8 @@
+-    @Inject(method = "invalidate", at = @At("HEAD"), remap = true)
++    @Shadow protected World worldObj;
++    @Shadow public int xCoord;
++    @Shadow public int yCoord;
++    @Shadow public int zCoord;
++
++    @Shadow public abstract boolean isInvalid();
++
++    @Inject(method = "invalidate", at = @At("HEAD"))
+@@ -88 +96 @@
+-                && worldObj.isAirBlock(xCoord, yCoord, zCoord) && this instanceof IBoundingBlock)
++                && worldObj.isAirBlock(xCoord, yCoord, zCoord) && (Object) this instanceof IBoundingBlock)
+@@ -94 +102 @@
+-@Mixin(value = {TileEntityDigitalMiner.class, TileEntitySecurityDesk.class, TileEntitySeismicVibrator.class, TileEntitySolarNeutronActivator.class}, remap = false)
++@Mixin(value = {TileEntityDigitalMiner.class, TileEntitySolarNeutronActivator.class}, remap = false) // Mekanism 8's Seismic Vibrator is one block.

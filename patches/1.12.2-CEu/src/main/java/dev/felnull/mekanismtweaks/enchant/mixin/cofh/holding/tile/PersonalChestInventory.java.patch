@@ -1,0 +1,60 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestInventory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestInventory.java
+@@ -3 +3,2 @@
+-import com.llamalad7.mixinextras.sugar.Local;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+@@ -4,2 +5,4 @@
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.api.IContentsListener;
+ import mekanism.common.inventory.InventoryPersonalChest;
+@@ -6 +9,2 @@
+-import net.minecraft.item.ItemStack;
++import mekanism.common.inventory.ItemStackMekanismInventory;
++import mekanism.common.inventory.slot.BasicInventorySlot;
+@@ -7,2 +11,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -9 +14,2 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.Constant;
++import org.spongepowered.asm.mixin.injection.ModifyConstant;
+@@ -12 +18 @@
+-public class PersonalChestInventory {
++public abstract class PersonalChestInventory extends ItemStackMekanismInventory implements Holding.Pages {
+@@ -14,3 +20,30 @@
+-    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lnet/minecraft/inventory/InventoryBasic;<init>(Ljava/lang/String;ZI)V", remap = true), index = 2)
+-    private static int holdingSlots(int slotCount, @Local(argsOnly = true) ItemStack stack) {
+-        return slotCount + 54 * (EnchantmentEffect.holdingPages(stack) - 1);
++    @Unique private int nin$page;
++
++    PersonalChestInventory() {
++        super(null);
++    }
++
++    @Override
++    public int nin$getPages() {
++        return EnchantmentEffect.holdingPages(stack);
++    }
++
++    @Override
++    public int nin$getPage() {
++        return nin$page;
++    }
++
++    @Override
++    public void nin$setPage(int page) {
++        nin$page = page;
++    }
++
++    @ModifyConstant(method = "getInitialInventory", constant = @Constant(intValue = 6))
++    private int holdingRows(int rows) {
++        return rows * nin$getPages();
++    }
++
++    @WrapOperation(method = "getInitialInventory", at = @At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/BasicInventorySlot;at(Lmekanism/api/IContentsListener;II)Lmekanism/common/inventory/slot/BasicInventorySlot;"))
++    private BasicInventorySlot placeOnPage(IContentsListener listener, int x, int y, Operation<BasicInventorySlot> original) {
++        int page = (y - 18) / (6 * 18);
++        return nin$onPage(page, original.call(listener, x, y - page * 6 * 18));

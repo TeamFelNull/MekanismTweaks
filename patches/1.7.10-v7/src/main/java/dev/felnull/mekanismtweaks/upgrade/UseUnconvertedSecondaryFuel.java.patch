@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
+@@ -9 +9 @@
+-import mekanism.common.InfuseStorage;
++import mekanism.common.tile.TileEntityMetallurgicInfuser;
+@@ -21 +21 @@
+-        if (storage instanceof InfuseStorage) return infuse((InfuseStorage) storage, needed, stack);
++        if (storage instanceof TileEntityMetallurgicInfuser) return infuse((TileEntityMetallurgicInfuser) storage, needed, stack);
+@@ -58 +58 @@
+-    private static ItemStack infuse(InfuseStorage storage, int needed, ItemStack stack) {
++    private static ItemStack infuse(TileEntityMetallurgicInfuser infuser, int needed, ItemStack stack) {
+@@ -60 +60 @@
+-        if (perItem == null || storage.amount >= needed || storage.type != null && storage.type != perItem.type) return stack;
++        if (perItem == null || infuser.infuseStored >= needed || infuser.type != null && infuser.type != perItem.type) return stack;
+@@ -62,3 +62,3 @@
+-        int items = Math.min(stack.stackSize, (needed - storage.amount + perItem.stored - 1) / perItem.stored);
+-        storage.type = perItem.type;
+-        storage.amount += items * perItem.stored;
++        int items = Math.min(stack.stackSize, (needed - infuser.infuseStored + perItem.stored - 1) / perItem.stored);
++        infuser.type = perItem.type;
++        infuser.infuseStored += items * perItem.stored;

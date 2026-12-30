@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
+@@ -103 +103 @@
+-        inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], gasTank, inventory[4] == null ? null : recipeType.getItemGas(inventory[4]), 2 * progress.length * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing, in each process.
++        if (inventory[4] != null) inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], gasTank, recipeType.getItemGas(inventory[4]), 2 * progress.length * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing, in each process.

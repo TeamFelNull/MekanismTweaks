@@ -1,0 +1,138 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/MultiblockBoxes.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/MultiblockBoxes.java
+@@ -9 +8,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -15 +13,0 @@
+-import mekanism.common.content.boiler.SynchronizedBoilerData;
+@@ -20 +17,0 @@
+-import mekanism.common.tile.TileEntityBoilerCasing;
+@@ -23,3 +19,0 @@
+-import mekanism.common.tile.TileEntityStructuralGlass;
+-import mekanism.generators.common.content.turbine.SynchronizedTurbineData;
+-import mekanism.generators.common.tile.turbine.TileEntityTurbineValve;
+@@ -36 +29,0 @@
+-import java.util.ArrayDeque;
+@@ -39 +31,0 @@
+-import java.util.Deque;
+@@ -47 +39 @@
+-    @Shadow public Set<TileEntity> iteratedNodes;
++    @Shadow public Set<TileEntityMultiblock<T>> iteratedNodes;
+@@ -53 +45 @@
+-    @Shadow public abstract boolean isViableNode(int x, int y, int z);
++    @Shadow protected abstract boolean isViableNode(int x, int y, int z);
+@@ -65 +57 @@
+-    @Shadow protected abstract boolean canForm(T structure);
++    @Shadow public abstract void doUpdate();
+@@ -67 +59,5 @@
+-    @Shadow public abstract void doUpdate();
++    /** Mekanism's own is private, out of reach of the class within. */
++    @Unique
++    public boolean nin$isWall(int x, int y, int z) {
++        return isViableNode(x, y, z);
++    }
+@@ -80 +76 @@
+-                return isViableNode(x, y, z);
++                return nin$isWall(x, y, z);
+@@ -93 +89 @@
+-        if (!nin$isUnlimited() && room.place.getLongest() > 18) return false;
++        if (!nin$isUnlimited() && room.place.getVolume() > 5832) return false;
+@@ -124 +119,0 @@
+-        if (!canForm(structure)) return null;
+@@ -134 +129,4 @@
+-        if (structure == null) for (Coord4D location : pointer.structure.locations) iteratedNodes.add(location.getTileEntity(pointer.getWorldObj()));
++        if (structure == null) for (Coord4D location : pointer.structure.locations) {
++            TileEntity tile = location.getTileEntity(pointer.getWorldObj());
++            if (tile instanceof TileEntityMultiblock) iteratedNodes.add((TileEntityMultiblock<T>) tile);
++        }
+@@ -145 +143 @@
+-            if (!(tile instanceof TileEntityMultiblock) || ((TileEntityMultiblock<?>) tile).structure != structureFound || structureFound.inventoryID == null) continue;
++            if (!(tile instanceof TileEntityMultiblock) || ((TileEntityMultiblock<?>) tile).structure != structureFound || structureFound.inventoryID == -1) continue;
+@@ -153,2 +151,2 @@
+-    @WrapWithCondition(method = "doUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/multiblock/UpdateProtocol;loopThrough(Lnet/minecraft/tileentity/TileEntity;)V"))
+-    private boolean takeFound(UpdateProtocol<T> protocol, TileEntity tile) {
++    @WrapWithCondition(method = "doUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/multiblock/UpdateProtocol;loopThrough(Lmekanism/common/tile/TileEntityMultiblock;)V"))
++    private boolean takeFound(UpdateProtocol<T> protocol, TileEntityMultiblock<T> tile) {
+@@ -167 +165 @@
+-    @Shadow public String cachedID;
++    @Shadow public int cachedID;
+@@ -185 +183 @@
+-        cachedID = null;
++        cachedID = -1;
+@@ -228,10 +225,0 @@
+-@Mixin(value = TileEntityStructuralGlass.class, remap = false)
+-abstract class MultiblockGlass extends TileEntity {
+-
+-    @WrapMethod(method = "update")
+-    private void updateRooms(Operation<Void> original) {
+-        if (worldObj.isRemote || !MultiblockRooms.update((TileEntityStructuralGlass) (Object) this, false)) original.call();
+-    }
+-
+-}
+-
+@@ -252,66 +239,0 @@
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityTurbineValve.class, remap = false)
+-abstract class TurbineValveOutput extends TileEntityMultiblock<SynchronizedTurbineData> {
+-
+-    TurbineValveOutput() {
+-        super(null);
+-    }
+-
+-    @ModifyExpressionValue(method = "getOutputtingSides", at = @At(value = "INVOKE", target = "Ljava/util/Set;contains(Ljava/lang/Object;)Z"))
+-    private boolean isOwnWall(boolean isOwn, @Local ForgeDirection side) {
+-        return isOwn || MultiblockRooms.isWall(structure, Coord4D.get(this).getFromSide(side));
+-    }
+-
+-}
+-
+-/** Another's walls hold and lose heat, too. */
+-@Mixin(value = SynchronizedBoilerData.class, remap = false)
+-abstract class BoilerWalls extends SynchronizedData<SynchronizedBoilerData> {
+-
+-    @ModifyExpressionValue(method = {"getHeatAvailable", "getInverseConductionCoefficient", "getInsulationCoefficient", "simulateHeat", "applyTemperatureChange"}, at = @At(value = "INVOKE", target = "Ljava/util/Set;size()I"))
+-    private int countAll(int walls) {
+-        return MultiblockRooms.countWalls(this);
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntityBoilerCasing.class, remap = false)
+-abstract class BoilerWallsBoil extends TileEntityMultiblock<SynchronizedBoilerData> {
+-
+-    BoilerWallsBoil() {
+-        super(null);
+-    }
+-
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Ljava/util/Set;size()I"))
+-    private int countAll(int walls) {
+-        return MultiblockRooms.countWalls(structure);
+-    }
+-
+-}
+-
+-/** Counts without going a call deeper at each block. */
+-@Mixin(value = UpdateProtocol.NodeCounter.class, remap = false)
+-class MultiblockNodeCount {
+-
+-    @Shadow public Set<Coord4D> iterated;
+-    @Shadow public UpdateProtocol.NodeChecker checker;
+-
+-    @WrapMethod(method = "loop")
+-    private void loopInPlace(Coord4D pos, Operation<Void> original) {
+-        Deque<Coord4D> queue = new ArrayDeque<>();
+-        iterated.add(pos);
+-        queue.add(pos);
+-        while (!queue.isEmpty() && checker.shouldContinue(iterated.size())) {
+-            Coord4D next = queue.poll();
+-            for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+-                Coord4D coord = next.getFromSide(side);
+-                if (!iterated.contains(coord) && checker.isValid(coord)) {
+-                    iterated.add(coord);
+-                    queue.add(coord);
+-                }
+-            }
+-        }
+-    }
+-
+-}

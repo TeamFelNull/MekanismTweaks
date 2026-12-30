@@ -1,0 +1,24 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
+@@ -5 +4,0 @@
+-import dev.felnull.mekanismtweaks.misc.MultiblockRooms;
+@@ -9,2 +7,0 @@
+-import mekanism.common.content.boiler.BoilerUpdateProtocol;
+-import mekanism.common.content.boiler.SynchronizedBoilerData;
+@@ -14 +10,0 @@
+-import mekanism.common.tile.TileEntityStructuralGlass;
+@@ -63,8 +58,0 @@
+-    }
+-
+-    public static int water(SynchronizedBoilerData structure) {
+-        return multiply((double) structure.waterVolume * BoilerUpdateProtocol.WATER_PER_TANK, factor(structure, LOWER));
+-    }
+-
+-    public static int steam(SynchronizedBoilerData structure) {
+-        return multiply((double) structure.steamVolume * BoilerUpdateProtocol.STEAM_PER_TANK, factor(structure, UPPER));
+@@ -163,5 +150,0 @@
+-        if (tile instanceof TileEntityStructuralGlass) {
+-            TileEntityStructuralGlass glass = (TileEntityStructuralGlass) tile;
+-            if (MultiblockRooms.update(glass, true)) return true;
+-            tile = glass.master == null ? null : glass.master.getTileEntity(WorldBlocks.world(glass));
+-        }

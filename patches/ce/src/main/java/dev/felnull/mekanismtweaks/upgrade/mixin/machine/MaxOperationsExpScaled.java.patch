@@ -1,0 +1,80 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MaxOperationsExpScaled.java
+@@ -2,2 +2,3 @@
+ 
++import com.llamalad7.mixinextras.expression.Expression;
+ import com.llamalad7.mixinextras.expression.Definition;
+@@ -5,2 +6,4 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
++import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.sugar.Local;
+@@ -7,2 +10,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.upgrade.UpgradeEffect;
+@@ -15,2 +19,6 @@
+ import mekanism.common.tile.TileEntitySolarNeutronActivator;
++import mekanism.common.util.MekanismUtils;
++import mekanism.nuclear.common.tile.TileEntityIsotopicCentrifuge;
++import mekanism.ultimate.common.tile.TileEntityPigmentMachine;
++import mekanism.ultimate.common.tile.TileEntityPigmentMixer;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -24,2 +32,57 @@
+         return Math.min(operations, MekanismTweaks.maxOperationsExpScaled);
++    }
++
++}
++
++@RequiresMod("mekanismultimate")
++@Mixin(value = TileEntityPigmentMachine.class, remap = false)
++abstract class PigmentMachineSpeed {
++
++    @WrapMethod(method = "ticksRequired")
++    private int ticksRequired(int baseTicks, Operation<Integer> original) {
++        return Math.max(1, MekanismUtils.getTicks((IUpgradeTile) this, baseTicks));
++    }
++
++}
++
++@RequiresMod("mekanismnuclear")
++@Mixin(value = TileEntityIsotopicCentrifuge.class, remap = false)
++abstract class MaxOperationsExpScaledCentrifuge {
++
++    @Expression("1 << ?")
++    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private int limitOperations(int operations) {
++        return UpgradeEffect.expScaledOperations((IUpgradeTile) this, 1);
++    }
++
++    @Definition(id = "clientEnergyUsed", field = "Lmekanism/nuclear/common/tile/TileEntityIsotopicCentrifuge;clientEnergyUsed:D")
++    @Expression("this.clientEnergyUsed = @(? * ?)")
++    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private double drawForSpeed(double drawn, @Local(name = "completed") int completed) {
++        IStrictEnergyStorage storage = (IStrictEnergyStorage) this;
++        double usage = UpgradeEffect.expScaledUsage((IUpgradeTile) this, drawn, completed, storage.getEnergy() + drawn);
++        storage.setEnergy(storage.getEnergy() - (usage - drawn)); // The operations took theirs one by one.
++        return usage;
++    }
++
++}
++
++@RequiresMod("mekanismultimate")
++@Mixin(value = TileEntityPigmentMixer.class, remap = false)
++abstract class MaxOperationsExpScaledPigmentMixer {
++
++    @Expression("1 << ?")
++    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private int limitOperations(int operations) {
++        return UpgradeEffect.expScaledOperations((IUpgradeTile) this, 1);
++    }
++
++    @Definition(id = "clientEnergyUsed", field = "Lmekanism/ultimate/common/tile/TileEntityPigmentMixer;clientEnergyUsed:D")
++    @Expression("this.clientEnergyUsed = @(? * ?)")
++    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private double drawForSpeed(double drawn, @Local(name = "completed") int completed) {
++        IStrictEnergyStorage storage = (IStrictEnergyStorage) this;
++        double usage = UpgradeEffect.expScaledUsage((IUpgradeTile) this, drawn, completed, storage.getEnergy() + drawn);
++        storage.setEnergy(storage.getEnergy() - (usage - drawn)); // The operations took theirs one by one.
++        return usage;
+     }

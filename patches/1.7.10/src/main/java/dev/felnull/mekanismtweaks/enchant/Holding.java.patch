@@ -1,0 +1,102 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/Holding.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/Holding.java
+@@ -3 +3,2 @@
+-import cofh.core.init.CoreEnchantments;
++import cofh.core.enchantment.CoFHEnchantment;
++import net.minecraft.block.Block;
+@@ -10,4 +10,0 @@
+-import net.minecraft.util.NonNullList;
+-import net.minecraftforge.fluids.FluidStack;
+-import net.minecraftforge.fluids.capability.IFluidTankProperties;
+-import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+@@ -14,2 +11,5 @@
+ 
++import java.util.HashMap;
++import java.util.Map;
++import java.util.Optional;
+ import java.util.function.BooleanSupplier;
+@@ -36 +36,32 @@
+-        if (level > 0) stack.addEnchantment(CoreEnchantments.holding, level);
++        if (level > 0) stack.addEnchantment(CoFHEnchantment.holding, level);
++    }
++
++    // The tile each kind of block makes, to tell whether its item takes Holding.
++    private static final Map<Block, Map<Integer, Optional<TileEntity>>> placed = new HashMap<>();
++
++    /** Whether the item places a block that keeps Holding, while its setting allows it. */
++    public static boolean isPlacedTile(ItemStack stack) {
++        Block block = Block.getBlockFromItem(stack.getItem());
++        if (!(block instanceof TileBlock)) return false;
++        TileEntity tile = placed.computeIfAbsent(block, made -> new HashMap<>())
++                .computeIfAbsent(stack.getItem().getMetadata(stack.getItemDamage()), kind -> Optional.ofNullable(makeTile(block, kind))).orElse(null);
++        return tile instanceof Tile && ((Tile) tile).nin$allowsHolding();
++    }
++
++    /** Null for a kind that is no block's, as an ore dictionary wildcard, or that makes no tile. */
++    private static TileEntity makeTile(Block block, int kind) {
++        return kind < 0 || kind > 15 || !block.hasTileEntity(kind) ? null : block.createTileEntity(null, kind);
++    }
++
++    /** How many times over the placed block's Holding makes what it holds or does. */
++    public static double factor(TileEntity tile) {
++        return factor(tile, tile instanceof Tile && ((Tile) tile).nin$allowsHolding());
++    }
++
++    /** By one setting of a block that more than one allow Holding on. */
++    public static double factor(TileEntity tile, boolean allowed) {
++        return allowed && tile instanceof Tile ? EnchantmentEffect.holdingCapacity(1D, ((Tile) tile).nin$getHoldingLevel()) : 1;
++    }
++
++    /** A block of Mekanism's or an add-on's, some of whose kinds make tiles that keep Holding. */
++    public interface TileBlock {
+@@ -46,2 +77,6 @@
+ 
++        default boolean nin$allowsHolding() {
++            return true;
++        }
++
+         default void nin$setHoldingLevel(ItemStack stack) {
+@@ -48 +83 @@
+-            nin$setHoldingLevel(EnchantmentHelper.getEnchantmentLevel(CoreEnchantments.holding, stack));
++            nin$setHoldingLevel(EnchantmentHelper.getEnchantmentLevel(CoFHEnchantment.holding.effectId, stack));
+@@ -80,8 +114,0 @@
+-    /** The slots, longer or shorter, with the items there is room for. */
+-    public static NonNullList<ItemStack> resize(NonNullList<ItemStack> slots, int size) {
+-        if (slots.size() == size) return slots;
+-        NonNullList<ItemStack> resized = NonNullList.withSize(size, ItemStack.EMPTY);
+-        for (int slot = 0; slot < Math.min(size, slots.size()); slot++) resized.set(slot, slots.get(slot));
+-        return resized;
+-    }
+-
+@@ -97 +124 @@
+-        if (slot > Byte.MAX_VALUE && slot < inventory.getSizeInventory()) inventory.setInventorySlotContents(slot, new ItemStack(item));
++        if (slot > Byte.MAX_VALUE && slot < inventory.getSizeInventory()) inventory.setInventorySlotContents(slot, ItemStack.loadItemStackFromNBT(item));
+@@ -101,28 +127,0 @@
+-    /** The stack can receive its enchantments after Forge creates this handler. */
+-    public static final class FluidHandler extends FluidHandlerItemStack {
+-
+-        private final int baseCapacity;
+-
+-        public FluidHandler(ItemStack container, int capacity) {
+-            super(container, capacity);
+-            baseCapacity = capacity;
+-        }
+-
+-        private void updateCapacity() {
+-            capacity = EnchantmentEffect.holdingCapacity(baseCapacity, container);
+-        }
+-
+-        @Override
+-        public IFluidTankProperties[] getTankProperties() {
+-            updateCapacity();
+-            return super.getTankProperties();
+-        }
+-
+-        @Override
+-        public int fill(FluidStack resource, boolean doFill) {
+-            updateCapacity();
+-            return super.fill(resource, doFill);
+-        }
+-
+-    }
+-

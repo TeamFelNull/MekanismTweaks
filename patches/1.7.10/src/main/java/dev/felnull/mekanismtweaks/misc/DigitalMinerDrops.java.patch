@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/DigitalMinerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/DigitalMinerDrops.java
+@@ -8 +7,0 @@
+-import net.minecraft.tileentity.TileEntityShulkerBox;
+@@ -10 +8,0 @@
+-import net.minecraftforge.items.CapabilityItemHandler;
+@@ -29,2 +27 @@
+-        if (tile == null || tile instanceof TileEntityShulkerBox) return null; // Mekanism collects the box with its contents.
+-        if (!(tile instanceof IInventory) && !tile.hasCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY, null)) return null;
++        if (!(tile instanceof IInventory)) return null;
+@@ -69,2 +66,2 @@
+-            ItemStack stack = item.getItem();
+-            if (!item.isDead && !stack.isEmpty()) add.accept(stack);
++            ItemStack stack = item.getEntityItem();
++            if (!item.isDead && stack != null && stack.stackSize > 0) add.accept(stack);
+@@ -76 +73 @@
+-        while ((item = items.pollFirst()) != null) if (!item.isDead) world.spawnEntity(item);
++        while ((item = items.pollFirst()) != null) if (!item.isDead) world.spawnEntityInWorld(item);

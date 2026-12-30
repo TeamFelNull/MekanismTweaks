@@ -1,0 +1,22 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -14 +13,0 @@
+-import mekanism.common.block.states.BlockStateBasic.BasicBlockType;
+@@ -36,2 +35,3 @@
+ import net.minecraftforge.fluids.capability.IFluidHandlerItem;
++import shadows.ApotheosisObjects;
+ 
+@@ -73 +73 @@
+-        if (enchantment == Enchantments.MENDING) return canRecharge(stack);
++        if (enchantment == Enchantments.MENDING || MixinPlugin.apotheosis && enchantment == ApotheosisObjects.LIFE_MENDING) return canRecharge(stack);
+@@ -212,2 +212,7 @@
+ 
++    /** The XP the stack may take. */
++    public static double missingXp(ItemStack stack) {
++        return canRecharge(stack) ? recharge(stack.copy(), Integer.MAX_VALUE) : 0;
++    }
++
+     /** Returns the XP it took. An item holds only one of energy, gas and fluid, so all the XP goes to it. */
+@@ -278 +283 @@
+-                || item instanceof ItemBlockBasic && (BasicBlockType.get(stack) == BasicBlockType.INDUCTION_CELL || BasicBlockType.get(stack) == BasicBlockType.INDUCTION_PROVIDER);
++                || Holding.isPlacedTile(stack);

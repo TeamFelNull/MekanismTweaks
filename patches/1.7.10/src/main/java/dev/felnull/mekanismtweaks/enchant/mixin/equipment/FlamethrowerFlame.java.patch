@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/FlamethrowerFlame.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/FlamethrowerFlame.java
+@@ -12,2 +12,3 @@
+ import mekanism.common.item.ItemFlamethrower;
++import net.minecraft.enchantment.Enchantment;
+ import net.minecraft.enchantment.EnchantmentHelper;
+@@ -16 +16,0 @@
+-import net.minecraft.init.Enchantments;
+@@ -41,5 +41,5 @@
+-        ItemStack stack = player.getHeldItemMainhand();
+-        if (stack.getItem() instanceof ItemFlamethrower) {
+-            nin$power = EnchantmentHelper.getEnchantmentLevel(Enchantments.POWER, stack);
+-            nin$punch = EnchantmentHelper.getEnchantmentLevel(Enchantments.PUNCH, stack);
+-            nin$flame = EnchantmentHelper.getEnchantmentLevel(Enchantments.FLAME, stack);
++        ItemStack stack = player.getCurrentEquippedItem();
++        if (stack != null && stack.getItem() instanceof ItemFlamethrower) {
++            nin$power = EnchantmentHelper.getEnchantmentLevel(Enchantment.power.effectId, stack);
++            nin$punch = EnchantmentHelper.getEnchantmentLevel(Enchantment.punch.effectId, stack);
++            nin$flame = EnchantmentHelper.getEnchantmentLevel(Enchantment.flame.effectId, stack);

@@ -1,0 +1,57 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
+@@ -4,2 +3,0 @@
+-import mekanism.common.multiblock.IMultiblock;
+-import mekanism.common.multiblock.IStructuralMultiblock;
+@@ -9 +6,0 @@
+-import mekanism.common.tile.TileEntityStructuralGlass;
+@@ -131,21 +127,0 @@
+-    /** Every kind the glass is a wall of has a block of its own where the glass ends. False if there is none with walls to share. */
+-    public static boolean update(TileEntityStructuralGlass glass, boolean again) {
+-        World world = WorldBlocks.world(glass);
+-        Coord4D wall = Coord4D.get(glass);
+-        Map<Object, IMultiblock<?>> ends = new LinkedHashMap<>();
+-        for (int side = 0; side < 6; side++) {
+-            int[] way = {0, 0, 0};
+-            way[side / 2] = side % 2 * 2 - 1;
+-            Coord4D end = wall;
+-            TileEntity tile;
+-            do {
+-                end = WorldBlocks.at(world, WorldBlocks.x(end) + way[0], WorldBlocks.y(end) + way[1], WorldBlocks.z(end) + way[2]);
+-                tile = WorldBlocks.isLoaded(world, end) ? end.getTileEntity(world) : null;
+-            } while (tile instanceof IStructuralMultiblock);
+-            if (tile instanceof IMultiblock) ends.putIfAbsent(tile instanceof TileEntityMultiblock ? ((TileEntityMultiblock<?>) tile).getManager() : tile.getClass(), (IMultiblock<?>) tile);
+-        }
+-        if (!ends.values().removeIf(end -> end instanceof TileEntityMultiblock && update((TileEntityMultiblock<?>) end, wall, again))) return false;
+-        ends.values().forEach(WorldBlocks::update);
+-        return true;
+-    }
+-
+@@ -159,18 +134,0 @@
+-    }
+-
+-    /** Those of the structure's box, whosever they are. */
+-    public static int countWalls(SynchronizedData<?> structure) {
+-        return structure.volume - (structure.volLength - 2) * (structure.volHeight - 2) * (structure.volWidth - 2);
+-    }
+-
+-    /** A block of each of the others the tile is a wall of. */
+-    public static List<TileEntityMultiblock<?>> getOthers(TileEntityMultiblock<?> tile) {
+-        List<TileEntityMultiblock<?>> others = new ArrayList<>();
+-        World world = WorldBlocks.world(tile);
+-        Coord4D pos = Coord4D.get(tile);
+-        for (Formed formed : formed(world, tile.getManager()).values()) {
+-            if (!isWall(formed.place, pos)) continue;
+-            SynchronizedData<?> structure = formed.getStructure(world);
+-            if (structure != null && structure != tile.structure) others.add((TileEntityMultiblock<?>) formed.wall.getTileEntity(world));
+-        }
+-        return others;
+@@ -280,5 +237,0 @@
+-            if (tile instanceof TileEntityStructuralGlass) {
+-                Coord4D master = ((TileEntityStructuralGlass) tile).master;
+-                TileEntity owner = master == null ? null : master.getTileEntity(world);
+-                return !(owner instanceof TileEntityMultiblock) || ((TileEntityMultiblock<?>) owner).structure == null || room.place.equals(((Wall) owner).nin$getRoom());
+-            }
+@@ -367 +320 @@
+-                if (tile instanceof TileEntityStructuralGlass ? ((TileEntityStructuralGlass) tile).master == null : tile instanceof Wall && place.equals(((Wall) tile).nin$getRoom())) return true;
++                if (tile instanceof Wall && place.equals(((Wall) tile).nin$getRoom())) return true;

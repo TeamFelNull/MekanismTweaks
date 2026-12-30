@@ -1,0 +1,7 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/en_us.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/en_us.lang
+@@ -4,2 +4,4 @@
+ mekanismtweaks.config.render=Render Settings
++mekanismtweaks.gui.insufficientBuffer=Insufficient energy buffer!
+ mekanismtweaks.digitalMiner.outputFull=Output full
++mekanismtweaks.disassembler.extendedVein=extended

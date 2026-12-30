@@ -1,0 +1,106 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -15,2 +15,3 @@
+     "AtomicDisassemblerCollectDrops",
++    "AtomicDisassemblerContinuousEnergy",
+     "AtomicDisassemblerContinuousFirstClick",
+@@ -17,3 +18,5 @@
+     "AtomicDisassemblerContinuousTool",
++    "AtomicDisassemblerDropDamage",
+     "AtomicDisassemblerDropSpawn",
++    "AtomicDisassemblerExtendedVeinMode",
+     "AtomicDisassemblerGabaAna",
+@@ -20 +22,0 @@
+-    "AtomicDisassemblerGabaAnaStart",
+@@ -21,3 +23,6 @@
+     "AtomicDisassemblerMidair",
++    "AtomicDisassemblerNativeVeinEnergy",
+     "AtomicDisassemblerNeighborUpdates",
++    "AtomicDisassemblerRadialOrder",
++    "AtomicDisassemblerVeinDefault",
+     "BlockSilkTouchDrop",
+@@ -24,2 +28,0 @@
+-    "BoilerWalls",
+-    "BulkInstall",
+@@ -37,3 +40,6 @@
+     "DigitalMinerSearch",
++    "DigitalMinerSearchConfig",
++    "DigitalMinerSearchMining",
+     "DigitalMinerSearchProfile",
++    "ExtraInductionMatrixSlotRate",
+     "FlamethrowerIgnoreInvulnerability",
+@@ -45,2 +51,4 @@
+     "FreeRunnersMitigatedFallDamage",
++    "IkistepFreeRunners",
++    "IkistepMekaSuitBoots",
+     "InductionMatrixSlotRate",
+@@ -47 +54,0 @@
+-    "InductionPortOutput",
+@@ -48,2 +55,13 @@
+     "ItemDropMerge",
++    "LegacyEnergyItem",
++    "MekaToolAdaptive",
++    "MekaToolAttackEnergy",
++    "MekaToolBlastingClick",
++    "MekaToolBlastingFace",
++    "MekaToolContinuousTool",
++    "MekaToolGabaAna",
++    "MekaToolMiningProgress",
++    "MekaToolPreviewTargets",
++    "MekaToolVeinCount",
++    "MekaToolVeinRadial",
+     "MiningClientUpdates",
+@@ -54,3 +71,0 @@
+-    "MultiblockGlass",
+-    "MultiblockWall",
+-    "PlayerActionAtomicDisassembler",
+@@ -58,2 +73,3 @@
+     "PlayerActionDigitalMiner",
++    "PlayerActionDigitalMinerHarvest",
+     "PlayerActionFlamethrower",
+@@ -61,2 +77,2 @@
+-    "SanitizeEnergyStorageCell",
+-    "SanitizeEnergyStorageCube",
++    "SanitizeEnergyStorageExtraCapacity",
++    "SanitizeEnergyStorageExtraOutput",
+@@ -64 +80,2 @@
+-    "SanitizeEnergyStorageProvider",
++    "SanitizeEnergyStorageModule",
++    "SanitizeEnergyStorageOption",
+@@ -66,7 +82,0 @@
+-    "TurbineValveOutput",
+-    "UnlimitedBox",
+-    "UnlimitedDynamicTank",
+-    "UnlimitedInductionMatrix",
+-    "UnlimitedIndustrialTurbine",
+-    "UnlimitedNodeCount",
+-    "UnlimitedThermoelectricBoiler",
+@@ -74,10 +84 @@
+-    "WorldFlameTargets",
+-    "multiblock.AnyShapeFusionReactor",
+-    "multiblock.AnyShapeReactorBlock",
+-    "multiblock.AnyShapeReactorController",
+-    "multiblock.AnySideReactorController",
+-    "multiblock.AnySideReactorModel",
+-    "multiblock.TurbineBladeSweep",
+-    "multiblock.TurbineBladesData",
+-    "multiblock.TurbineBladesRotor",
+-    "multiblock.TurbineBladesTile"
++    "WorldFlameTargets"
+@@ -87 +87,0 @@
+-    "BlockBreakParticlePrediction",
+@@ -91 +91,4 @@
+-    "ChunkSectionRendering",
++    "ChunkFrameProfile",
++    "ChunkMeshProfile",
++    "ChunkPacketProfile",
++    "ChunkUploadProfile",
+@@ -93 +95,0 @@
+-    "FreeRunnersIkistepClient",
+@@ -95 +96,0 @@
+-    "multiblock.AnyRateFusionFuel",
+@@ -99,2 +99,0 @@
+-    "multiblock.TurbineBladesLength",
+-    "multiblock.TurbineBladesModel",
+@@ -103 +101,0 @@
+-    "multiblock.TurbineStatsScreen",

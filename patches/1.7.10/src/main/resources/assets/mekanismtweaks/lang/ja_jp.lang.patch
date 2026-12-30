@@ -1,0 +1,7 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/ja_jp.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/ja_jp.lang
+@@ -4,2 +4,4 @@
+ mekanismtweaks.config.render=描画の設定
++mekanismtweaks.gui.insufficientBuffer=エネルギー容量が足りません！
+ mekanismtweaks.digitalMiner.outputFull=出力が満杯
++mekanismtweaks.disassembler.extendedVein=拡張鉱脈

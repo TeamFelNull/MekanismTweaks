@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/de_de.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/de_de.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Render-Einstellungen
++mekanismtweaks.module.fortune_level=Glücksstufe
++mekanismtweaks.module.luck_level=Angelglücksstufe
++mekanismtweaks.module.frosting_radius=Gefrierradius
++mekanismtweaks.module.counter_damage=Gegenangriffsschaden
++mekanismtweaks.module.attack_players=Spieler angreifen
++mekanismtweaks.module.attack_hostile=Feindliche Kreaturen angreifen
++mekanismtweaks.module.attack_neutral=Neutrale Kreaturen angreifen
++mekanismtweaks.module.attack_friendly=Friedliche Kreaturen angreifen
++mekanismtweaks.module.attack_other=Andere Kreaturen angreifen
++mekanismtweaks.module.attack_nonliving=Andere Objekte angreifen
++mekanismtweaks.module.attack_delay=Angriffsintervall

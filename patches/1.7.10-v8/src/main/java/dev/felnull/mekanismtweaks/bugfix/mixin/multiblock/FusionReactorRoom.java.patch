@@ -1,0 +1,43 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/FusionReactorRoom.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/FusionReactorRoom.java
+@@ -76,2 +76,2 @@
+-    private void findRoom(boolean keepBurning, Operation<Void> original) {
+-        if (controller != null && controller.getWorldObj() != null) nin$form(new FusionBlocks(controller), keepBurning);
++    private void findRoom(Operation<Void> original) {
++        if (controller != null && controller.getWorldObj() != null) nin$form(new FusionBlocks(controller), false);
+@@ -139,5 +138,0 @@
+-    @WrapOperation(method = "setInjectionRate", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V"))
+-    private void holdByWalls(FluidTank tank, int capacity, Operation<Void> original) {
+-        original.call(tank, MultiblockHolding.multiply(capacity, ReactorShape.contents(nin$shape())));
+-    }
+-
+@@ -188,3 +183,3 @@
+-    @WrapOperation(method = "invalidate", at = @At(value = "INVOKE", target = "Lmekanism/api/reactor/IFusionReactor;formMultiblock(Z)V", remap = false), remap = true)
+-    private void breakShared(IFusionReactor reactor, boolean keepBurning, Operation<Void> original) {
+-        nin$formAll(keepBurning);
++    @WrapOperation(method = "invalidate", at = @At(value = "INVOKE", target = "Lmekanism/api/reactor/IFusionReactor;formMultiblock()V", remap = false), remap = true)
++    private void breakShared(IFusionReactor reactor, Operation<Void> original) {
++        nin$formAll();
+@@ -193,3 +188,3 @@
+-    @WrapOperation(method = {"onChunkUnload", "onAdded"}, at = @At(value = "INVOKE", target = "Lmekanism/api/reactor/IFusionReactor;formMultiblock(Z)V"))
+-    private void formShared(IFusionReactor reactor, boolean keepBurning, Operation<Void> original) {
+-        nin$formAll(keepBurning);
++    @WrapOperation(method = {"onChunkUnload", "onAdded"}, at = @At(value = "INVOKE", target = "Lmekanism/api/reactor/IFusionReactor;formMultiblock()V"))
++    private void formShared(IFusionReactor reactor, Operation<Void> original) {
++        nin$formAll();
+@@ -200,2 +195,2 @@
+-    private void nin$formAll(boolean keepBurning) {
+-        for (FusionReactor reactor : nin$getReactors()) reactor.formMultiblock(keepBurning);
++    private void nin$formAll() {
++        for (FusionReactor reactor : nin$getReactors()) reactor.formMultiblock();
+@@ -226,2 +221,3 @@
+     @Shadow public GasTank deuteriumTank, tritiumTank, fuelTank;
++    @Shadow public FluidTank waterTank, steamTank;
+     @Unique private ReactorShape nin$shape;
+@@ -239,2 +235,6 @@
+         for (GasTank tank : new GasTank[]{deuteriumTank, tritiumTank, fuelTank}) tank.setMaxGas(fuel);
++        for (FluidTank tank : new FluidTank[]{waterTank, steamTank}) {
++            tank.setCapacity(MultiblockHolding.multiply(TileEntityReactorController.MAX_WATER * (tank == steamTank ? 1000.0 : 1), shape == null ? 1 : shape.getContents()));
++            if (tank.getFluidAmount() > tank.getCapacity()) tank.getFluid().amount = tank.getCapacity();
++        }
+     }

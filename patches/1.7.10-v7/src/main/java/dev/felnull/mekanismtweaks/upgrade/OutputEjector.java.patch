@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/OutputEjector.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/OutputEjector.java
+@@ -3 +3 @@
+-import mekanism.common.base.ISideConfiguration;
++import mekanism.common.IInvConfiguration;
+@@ -12 +12 @@
+-        Object ejector = machine instanceof ISideConfiguration ? ((ISideConfiguration) machine).getEjector() : null;
++        Object ejector = machine instanceof IInvConfiguration ? ((IInvConfiguration) machine).getEjector() : null;

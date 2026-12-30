@@ -1,0 +1,37 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -12,2 +12,6 @@
+     "AdditiveEnchantAdded",
++    "AdditiveEnchantArmor",
++    "AdditiveEnchantHarvest",
++    "AdditiveEnchantMovement",
++    "AdditiveEnchantTool",
+     "DurabilityCost",
+@@ -24,2 +28,3 @@
+     "SupportEnchantingArmor",
++    "SupportEnchantingOverriddenBook",
+     "SupportEnchantingOverriddenEnchantable",
+@@ -38,2 +43,3 @@
+     "cofh.SupportCoFHEnchant",
++    "cofh.holding.CanteenTank",
+     "cofh.holding.EnergyCube",
+@@ -40,2 +46,3 @@
+     "cofh.holding.EnergyItem",
++    "cofh.holding.EnergyItemModularGear",
+     "cofh.holding.FluidTank",
+@@ -86,2 +93,3 @@
+     "equipment.AtomicDisassemblerEfficiency",
++    "equipment.Canteen",
+     "equipment.ElectricBow",
+@@ -92,2 +100,11 @@
+     "equipment.HohlraumTooltip",
++    "equipment.MekaToolEfficiency",
++    "equipment.ModularGearHit",
++    "equipment.ModularGearMelee",
++    "equipment.ModularGearSuit",
++    "equipment.ModularGearSuitDamage",
++    "equipment.ModularGearSuitFlight",
++    "equipment.ModularGearSuitHydrogen",
++    "equipment.ModularGearSuitMobility",
++    "equipment.ModularGearSuitPaste",
+     "equipment.RobitEnchant",

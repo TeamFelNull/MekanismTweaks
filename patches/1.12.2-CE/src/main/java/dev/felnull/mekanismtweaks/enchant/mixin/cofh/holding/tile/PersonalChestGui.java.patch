@@ -1,0 +1,23 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
+@@ -6,2 +6,3 @@
+ import mekanism.client.gui.GuiPersonalChest;
++import mekanism.ultimate.client.gui.GuiPersonalBarrel;
+ import mekanism.common.tile.TileEntityPersonalChest;
+@@ -23 +24,16 @@
+ }
++
++@Mixin(value = GuiPersonalBarrel.class, remap = false)
++abstract class PersonalBarrelGui extends GuiMekanismTile<TileEntityPersonalChest> {
++
++    PersonalBarrelGui() {
++        super(null, null);
++    }
++
++    @Override
++    public void initGui() {
++        super.initGui();
++        buttonList.add(new PageTurner((Holding.Pages) inventorySlots, guiLeft + 61, guiTop + 134));
++    }
++
++}

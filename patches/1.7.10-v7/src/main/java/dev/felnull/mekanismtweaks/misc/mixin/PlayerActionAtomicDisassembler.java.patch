@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionAtomicDisassembler.java
+@@ -15 +14,0 @@
+-import mekanism.api.MekanismConfig.general;
+@@ -42,2 +41,4 @@
+ 
++    @Shadow public double ENERGY_USAGE;
++
+     @Shadow public abstract int getEfficiency(ItemStack itemStack);
+@@ -57 +58 @@
+-        double destroyEnergy = general.DISASSEMBLER_USAGE * EnchantmentEffect.disassemblerEfficiency(itemstack, getEfficiency(itemstack));
++        double destroyEnergy = ENERGY_USAGE * EnchantmentEffect.disassemblerEfficiency(itemstack, getEfficiency(itemstack));

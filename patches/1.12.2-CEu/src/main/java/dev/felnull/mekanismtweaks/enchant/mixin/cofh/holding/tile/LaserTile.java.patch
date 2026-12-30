@@ -1,0 +1,48 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/LaserTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/LaserTile.java
+@@ -9 +8,0 @@
+-import dev.felnull.mekanismtweaks.bugfix.mixin.GuiTile;
+@@ -16,3 +15,3 @@
+-import mekanism.common.tile.TileEntityLaser;
+-import mekanism.common.tile.TileEntityLaserAmplifier;
+-import mekanism.common.tile.TileEntityLaserTractorBeam;
++import mekanism.common.tile.laser.TileEntityLaser;
++import mekanism.common.tile.laser.TileEntityLaserAmplifier;
++import mekanism.common.tile.laser.TileEntityLaserTractorBeam;
+@@ -26 +24,0 @@
+-import org.spongepowered.asm.mixin.Final;
+@@ -39 +37 @@
+-public abstract class LaserTile extends TileEntityBasicBlock implements Holding.Tile {
++public abstract class LaserTile extends TileEntityBasicBlock implements Holding.PlacedTile {
+@@ -59 +57 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/LaserManager;breakBlock(Lmekanism/api/Coord4D;ZLnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
++    @WrapOperation(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/LaserManager;breakBlock(Lmekanism/api/Coord4D;ZLnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;)Ljava/util/List;"))
+@@ -105 +103 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
++    @ModifyExpressionValue(method = {"onUpdateClient", "onUpdateServer"}, at = @At("MIXINEXTRAS:EXPRESSION"))
+@@ -129 +127 @@
+-    @ModifyConstant(method = "handlePacketData", constant = @Constant(doubleValue = TileEntityLaserAmplifier.MAX_ENERGY))
++    @ModifyConstant(method = {"setMinThreshold", "setMaxThreshold"}, constant = @Constant(doubleValue = TileEntityLaserAmplifier.MAX_ENERGY))
+@@ -148,2 +146,7 @@
+-    @ModifyConstant(method = "initGui", constant = @Constant(intValue = 10), remap = true)
+-    private int widenFields(int length) {
++    @ModifyConstant(method = "addGuiElements", constant = @Constant(intValue = 10, ordinal = 1))
++    private int widenMinField(int length) {
++        return 32;
++    }
++
++    @ModifyConstant(method = "addGuiElements", constant = @Constant(intValue = 10, ordinal = 2))
++    private int widenMaxField(int length) {
+@@ -154,12 +156,0 @@
+-
+-@Mixin(targets = "mekanism.client.gui.GuiLaserAmplifier$1", remap = false)
+-class LaserAmplifierGauge {
+-
+-    @Shadow @Final GuiLaserAmplifier this$0;
+-
+-    @ModifyConstant(method = "getMaxLevel", constant = @Constant(doubleValue = TileEntityLaserAmplifier.MAX_ENERGY))
+-    private double gaugeHolding(double maxEnergy) {
+-        return ((TileEntityLaserAmplifier) ((GuiTile) this$0).nin$getTile()).getMaxEnergy();
+-    }
+-
+-}

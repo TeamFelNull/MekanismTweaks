@@ -1,0 +1,116 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -44 +43,0 @@
+-    public static int maxGas;
+@@ -47 +45,0 @@
+-    public static int freeGas;
+@@ -49 +46,0 @@
+-    public static float sustGas;
+@@ -66 +62,0 @@
+-    public static boolean enableInfinityHohlraum;
+@@ -73,2 +68,0 @@
+-    public static boolean allowHoldingInductionMatrix;
+-    public static boolean allowHoldingLasers;
+@@ -76 +69,0 @@
+-    public static boolean allowHoldingReactorController;
+@@ -86,4 +78,0 @@
+-    public static boolean unlimitInductionMatrix;
+-    public static boolean unlimitFusionReactor;
+-    public static boolean flamethrowerIgnoreInvulnerability;
+-    public static boolean playerActionFlamethrower;
+@@ -115,6 +103,0 @@
+-    public static boolean unlitFlame;
+-    public static boolean unlitPlasma;
+-    public static float plasmaSize;
+-    public static float plasmaTemperatureDependence;
+-    public static float plasmaPulse;
+-    public static float plasmaRotation;
+@@ -178,3 +160,0 @@
+-        maxGas = config.getInt("MaxGas", category, 64, 1, Integer.MAX_VALUE,
+-                "Maximum GasUpgrades installed in a machine.\n" +
+-                        "Integer.MAX_VALUE is unlimited.");
+@@ -185,3 +164,0 @@
+-        freeGas = config.getInt("FreeGas", category, 8, 0, Integer.MAX_VALUE,
+-                "GasUpgrades whose saving effect never decays against SpeedUpgrades.\n" +
+-                        "8 is Mekanism's own limit, so up to there it works as in Mekanism; beyond it, the effect decays as SustGas sets.");
+@@ -192,4 +168,0 @@
+-        sustGas = config.getFloat("SustGas", category, .5F, 0, 1,
+-                "How much of GasUpgrades' saving effect is sustained against SpeedUpgrades.\n" +
+-                        "At 1 nothing decays, as in Mekanism, and at 0 it decays fully, as in MekanismTweaks 1.1.\n" +
+-                        "At 0.5, overcoming SpeedUpgrades needs at least their square in GasUpgrades; at 0.25, their cube; and so on.");
+@@ -245,5 +218 @@
+-                "Infinity on Electric Bow and Flamethrower.\n" +
+-                        "Electric Bow fires without arrows, and Flamethrower without hydrogen.");
+-        enableInfinityHohlraum = config.getBoolean("EnableInfinityHohlraum", category, false,
+-                "Infinity on hohlraums, which are then never consumed.\n" +
+-                        "They ignite reactors even when not full, injecting the fuel they hold.");
++                "Infinity on Electric Bow, which then fires without arrows.");
+@@ -257 +226 @@
+-                        "Mending repairs 2 durability per XP; 10 is ten ticks of Flamethrower, Jetpack or Scuba Tank, and a full Hohlraum.");
++                        "Mending repairs 2 durability per XP; 10 is ten ticks of Jetpack or Scuba Tank.");
+@@ -261 +230 @@
+-                "Allow Mending on fluid storages like Gauge Dropper and Fluid Tank, which turns experience into the gas or liquid inside.");
++                "Allow Mending on fluid storages, which turns experience into the gas or liquid inside.");
+@@ -265 +234 @@
+-                        "Provides 4 pages per level for Electric Chest and Robit, and multiplies item/fluid/gas/energy/heat capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
++                        "Provides 4 pages per level for Electric Chest and Robit, and multiplies item/fluid/gas/energy capacities and transfer rates by 4 per level for equipment, storage blocks and transmitters.\n" +
+@@ -267,5 +235,0 @@
+-        allowHoldingInductionMatrix = config.getBoolean("AllowHoldingInductionMatrix", category, false,
+-                "Allow Holding on Induction Cell and Induction Provider, multiplying energy capacity or transfer rate.");
+-        allowHoldingLasers = config.getBoolean("AllowHoldingLasers", category, true,
+-                "Allow Holding on Laser, Laser Amplifier and Laser Tractor Beam, multiplying energy capacity and beam energy, breaking multiple blocks within a tick while beam energy remains.\n" +
+-                        "Maximum laser reach is set by general/LaserRange in mekanism.cfg.");
+@@ -273 +237 @@
+-                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Solar Evaporation Plant and Fusion Reactor.");
++                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/heat capacities except salination output tank, for Dynamic Tank and Salination Plant.");
+@@ -275,3 +239 @@
+-                "Allow Holding on Solar Evaporation Controller, multiplying output tank.");
+-        allowHoldingReactorController = config.getBoolean("AllowHoldingReactorController", category, true,
+-                "Allow Holding on Fusion Reactor Controller, multiplying fuel tanks and maximum configurable injection rate.");
++                "Allow Holding on Salination Controller, multiplying output tank.");
+@@ -279,3 +241 @@
+-                "Allow CoFH's Multishot on Electric Bow and Flamethrower.\n" +
+-                        "Flamethrower flames hit through invulnerability only within the Multishot volley, while CoFH Core 1.12.2 lets all shots through.\n" +
+-                        "For all flames to hit through, enable misc/FlamethrowerIgnoreInvulnerability.");
++                "Allow CoFH's Multishot on Electric Bow.");
+@@ -284,2 +244 @@
+-                        "Electric Bow's fire mode and Flamethrower are each treated as one level higher.\n" +
+-                        "Flamethrower's range grows by the same multiplier.");
++                        "Electric Bow's fire mode is treated as one level higher.");
+@@ -309 +268 @@
+-                "Relieve Solar Evaporation Plant of the 4x4 base and the 3-18 height limit (down to 3x3x2), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +
++                "Relieve Salination Plant of the 4x4 base and the 3-18 height limit (down to 3x3x2), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +
+@@ -311,6 +269,0 @@
+-        unlimitInductionMatrix = config.getBoolean("UnlimitInductionMatrix", category, true,
+-                "Relieve Induction Matrix of the 5832-block volume limit, while also charging and discharging items via GUI up to the output rate and 256 times the item's transfer rate.");
+-        unlimitFusionReactor = config.getBoolean("UnlimitFusionReactor", category, true,
+-                "Relieve Fusion Reactor of shape restrictions to allow any sealed shape forming the plasma to fit the largest inscribed sphere, scaling fuel tanks, maximum configurable injection rate and plasma heat capacity with plasma volume, heat transfer with internal surface area, and water, steam and energy capacities with housing blocks, with also Reactor Controller and Laser Focus Matrix placeable anywhere on the faces in any direction, scaling display gauges with the two-tick average of configured injection rate or actual burn rate.\n" +
+-                        "Note that plasma heat capacity is 1 J/K by default regardless of ignition state, and extend laser energy conversion rate to decrease with temperature as (1 + 22.5 × (T/10^8)^(3/2))^-1, with 22.5 keeping the laser energy required for ignition equal to 1 GJ.\n" +
+-                        "Disabled, plasma heat capacity is 10 J/K before ignition and 100 J/K after ignition as in Mekanism.");
+@@ -318,6 +270,0 @@
+-        flamethrowerIgnoreInvulnerability = config.getBoolean("FlamethrowerIgnoreInvulnerability", category, false,
+-                "All Flamethrower flames hit through invulnerability.\n" +
+-                        "Disabled, subject to invulnerability as in Mekanism, except within a Multishot volley.");
+-        playerActionFlamethrower = config.getBoolean("PlayerActionFlamethrower", category, true,
+-                "Flamethrower smelts and ignites as its user.\n" +
+-                        "Disabled, smelts and ignites bypassing protection as in Mekanism.");
+@@ -413,19 +359,0 @@
+-        unlitFlame = config.getBoolean("UnlitFlame", category, true,
+-                "Flamethrower flames without lighting, as in Mekanism 1.7.10.\n" +
+-                        "Disabled, shaded by facing, as in Mekanism 1.12.2.");
+-        unlitPlasma = config.getBoolean("UnlitPlasma", category, true,
+-                "Reactor Plasma without lighting, as in Mekanism 1.7.10.\n" +
+-                        "Disabled, shaded by facing, as in Mekanism 1.12.2.");
+-        plasmaSize = config.getFloat("PlasmaSize", category, 1, 0, Float.MAX_VALUE,
+-                "Size of Reactor Plasma.\n" +
+-                        "1 is Mekanism's.");
+-        plasmaTemperatureDependence = config.getFloat("PlasmaTemperatureDependence", category, 1, 0, 1,
+-                "Temperature dependence of Reactor Plasma's turning and pulsing speeds, as in Mekanism 1.7.10.\n" +
+-                        "0 to disable temperature dependence, as in Mekanism 1.20.1.");
+-        plasmaPulse = config.getFloat("PlasmaPulse", category, 1, 0, Float.MAX_VALUE,
+-                "Speed of Reactor Plasma's pulsing, as in Mekanism 1.7.10.\n" +
+-                        "0 to disable pulsing, as in Mekanism 1.20.1.");
+-        plasmaRotation = config.getFloat("PlasmaRotation", category, 1, 0, Float.MAX_VALUE,
+-                "Speed of Reactor Plasma's turning.\n" +
+-                        "1 is Mekanism's.");
+-

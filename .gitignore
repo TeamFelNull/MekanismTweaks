@@ -16,6 +16,7 @@ out
 # gradle
 build
 .gradle
+__pycache__/
 
 # other
 eclipse
@@ -23,3 +24,6 @@ run
 
 # Mekanism jar for compiling (download it, see README)
 libs/Mekanism-*.jar
+patches/1.7.10-v8/libs/Mekanism*.jar
+versions/1.7.10/v8/libs/Mekanism*.jar
+/bundle/build/

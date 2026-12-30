@@ -1,0 +1,27 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -13,0 +14 @@
+ import mekanism.api.gas.IGasItem;
++import mekanism.common.Mekanism;
+@@ -18 +17,0 @@
+-import mekanism.generators.common.GeneratorsItems;
+@@ -97 +96 @@
+-    /** The Electric Bow and the Flamethrower are bows, and the Atomic Disassembler a tool, and a sword while it may take sword enchantments, to the enchantment type, which other mods ask besides canApply, as Thaumic Tinkerer's Osmotic Enchanter and Botania's Mana Enchanter. */
++    /** The Electric Bow is a bow, and the Atomic Disassembler a tool, and a sword while it may take sword enchantments, to the enchantment type, which other mods ask besides canApply, as Thaumic Tinkerer's Osmotic Enchanter and Botania's Mana Enchanter. */
+@@ -99 +98 @@
+-        if (item instanceof ItemElectricBow || item instanceof ItemFlamethrower) return type == EnumEnchantmentType.bow;
++        if (item instanceof ItemElectricBow) return type == EnumEnchantmentType.bow;
+@@ -111,4 +109,0 @@
+-    }
+-
+-    public static boolean isHohlraum(Item item) {
+-        return MixinPlugin.generators && item == GeneratorsItems.Hohlraum; // Mekanism Generators' class only once it is there.
+@@ -161 +155 @@
+-        return isHohlraum(item) ? MekanismTweaks.enableInfinityHohlraum : MekanismTweaks.enableInfinityProjectile && (item instanceof ItemElectricBow || item instanceof ItemFlamethrower);
++        return MekanismTweaks.enableInfinityProjectile && item instanceof ItemElectricBow;
+@@ -165 +159 @@
+-        return (isHohlraum(stack.getItem()) ? MekanismTweaks.enableInfinityHohlraum : MekanismTweaks.enableInfinityProjectile) && EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
++        return MekanismTweaks.enableInfinityProjectile && EnchantmentHelper.getEnchantmentLevel(Enchantment.infinity.effectId, stack) > 0;
+@@ -193 +187 @@
+-    /** Whether other things may draw its gas or liquid once it has some, as Gauge Dropper and Fluid Tank. */
++    /** Whether other things may draw its gas or liquid once it has some, as Gas Tank and Portable Tank. */

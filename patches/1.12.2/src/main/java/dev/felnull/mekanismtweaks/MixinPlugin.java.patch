@@ -1,0 +1,6 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
+@@ -25,2 +25,3 @@
+ 
++    public static final boolean apotheosis = ModPresence.exists("apotheosis");
+     public static final boolean cofh = ModPresence.exists("cofhcore");

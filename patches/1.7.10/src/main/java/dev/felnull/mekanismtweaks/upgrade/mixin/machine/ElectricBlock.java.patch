@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/ElectricBlock.java
+@@ -6,2 +6,2 @@
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
+-import mekanism.common.tile.prefab.TileEntityElectricBlock;
++import mekanism.common.tile.TileEntityContainerBlock;
++import mekanism.common.tile.TileEntityElectricBlock;

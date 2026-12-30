@@ -1,0 +1,24 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -11,2 +10,0 @@
+-    "DrawnEnergyUsage",
+-    "ReplacedMultiblockWall",
+@@ -13,2 +11,3 @@
+     "RoundEnergyDisplay",
++    "SplitTankContents",
+     "machine.BoundingBlockPlace",
+@@ -19 +17,0 @@
+-    "machine.SecondaryGasLookup",
+@@ -21,3 +18,0 @@
+-    "multiblock.FusionReactorContents",
+-    "multiblock.FusionReactorRoom",
+-    "multiblock.InductionPortOutput",
+@@ -28,2 +22,0 @@
+-    "LargeGasTankGauges",
+-    "LargeTankGauges",
+@@ -32 +24,0 @@
+-    "SoundEquipment",
+@@ -34,2 +26 @@
+-    "machine.BoundingBlockBreak",
+-    "multiblock.FusionReactorRate"
++    "machine.BoundingBlockBreak"

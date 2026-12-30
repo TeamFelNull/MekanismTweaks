@@ -1,0 +1,59 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -26 +25,0 @@
+-    "ChunkLightingProfile",
+@@ -32 +30,0 @@
+-    "DigitalMinerProfile",
+@@ -34 +31,0 @@
+-    "DigitalMinerSearchProfile",
+@@ -41,2 +38,3 @@
+     "FreeRunnersMitigatedFallDamage",
++    "InductionMatrixSlotRate",
+     "ItemDropMerge",
+@@ -43,2 +40,0 @@
+-    "MiningSectionPalette",
+-    "MiningSectionPaletteChanges",
+@@ -49 +44,0 @@
+-    "PlayerHarvestProfile",
+@@ -50,3 +45,5 @@
+     "SanitizeEnergyStorageCell",
++    "SanitizeEnergyStorageCharged",
+     "SanitizeEnergyStorageCube",
++    "SanitizeEnergyStorageCubeTile",
+     "SanitizeEnergyStorageItem",
+@@ -53 +50 @@
+-    "SanitizeEnergyStorageProvider",
++    "SanitizeEnergyStorageMatrix",
+@@ -55,2 +52,15 @@
+-    "WorldBlockRemovalProfile",
+-    "WorldFlameTargets"
++    "UnlimitedDynamicTank",
++    "UnlimitedInductionMatrix",
++    "UnlimitedIndustrialTurbine",
++    "UnlimitedThermoelectricBoiler",
++    "WorldFlameTargets",
++    "multiblock.AnyShapeFusionReactor",
++    "multiblock.AnyShapeReactorBlock",
++    "multiblock.AnyShapeReactorController",
++    "multiblock.AnySideReactorController",
++    "multiblock.TurbineBladeSweep",
++    "multiblock.TurbineBladesData",
++    "multiblock.TurbineBladesRotor",
++    "multiblock.TurbineBladesTile",
++    "multiblock.UnlimitedControllerFinder",
++    "multiblock.UnlimitedThermalEvaporationPlant"
+@@ -66 +76,13 @@
+-    "FreeRunnersAirJump"
++    "FreeRunnersAirJump",
++    "FreeRunnersIkistepKickClient",
++    "FreeRunnersIkistepKickClient",
++    "multiblock.AnyRateFusionCasing",
++    "multiblock.AnyRateFusionPlasma",
++    "multiblock.AnyRateFusionTanks",
++    "multiblock.AnyShapePlasma",
++    "multiblock.TurbineBladesInfo",
++    "multiblock.TurbineBladesScreen",
++    "multiblock.TurbineBladesSpin",
++    "multiblock.TurbineStatsInfo",
++    "multiblock.TurbineStatsScreen",
++    "multiblock.UnlimitedEvaporationWater"

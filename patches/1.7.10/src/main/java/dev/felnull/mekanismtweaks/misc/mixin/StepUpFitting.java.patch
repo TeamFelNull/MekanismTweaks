@@ -1,0 +1,29 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/StepUpFitting.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/StepUpFitting.java
+@@ -4,2 +4,4 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import com.llamalad7.mixinextras.sugar.Share;
++import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -8 +10 @@
+-import net.minecraft.util.math.AxisAlignedBB;
++import net.minecraft.util.AxisAlignedBB;
+@@ -16,6 +18,12 @@
+-    @ModifyExpressionValue(method = "move", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F", ordinal = 4)) // The rise; sneaking reads it three times before.
+-    private float stepToFitting(float stepHeight, @Local(ordinal = 0) AxisAlignedBB axisalignedbb, @Local(ordinal = 6) double d2, @Local(ordinal = 8) double d4,
+-                                @Local(ordinal = 9) double d14, @Local(ordinal = 11) double d7) {
+-        return MekanismTweaks.enableIkistep
+-                ? MinecraftUtil.fittingStep((Entity) (Object) this, axisalignedbb, d2, d4, stepHeight, d14 * d14 + d7 * d7, !MekanismTweaks.ikistepLowest)
+-                : stepHeight;
++    @ModifyExpressionValue(method = "moveEntity", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F", ordinal = 1))
++    private float stepToFitting(float stepHeight, @Local(ordinal = 0) AxisAlignedBB axisalignedbb, @Local(ordinal = 6) double d6, @Local(ordinal = 8) double d8,
++                                @Local(ordinal = 11) double d12, @Local(ordinal = 10) double d11, @Share("fittedStep") LocalFloatRef fittedStep) {
++        if (!MekanismTweaks.enableIkistep) return stepHeight;
++        float rise = MinecraftUtil.fittingStep((Entity) (Object) this, axisalignedbb, d6, d8, stepHeight, d12 * d12 + d11 * d11, !MekanismTweaks.ikistepLowest);
++        fittedStep.set(rise);
++        return rise;
++    }
++
++    @ModifyExpressionValue(method = "moveEntity", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F", ordinal = 2))
++    private float useFittedStep(float stepHeight, @Share("fittedStep") LocalFloatRef fittedStep) {
++        return MekanismTweaks.enableIkistep ? fittedStep.get() : stepHeight;

@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/ro_ro.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/ro_ro.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Setări de randare
++mekanismtweaks.module.fortune_level=Nivel de avere
++mekanismtweaks.module.luck_level=Nivel de noroc la pescuit
++mekanismtweaks.module.frosting_radius=Rază de înghețare
++mekanismtweaks.module.counter_damage=Daune de contraatac
++mekanismtweaks.module.attack_players=Atacă jucătorii
++mekanismtweaks.module.attack_hostile=Atacă creaturile ostile
++mekanismtweaks.module.attack_neutral=Atacă creaturile neutre
++mekanismtweaks.module.attack_friendly=Atacă creaturile prietenoase
++mekanismtweaks.module.attack_other=Atacă alte creaturi
++mekanismtweaks.module.attack_nonliving=Atacă alte entități
++mekanismtweaks.module.attack_delay=Interval de atac

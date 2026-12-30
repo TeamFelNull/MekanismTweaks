@@ -1,0 +1,71 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerAdaptive.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerAdaptive.java
+@@ -8 +7,0 @@
+-import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+@@ -14 +12,0 @@
+-import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerContinuousMining;
+@@ -16 +13,0 @@
+-import mekanism.api.Coord4D;
+@@ -21,2 +18,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.entity.player.EntityPlayerMP;
+ import net.minecraft.item.ItemStack;
+@@ -25,2 +23,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -32,14 +31,5 @@
+-    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getEnergy(Lnet/minecraft/item/ItemStack;)D", ordinal = 0))
+-    private double checkNativeVeinCost(double stored, @Local(argsOnly = true) EntityPlayer player, @Local(argsOnly = true) ItemStack stack,
+-                                       @Local(ordinal = 1) Coord4D coord, @Local(ordinal = 0) Coord4D origin,
+-                                       @Share("mined") LocalIntRef mined, @Share("veinCost") LocalDoubleRef cost) {
+-        ItemAtomicDisassembler tool = (ItemAtomicDisassembler) (Object) this;
+-        World world = player.worldObj;
+-        Block block = coord.getBlock(world), originBlock = origin.getBlock(world);
+-        double base = AtomicDisassemblerContinuousMining.energyPerEfficiency(tool) * EnchantmentEffect.disassemblerEfficiency(stack, tool.getEfficiency(stack));
+-        double originBase = originBlock.getBlockHardness(world, origin.xCoord, origin.yCoord, origin.zCoord) == 0 ? base / 2 : base;
+-        double reserved = AtomicDisassemblerEnergy.breakEnergy(originBase, originBlock, player, world, origin.xCoord, origin.yCoord, origin.zCoord);
+-        double targetBase = block.getBlockHardness(world, coord.xCoord, coord.yCoord, coord.zCoord) == 0 ? base / 2 : base;
+-        cost.set(AtomicDisassemblerEnergy.breakEnergy(targetBase, block, player, world, coord.xCoord, coord.yCoord, coord.zCoord)
+-                * AtomicDisassemblerEnergy.veinMultiplier(mined.get() + 2));
+-        return stored - reserved - (cost.get() - base);
++    @Unique private static final ThreadLocal<LocalIntRef> nin$nativeVein = new ThreadLocal<>();
++
++    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getDestroyEnergy(Lnet/minecraft/item/ItemStack;F)D"))
++    private double reservePrimaryCost(double cost, ItemStack stack, int x, int y, int z, EntityPlayer player, @Local Block block) {
++        return AtomicDisassemblerEnergy.breakEnergy(cost, block, player, player.worldObj, x, y, z);
+@@ -48,7 +38,11 @@
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;setBlockToAir(III)Z", remap = true))
+-    private boolean countNativeVeinBreak(World world, int x, int y, int z, Operation<Boolean> original, @Share("mined") LocalIntRef mined,
+-                                         @Share("removed") LocalBooleanRef removed) {
+-        boolean success = original.call(world, x, y, z);
+-        removed.set(success);
+-        if (success) mined.set(mined.get() + 1);
+-        return success;
++    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;harvestNeighbor(Lnet/minecraft/item/ItemStack;Lnet/minecraft/entity/player/EntityPlayerMP;IIID)V"))
++    private void trackNativeVein(ItemAtomicDisassembler tool, ItemStack stack, EntityPlayerMP player, int x, int y, int z, double reserved,
++                                Operation<Void> original, @Share("mined") LocalIntRef mined) {
++        LocalIntRef previous = nin$nativeVein.get();
++        nin$nativeVein.set(mined);
++        try {
++            original.call(tool, stack, player, x, y, z, reserved);
++        } finally {
++            if (previous == null) nin$nativeVein.remove();
++            else nin$nativeVein.set(previous);
++        }
+@@ -57,4 +51,11 @@
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;setEnergy(Lnet/minecraft/item/ItemStack;D)V"))
+-    private void chargeNativeVeinCost(ItemAtomicDisassembler tool, ItemStack stack, double oldAmount, Operation<Void> original,
+-                                      @Share("removed") LocalBooleanRef removed, @Share("veinCost") LocalDoubleRef cost) {
+-        if (removed.get()) original.call(tool, stack, ((IEnergizedItem) this).getEnergy(stack) - cost.get());
++    @ModifyExpressionValue(method = "harvestNeighbor", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getDestroyEnergy(Lnet/minecraft/item/ItemStack;F)D"))
++    private double chargeNativeVeinCost(double cost, ItemStack stack, EntityPlayerMP player, int x, int y, int z, double reserved, @Local Block block) {
++        return AtomicDisassemblerEnergy.breakEnergy(cost, block, player, player.worldObj, x, y, z)
++                * AtomicDisassemblerEnergy.veinMultiplier(nin$nativeVein.get().get() + 2);
++    }
++
++    @ModifyExpressionValue(method = "harvestNeighbor", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;removedByPlayer(Lnet/minecraft/world/World;Lnet/minecraft/entity/player/EntityPlayer;IIIZ)Z"))
++    private boolean countNativeVeinBreak(boolean removed) {
++        LocalIntRef mined = nin$nativeVein.get();
++        if (removed && mined != null) mined.set(mined.get() + 1);
++        return removed;

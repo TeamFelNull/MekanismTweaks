@@ -1,0 +1,59 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintAtlas.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintAtlas.java
+@@ -6 +5,0 @@
+-import net.minecraft.client.renderer.BufferBuilder;
+@@ -8,2 +6,0 @@
+-import net.minecraft.client.renderer.vertex.VertexFormat;
+-import org.spongepowered.asm.mixin.Final;
+@@ -18 +15,10 @@
+-    @Shadow @Final private BufferBuilder buffer;
++    @Shadow private int[] rawBuffer;
++    @Shadow private int rawBufferIndex;
++    @Shadow private int vertexCount;
++    @Shadow private int drawMode;
++    @Shadow private boolean isDrawing;
++    @Shadow private boolean hasTexture;
++
++    @Shadow
++    private void reset() {
++    }
+@@ -22,8 +28,3 @@
+-    private void drawIcons(Operation<Void> original) {
+-        VertexFormat format = buffer.getVertexFormat();
+-        int mode = buffer.getDrawMode();
+-        boolean records = format.hasUvOffset(0) && GlintEffect.recordsIcons(mode), splits = format.hasUvOffset(0) && GlintEffect.drawsIcons(mode);
+-        if (!records && !splits) {
+-            original.call();
+-            return;
+-        }
++    private int drawIcons(Operation<Integer> original) {
++        if (hasTexture && GlintEffect.recordsIcons(drawMode)) GlintEffect.recordIcons(rawBuffer, vertexCount, 8, 3, drawMode);
++        if (!hasTexture || !GlintEffect.drawsIcons(drawMode)) return original.call();
+@@ -31,14 +32,9 @@
+-        int size = format.getIntegerSize(), uv = format.getUvOffsetById(0) / 4;
+-        int[] data = new int[buffer.getVertexCount() * size];
+-        buffer.getByteBuffer().asIntBuffer().get(data); // Written in place from the start, before it is finished.
+-        if (records) {
+-            GlintEffect.recordIcons(data, data.length / size, size, uv, mode);
+-            original.call();
+-            return;
+-        }
+-        buffer.finishDrawing();
+-        buffer.reset();
+-        GlintEffect.drawIcons(data, data.length / size, size, uv, mode, (from, count) -> {
+-            buffer.begin(mode, format);
+-            buffer.addVertexData(Arrays.copyOfRange(data, from * size, (from + count) * size));
+-            original.call();
++        int[] data = Arrays.copyOf(rawBuffer, rawBufferIndex), drawn = {0};
++        isDrawing = false;
++        reset();
++        GlintEffect.drawIcons(data, data.length / 8, 8, 3, drawMode, (from, count) -> { // Each vertex is 8 ints, the texture coordinates from the 4th.
++            System.arraycopy(data, from * 8, rawBuffer, 0, count * 8);
++            vertexCount = count;
++            rawBufferIndex = count * 8;
++            isDrawing = true;
++            drawn[0] += original.call();
+@@ -45,2 +41,3 @@
+         });
++        return drawn[0];
+     }

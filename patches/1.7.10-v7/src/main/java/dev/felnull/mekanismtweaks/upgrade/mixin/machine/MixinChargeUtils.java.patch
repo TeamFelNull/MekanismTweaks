@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MixinChargeUtils.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/MixinChargeUtils.java
+@@ -4 +4 @@
+-import mekanism.api.energy.IStrictEnergyStorage;
++import mekanism.common.tile.TileEntityElectricBlock;
+@@ -15 +15 @@
+-    private static void correctNeeded(int slotID, IStrictEnergyStorage storer, CallbackInfo ci) {
++    private static void correctNeeded(int slotID, TileEntityElectricBlock storer, CallbackInfo ci) {

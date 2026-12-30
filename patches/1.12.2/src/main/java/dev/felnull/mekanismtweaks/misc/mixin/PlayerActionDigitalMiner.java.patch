@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
+@@ -11,2 +11,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.entity.player.EntityPlayerMP;
+ import net.minecraft.util.math.BlockPos;
+@@ -35 +36 @@
+-        if (nin$owner == null || !owner.equals(nin$owner.getUniqueID())) nin$owner = new FakePlayer(world, new GameProfile(owner, MekanismUtils.getLastKnownUsername(owner)));
++        if (nin$owner == null || !owner.equals(nin$owner.getUniqueID())) nin$owner = nin$fakePlayer(world, owner);
+@@ -39,2 +40,11 @@
+ 
++    /** Forge before 1.16.4 lets a player made with the owner's UUID take the owner's advancements from the owner online, whose rewards then go to it; they get them back. The progress stays shared, so the miner may make some. */
++    @Unique
++    private static FakePlayer nin$fakePlayer(WorldServer world, UUID owner) {
++        FakePlayer player = new FakePlayer(world, new GameProfile(owner, MekanismUtils.getLastKnownUsername(owner)));
++        EntityPlayerMP online = world.getMinecraftServer().getPlayerList().getPlayerByUUID(owner);
++        if (online != null) online.getAdvancements().setPlayer(online);
++        return player;
++    }
++
+ }

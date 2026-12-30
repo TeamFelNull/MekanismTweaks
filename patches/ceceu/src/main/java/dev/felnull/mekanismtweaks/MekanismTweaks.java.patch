@@ -1,0 +1,199 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -82,2 +82,4 @@
+     public static boolean allowHoldingSteamParts;
++    public static boolean allowHoldingFissionFuel;
++    public static boolean allowHoldingSuperchargedCoil;
+     public static boolean enableMultishot;
+@@ -93,3 +95,5 @@
+     public static boolean unlimitThermoelectricBoiler;
++    public static boolean unlimitFissionReactor;
+     public static boolean unlimitFusionReactor;
++    public static boolean unlimitSPS;
+     public static boolean flamethrowerIgnoreInvulnerability;
+@@ -109,2 +113,6 @@
+     public static int gabaAnaParticleLimit;
++    public static boolean mekaToolSelectiveBlasting;
++    public static boolean mekaToolSelectiveVeinBlasting;
++    public static boolean mekaToolBlastingZeroHardness;
++    public static double mekaToolBlastingTrim;
+     public static boolean enableAdditionalBlockTags;
+@@ -118,2 +126,25 @@
+     public static boolean enableExtendedModule;
++    public static int maxMiningSpeed;
++    public static int maxBlasting;
++    public static int veinSizePerBlasting;
++    public static int neighborRangePerBlasting;
++    public static int maxVein;
++    public static int veinSizePerRange;
++    public static int maxMagnet;
++    public static int maxAttack;
++    public static int maxFarming;
++    public static int maxVision;
++    public static int maxElectrolytic;
++    public static int maxJetpack;
++    public static int maxSprint;
++    public static int maxSneaking;
++    public static int maxSwim;
++    public static int maxJump;
++    public static int maxFortune;
++    public static int maxFrostWalker;
++    public static int maxSoulSurfer;
++    public static boolean enchantingModuleXPEnergyCalc;
++    public static int maxEnergyUnit;
++    public static int maxSolar;
++    public static int maxGeothermal;
+     public static boolean enableRenderTweaks;
+@@ -242,2 +273,5 @@
+                 "Allow armor enchantments and Efficiency on Robit, multiplying walking speed by 1+0.2*efficiency and smelting speed by 2+efficiency^2.");
++        allowAdditiveEnchantModularGear = config.getBoolean("AllowAdditiveEnchantModularGear", category, true,
++                "Allow enchanting Meka-Tool as Atomic Disassembler and MekaSuit as armor etc., adding to the levels of the modules matching the enchantments.\n" +
++                        "Disabled, uses the higher of the enchantment or module level as in Mekanism v10.");
+ 
+@@ -245 +279 @@
+-                "Efficiency on Atomic Disassembler multiplies each mode's efficiency and maximum blocks mined per tick by 1 + its bonus mining speed, scaling the tool's mining speed and energy usage.\n" +
++                "Efficiency on Atomic Disassembler and Meka-Tool multiplies each mode's efficiency and maximum blocks mined per tick by 1 + its bonus mining speed, scaling the tool's mining speed and energy usage.\n" +
+@@ -248 +282 @@
+-                "Damage enchantments on Atomic Disassembler multiply the tool's amplified attack damage by 1 + their bonus damage, scaling the tool's damage and energy usage.\n" +
++                "Damage enchantments on Atomic Disassembler and Meka-Tool multiply the tool's amplified attack damage by 1 + their bonus damage, scaling the tool's damage and energy usage.\n" +
+@@ -281 +315 @@
+-                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Thermal Evaporation Plant, Fusion Reactor, Industrial Turbine and Thermoelectric Boiler.");
++                "Allow Holding on multiblock housing like casing, glass, valve, controller, etc., per average level across the entire housing multiplying fluid/energy/heat capacities except reactor fuel tanks and evaporation output tank, for Dynamic Tank, Thermal Evaporation Plant, Fusion Reactor, Industrial Turbine, Thermoelectric Boiler, Fission Reactor, and Supercritical Phase Shifter.");
+@@ -287,2 +321,6 @@
+                 "Allow Holding on parts of Industrial Turbine and Thermoelectric Boiler, multiplying heat transfer for Superheating Element, steam flow for Turbine Vent and Pressure Disperser, water recovery for Saturating Condenser, harnessed blades for Electromagnetic Coil, and blade length for Turbine Rotor which must fit inside the turbine.");
++        allowHoldingFissionFuel = config.getBoolean("AllowHoldingFissionFuel", category, true,
++                "Allow Holding on Fission Fuel Assembly and Control Rod Assembly, multiplying waste capacity and burn rate, or maximum configurable burn rate per fuel assembly.");
++        allowHoldingSuperchargedCoil = config.getBoolean("AllowHoldingSuperchargedCoil", category, true,
++                "Allow Holding on Supercharged Coil, multiplying maximum energy input.");
+         enableMultishot = config.getBoolean("EnableMultishot", category, true,
+@@ -329,2 +367,4 @@
+                 "Relieve Thermoelectric Boiler of the 18-block size limit, scaling water tank with water volume, steam tank with steam volume, and heat capacity with housing blocks.");
++        unlimitFissionReactor = config.getBoolean("UnlimitFissionReactor", category, true,
++                "Relieve Fission Reactor of the 18-block size limit, scaling coolant tanks with volume, and heat capacity with housing blocks.");
+         unlimitFusionReactor = config.getBoolean("UnlimitFusionReactor", category, true,
+@@ -333,2 +373,4 @@
+                         "Disabled, plasma heat capacity is 10 J/K before ignition and 100 J/K after ignition as in Mekanism.");
++        unlimitSPS = config.getBoolean("UnlimitSPS", category, true,
++                "Relieve Supercritical Phase Shifter of shape restrictions to allow any sealed shape forming the core to fit the largest inscribed sphere, scaling input tank with core volume, energy input with core volume times adjacent Supercharged Coils, and output tank with housing blocks.");
+ 
+@@ -348,2 +390,2 @@
+-                "When mining a block within a tick or overkilling a mob, Atomic Disassembler throttles down to the output needed to insta-mine (at least 1/2 of its efficiency) or kill (at least 1/5 of its max attack damage).\n" +
+-                        "Disabled, uses energy for its full mining power (exceptionally 1/2 for zero-hardness blocks) and attack damage (still deals 4 damage without energy), as in Mekanism.");
++                "When mining a block within a tick or overkilling a mob, Atomic Disassembler and Meka-Tool throttle down to the output needed to insta-mine (at least 1/2 of their efficiency) or kill (at least 1/5 of their max attack damage).\n" +
++                        "Disabled, use energy for their full mining power (exceptionally 1/2 for zero-hardness blocks) and attack damage (still dealing 4 damage without energy), as in Mekanism.");
+@@ -351,2 +393,2 @@
+-                "Atomic Disassembler takes no mining penalty in midair.\n" +
+-                        "Disabled, mines 5 times slower in midair and frequently leaves ghost blocks when fast mining midair as in Minecraft.");
++                "Atomic Disassembler and Meka-Tool take no mining penalty in midair.\n" +
++                        "Disabled, mine 5 times slower in midair and frequently leave ghost blocks when fast mining midair as in Minecraft.");
+@@ -359 +401 @@
+-                "Energy usage of Atomic Disassembler for vein-mined blocks scales with the mined count by (1 + (count - 1) / 8)^(2/3) within the mining range, though with no vertical limit to handle trees and towers.\n" +
++                "Energy usage of Atomic Disassembler and Meka-Tool for vein-mined blocks scales with the mined count by (1 + (count - 1) / 8)^(2/3) within the mining range, though with no vertical limit to handle trees and towers.\n" +
+@@ -379,2 +421,2 @@
+-                "Atomic Disassembler searches veins depth-first, expanding upon discovery to produce funny shapes, as in Mekanism v9.\n" +
+-                        "Disabled, searches breadth-first, expanding in discovery order to produce rounded shapes, as in Mekanism v10. Configurable on each client.");
++                "Atomic Disassembler and Meka-Tool search veins depth-first, expanding upon discovery to produce funny shapes, as in Mekanism v9.\n" +
++                        "Disabled, search breadth-first, expanding in discovery order to produce rounded shapes, as in Mekanism v10. Configurable on each client.");
+@@ -386,2 +428,14 @@
+                         "0 to skip break particle events regardless of GabaAnaGather. Configurable on each client.");
++        mekaToolSelectiveBlasting = config.getBoolean("MekaToolSelectiveBlasting", category, false,
++                "Meka-Tool (with Vein Mining off) breaks only the blocks chained to the origin within the Blasting area.\n" +
++                        "Disabled, breaks all blocks within the Blasting area as in Mekanism. Configurable on each client.");
++        mekaToolSelectiveVeinBlasting = config.getBoolean("MekaToolSelectiveVeinBlasting", category, true,
++                "Meka-Tool forms veins only from the blocks chained to the origin within the Blasting area.\n" +
++                        "Disabled, forms veins from all blocks within the Blasting area as in Mekanism. Configurable on each client.");
++        mekaToolBlastingZeroHardness = config.getBoolean("MekaToolBlastingZeroHardness", category, true,
++                "Meka-Tool's Blasting also works on zero hardness blocks.\n" +
++                        "Disabled, does not work on zero hardness blocks as in Mekanism. Configurable on each client.");
++        mekaToolBlastingTrim = config.getFloat("MekaToolBlastingTrim", category, 0.125F, 0, 0.5F,
++                "Mining within 1/8 (normally 2 pixels) of the bounding box edge by default trims the Blasting area to an even size toward that edge.\n" +
++                        "0.5 always trims to an even area, and 0 never trims to keep an odd area as in Mekanism. Configurable on each client.");
+         GabaAna.setNeighborRange(atomicDisassemblerNeighborRange);
+@@ -414 +468,2 @@
+-        config.local.addAll(Arrays.asList("BulkInstallEight", "BulkRemoveEight", "GabaAnaDisassembler", "GabaAnaVein", "GabaAnaExpansion", "GabaAnaDepthFirst", "GabaAnaGather", "GabaAnaParticleLimit", "IkistepScale", "IkistepSneaking", "IkistepLowest", "IkistepMidair", "IkistepAutoHeight")); // Each client's own, which the server does not tell.
++        config.local.addAll(Arrays.asList("BulkInstallEight", "BulkRemoveEight", "GabaAnaDisassembler", "GabaAnaVein", "GabaAnaExpansion", "GabaAnaDepthFirst", "GabaAnaGather", "GabaAnaParticleLimit",
++                "MekaToolSelectiveBlasting", "MekaToolSelectiveVeinBlasting", "MekaToolBlastingZeroHardness", "MekaToolBlastingTrim", "IkistepScale", "IkistepSneaking", "IkistepLowest", "IkistepMidair", "IkistepAutoHeight")); // Each client's own, which the server does not tell.
+@@ -415,2 +470,72 @@
+         ClientSettings.read(config);
++
++        // Module Settings
++        if (MixinPlugin.modules) {
++            category = "module";
++            config.setCategoryComment(category,
++                    "Extended module effects on Mekanism's modular gear.\n" +
++                            "Restart to apply.");
++            enableExtendedModule = config.getBoolean("EnableExtendedModule", category, true,
++                    "Extending module effects on Mekanism's modular gear, with the enhancements below. All modules stack up to 64 and are installed at once.\n" +
++                            "Disabled, installable up to the maximum enchantment level for enchanting modules, 8 for energy modules, and 4 or 5 for others as in Mekanism.");
++            config.getCategory(category).get("EnableExtendedModule").setRequiresMcRestart(true);
++            maxMiningSpeed = moduleLimit("MaxMiningSpeed", 8, 8,
++                    "Maximum Excavation Escalation Units installed in Meka-Tool, beyond Extreme's 128 efficiency including Ultimate 256, Overclocked 512, Supreme 1024 and Lunatic 2048 (insta-mining obsidian).\n" +
++                            "Energy usage per block scales with efficiency but vein-mined blocks are independent of efficiency unlike Atomic Disassembler as in Mekanism.\n" +
++                            "The power can be throttled down by misc/AtomicDisassemblerAdaptive and ghost blocks do not haunt the client with misc/AtomicDisassemblerMidair even not stabilized gyroscopically.");
++            maxBlasting = moduleLimit("MaxBlasting", 8, 8,
++                    "Maximum Blasting Units installed in Meka-Tool, beyond Extreme's 9×9 including Insane 11×11, Ludicrous 13×13, ZPM 15×15 and Ultimate 17×17 (one chunk when aiming at block corners).\n" +
++                            "The area can be trimmed by misc/MekaToolBlastingTrim and chosen by misc/MekaToolSelectiveBlasting and misc/MekaToolSelectiveVeinBlasting. Also grasses can be blasted by misc/MekaToolBlastingZeroHardness.");
++            veinSizePerBlasting = config.getInt("VeinSizePerBlasting", category, 1, 0, Integer.MAX_VALUE,
++                    "Vein size multiplier per geometric mean of the Blasting dimensions, so larger blasting forms larger veins.\n" +
++                            "0 to not depend on Blasting directly yet scale by block types within the Blasting area as in Mekanism.");
++            neighborRangePerBlasting = config.getInt("NeighborRangePerBlasting", category, 1, 0, Integer.MAX_VALUE,
++                    "Additional neighbor range per Blasting Power, on top of misc/AtomicDisassemblerNeighborRange.\n" +
++                            "0 to not depend on Blasting as in Mekanism.");
++            maxVein = moduleLimit("MaxVein", 8, Integer.MAX_VALUE,
++                    "Maximum Vein Mining Units installed in Meka-Tool, with 2 mining range per unit to form veins up to Chebyshev distance 16 by default.\n" +
++                            "Vein behavior can be adjusted by misc/AtomicDisassemblerNeighborRange~GabaAnaParticleLimit.");
++            veinSizePerRange = config.getInt("VeinSizePerRange", category, 16, 0, Integer.MAX_VALUE,
++                    "Maximum blocks mined per vein per mining range, 128 blocks at range 8 as in Mekanism, 256 blocks at range 16 to mine 4096 blocks when blasting 16x16.\n" +
++                            "Thus, MaxVeinSize is (range×VeinSizePerRange)×(blasting×VeinSizePerBlasting)×(block types within the Blasting area). Energy usage per vein-mined block scales by (range/2)×(blasting×VeinSizePerBlasting)×(block types within the Blasting area).\n" +
++                            "0 to not depend on range, replacing (range×VeinSizePerRange) with meka_tool/veinMiningMaxBlocks in MekanismMekaSuit.cfg and (range/2) with 1 as in Mekanism.");
++            maxMagnet = moduleLimit("MaxMagnet", 8, Integer.MAX_VALUE,
++                    "Maximum Magnetic Attraction Units installed in MekaSuit Boots, attracting pickups like items and experience in a second within a range of 2, 4, 8, 16, and 8×floor(units^2/8) beyond 4 units, keeping up with player speed.");
++
++            maxAttack = moduleLimit("MaxAttack", 8, Integer.MAX_VALUE,
++                    "Maximum Attack Amplification Units installed in Meka-Tool, adding 8 damage per unit.");
++            maxFarming = moduleLimit("MaxFarming", 8, Integer.MAX_VALUE,
++                    "Maximum Farming Units installed in Meka-Tool, adding 2 farming radius per unit.");
++            maxVision = moduleLimit("MaxVision", 8, Integer.MAX_VALUE,
++                    "Maximum Vision Enhancement Units installed in MekaSuit Helmet, scaling the fog distance by units^1.25 / 4.");
++            maxElectrolytic = moduleLimit("MaxElectrolytic", 8, Integer.MAX_VALUE,
++                    "Maximum Electrolytic Breathing Units installed in MekaSuit Helmet, doubling production per unit.");
++            maxJetpack = moduleLimit("MaxJetpack", 8, Integer.MAX_VALUE,
++                    "Maximum Jetpack Units installed in MekaSuit Bodyarmor, adding 1 thrust multiplier per unit.");
++            maxSprint = moduleLimit("MaxSprint", 8, Integer.MAX_VALUE,
++                    "Maximum Locomotive Boosting Units installed in MekaSuit Pants, with 0.25 sprint boost per unit beyond 4 units.");
++            maxSneaking = moduleLimit("MaxSneaking", 8, Integer.MAX_VALUE,
++                    "Maximum Motorized Servo Units installed in MekaSuit Pants, adding +15% sneaking speed multiplier per unit.");
++            maxSwim = moduleLimit("MaxSwim", 8, Integer.MAX_VALUE,
++                    "Maximum Hydrostatic Repulsor Units installed in MekaSuit Pants, adding 1 swim speed per unit.");
++            maxJump = moduleLimit("MaxJump", 8, Integer.MAX_VALUE,
++                    "Maximum Hydraulic Propulsion Units installed in MekaSuit Boots, adding 2.0 jump boost and 0.5 step assist per unit.");
++
++            maxFortune = moduleLimit("MaxFortune", 16, Integer.MAX_VALUE,
++                    "Maximum Fortune Units installed in Meka-Tool, adding 1 Fortune level per unit.");
++            maxFrostWalker = moduleLimit("MaxFrostWalker", 16, Integer.MAX_VALUE,
++                    "Maximum Frost Walker Units installed in MekaSuit Boots, adding 1 Frost Walker level per unit.");
++            maxSoulSurfer = moduleLimit("MaxSoulSurfer", 16, Integer.MAX_VALUE,
++                    "Maximum Soul Surfer Units installed in MekaSuit Boots, adding 1 Soul Speed level per unit.");
++            enchantingModuleXPEnergyCalc = config.getBoolean("EnchantingModuleXPEnergyCalc", category, true,
++                    "For balancing, the extra energy usage of enchanting modules is the enchantment level emulated, converted to the XP needed at an enchanting table, times enchant/EnergyPerXP, times 2^rarity (as per anvil cost multipliers: Common 1, Uncommon 2, Rare 4, Very Rare 8), times the level.\n" +
++                            "Disabled, no energy usage as in Mekanism.");
++
++            maxEnergyUnit = moduleLimit("MaxEnergyUnit", 16, Integer.MAX_VALUE,
++                    "Maximum Energy Units installed in modular gear, doubling energy capacity per unit.");
++            maxSolar = moduleLimit("MaxSolar", 16, Integer.MAX_VALUE,
++                    "Maximum Solar Recharging Units installed in MekaSuit Helmet, with 500×units J/t in full sunlight.");
++            maxGeothermal = moduleLimit("MaxGeothermal", 16, Integer.MAX_VALUE,
++                    "Maximum Geothermal Generator Units installed in MekaSuit Pants, with 10×(temperature-300)×units J/t from the highest temperature among fluids, fire (500K), and the Nether (330K).");
++        }
+ 
+@@ -502,4 +627,10 @@
+     public static SimpleNetworkWrapper network;
+ 
++    private static int moduleLimit(String key, int count, int maximum, String description) {
++        count = config.getInt(key, "module", count, 1, maximum, description);
++        config.getCategory("module").get(key).setRequiresMcRestart(true);
++        return count;
++    }
++
+     @Mod.EventHandler
+     public void preInit(FMLPreInitializationEvent event) {

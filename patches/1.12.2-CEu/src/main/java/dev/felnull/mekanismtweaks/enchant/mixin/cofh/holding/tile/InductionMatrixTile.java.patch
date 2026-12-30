@@ -1,0 +1,70 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -5 +3,0 @@
+-import com.llamalad7.mixinextras.sugar.Local;
+@@ -8,3 +5,0 @@
+-import mekanism.common.content.matrix.SynchronizedMatrixData;
+-import mekanism.common.tile.TileEntityInductionCell;
+-import mekanism.common.tile.TileEntityInductionProvider;
+@@ -12,2 +7,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
+ import org.spongepowered.asm.mixin.Unique;
+@@ -16,2 +12,8 @@
+-@Mixin(value = TileEntityInductionCell.class, remap = false)
+-abstract class InductionCellTile extends TileEntity implements Holding.Tile {
++@Pseudo
++@Mixin(targets = {
++        "mekanism.common.tile.multiblock.TileEntityInductionCell",
++        "mekanism.common.tile.multiblock.TileEntityInductionProvider",
++        "com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionCell",
++        "com.jerry.mekextras.common.tile.multiblock.TileEntityExtraInductionProvider"
++}, remap = false)
++class InductionMatrixTile implements Holding.PlacedTile {
+@@ -36 +38 @@
+-    @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
++    @ModifyReturnValue(method = {"getMaxEnergy", "getTransferCapacity"}, at = @At("RETURN"))
+@@ -38 +40 @@
+-        return original * Holding.factor(this);
++        return original * Holding.factor((TileEntity) (Object) this);
+@@ -42,38 +43,0 @@
+-
+-@Mixin(value = TileEntityInductionProvider.class, remap = false)
+-class InductionProviderTile implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingInductionMatrix;
+-    }
+-
+-}
+-
+-/** The matrix adds up its cells' capacities and its providers' outputs from their tiers. */
+-@Mixin(value = SynchronizedMatrixData.class, remap = false)
+-class InductionMatrixData {
+-
+-    @ModifyExpressionValue(method = "addCell", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/InductionCellTier;getMaxEnergy()D"))
+-    private double holdingCapacity(double original, @Local(argsOnly = true) TileEntityInductionCell cell) {
+-        return original * Holding.factor(cell);
+-    }
+-
+-    @ModifyExpressionValue(method = "addProvider", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/InductionProviderTier;getOutput()D"))
+-    private double holdingOutput(double original, @Local(argsOnly = true) TileEntityInductionProvider provider) {
+-        return original * Holding.factor(provider);
+-    }
+-
+-}

@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchantment.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchantment.java
+@@ -15 +15 @@
+-        return original || EnchantmentEffect.canApplySecondary(stack, (Enchantment) (Object) this); // EnchantmentEffect.canApply comes through Item.canApplyAtEnchantingTable, which this asks.
++        return EnchantmentEffect.canApply(original, stack, (Enchantment) (Object) this);

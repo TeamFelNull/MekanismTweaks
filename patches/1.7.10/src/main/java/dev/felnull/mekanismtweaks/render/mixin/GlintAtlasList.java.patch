@@ -1,0 +1,34 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintAtlasList.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintAtlasList.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+@@ -4,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import dev.felnull.mekanismtweaks.render.GlintEffect;
+@@ -6 +6 @@
+-import net.minecraft.client.renderer.GlStateManager;
++import mekanism.client.render.MekanismRenderer;
+@@ -7,2 +7,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.injection.At;
+ 
+@@ -9,2 +10,5 @@
+-/** Display lists compiled from an atlas icon flow over it in the glint (GlintEffect.callList). */
+-@Mixin(GlStateManager.class)
++/**
++ * Display lists compiled from an atlas icon flow over it in the glint (GlintEffect.callList). 1.7.10 calls GL11 itself, so
++ * this covers Mekanism's lists, such as the fluids in its tanks.
++ */
++@Mixin(value = MekanismRenderer.DisplayInteger.class, remap = false)
+@@ -13 +17 @@
+-    @WrapMethod(method = "glNewList")
++    @WrapOperation(method = "createAndStart", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glNewList(II)V"))
+@@ -19 +23 @@
+-    @WrapMethod(method = "glEndList")
++    @WrapOperation(method = "endList", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glEndList()V"))
+@@ -25,2 +29,2 @@
+-    @WrapMethod(method = "callList")
+-    private static void callIcons(int list, Operation<Void> original) {
++    @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lorg/lwjgl/opengl/GL11;glCallList(I)V"))
++    private void callIcons(int list, Operation<Void> original) {

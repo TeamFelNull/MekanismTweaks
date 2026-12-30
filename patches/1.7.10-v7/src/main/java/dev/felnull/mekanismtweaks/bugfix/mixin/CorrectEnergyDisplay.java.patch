@@ -1,0 +1,72 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/CorrectEnergyDisplay.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.expression.Definition;
+@@ -6,7 +5 @@
+-import mekanism.api.util.UnitDisplayUtils;
+-import mekanism.common.tile.TileEntityChemicalInfuser;
+-import mekanism.common.tile.TileEntityChemicalWasher;
+-import mekanism.common.tile.TileEntityElectrolyticSeparator;
+-import mekanism.common.tile.TileEntityFactory;
+-import mekanism.common.tile.TileEntityRotaryCondensentrator;
+-import org.objectweb.asm.Opcodes;
++import mekanism.common.EnergyDisplay;
+@@ -14 +6,0 @@
+-import org.spongepowered.asm.mixin.Unique;
+@@ -17 +8,0 @@
+-import org.spongepowered.asm.mixin.injection.Inject;
+@@ -19 +9,0 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -24 +14 @@
+-@Mixin(value = UnitDisplayUtils.class, remap = false)
++@Mixin(value = EnergyDisplay.class, remap = false)
+@@ -33 +23 @@
+-    @ModifyConstant(method = "getDisplayShort(DLmekanism/api/util/UnitDisplayUtils$ElectricUnit;)Ljava/lang/String;", constant = @Constant(intValue = 2))
++    @ModifyConstant(method = "getDisplayShort(DLmekanism/common/EnergyDisplay$ElectricUnit;)Ljava/lang/String;", constant = @Constant(intValue = 2))
+@@ -39,46 +28,0 @@
+-
+-/** Mekanism shows the energy a machine used as the difference of its stored energy, which a large store loses in rounding: the energy it draws instead. */
+-@Mixin(value = {TileEntityChemicalInfuser.class, TileEntityChemicalWasher.class, TileEntityElectrolyticSeparator.class, TileEntityRotaryCondensentrator.class}, remap = false)
+-abstract class DrawnEnergyUsage {
+-
+-    @Unique private double nin$drawn; // This tick's.
+-
+-    @Definition(id = "setEnergy", method = {"Lmekanism/common/tile/TileEntityChemicalInfuser;setEnergy(D)V", "Lmekanism/common/tile/TileEntityChemicalWasher;setEnergy(D)V", "Lmekanism/common/tile/TileEntityElectrolyticSeparator;setEnergy(D)V", "Lmekanism/common/tile/TileEntityRotaryCondensentrator;setEnergy(D)V"})
+-    @Definition(id = "getEnergy", method = {"Lmekanism/common/tile/TileEntityChemicalInfuser;getEnergy()D", "Lmekanism/common/tile/TileEntityChemicalWasher;getEnergy()D", "Lmekanism/common/tile/TileEntityElectrolyticSeparator;getEnergy()D", "Lmekanism/common/tile/TileEntityRotaryCondensentrator;getEnergy()D"})
+-    @Expression("this.setEnergy(this.getEnergy() - @(? * ?))")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double keepDrawnEnergy(double drawn) {
+-        nin$drawn = drawn;
+-        return drawn;
+-    }
+-
+-    @Definition(id = "clientEnergyUsed", field = {"Lmekanism/common/tile/TileEntityChemicalInfuser;clientEnergyUsed:D", "Lmekanism/common/tile/TileEntityChemicalWasher;clientEnergyUsed:D", "Lmekanism/common/tile/TileEntityElectrolyticSeparator;clientEnergyUsed:D", "Lmekanism/common/tile/TileEntityRotaryCondensentrator;clientEnergyUsed:D"})
+-    @Expression("this.clientEnergyUsed = @(?)")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double drawnEnergy(double clientEnergyUsed) {
+-        return nin$drawn;
+-    }
+-
+-}
+-
+-/** As DrawnEnergyUsage, for the Factory, which draws a tick's energy for each process. */
+-@Mixin(value = TileEntityFactory.class, remap = false)
+-abstract class DrawnEnergyUsageFactory {
+-
+-    @Unique private double nin$drawn; // This tick's.
+-
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFactory;electricityStored:D", opcode = Opcodes.PUTFIELD))
+-    private void countDrawnEnergy(CallbackInfo ci) {
+-        nin$drawn += ((TileEntityFactory) (Object) this).energyPerTick;
+-    }
+-
+-    @Definition(id = "lastUsage", field = "Lmekanism/common/tile/TileEntityFactory;lastUsage:D")
+-    @Expression("this.lastUsage = @(?)")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private double drawnEnergy(double lastUsage) {
+-        double drawn = nin$drawn;
+-        nin$drawn = 0;
+-        return drawn;
+-    }
+-
+-}

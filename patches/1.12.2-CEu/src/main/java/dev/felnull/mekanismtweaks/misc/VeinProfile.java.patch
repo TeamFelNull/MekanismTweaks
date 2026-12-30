@@ -1,0 +1,73 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/VeinProfile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/VeinProfile.java
+@@ -5,2 +5,3 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.util.math.BlockPos;
+ import org.apache.logging.log4j.LogManager;
+@@ -19,2 +20,19 @@
+     private static final Logger LOG = LogManager.getLogger("MekanismTweaksDebug");
++
++    static void miningPreview(BlockPos pos, int candidates, int visible, long search, long surface) {
++        LOG.info("Mining preview at {}: candidates={} visible={} search={} ms surface={} ms", pos, candidates, visible, millis(search), millis(surface));
++    }
++
++    static void oreScan(int entries, long elapsed) {
++        LOG.info("Ore Visual scan: entries={} elapsed={} ms", entries, millis(elapsed));
++    }
++
++    static void lightning(int edges, long elapsed) {
++        LOG.info("Mining lightning: edges={} setup={} us", edges, elapsed / 1000);
++    }
++
++    static void particles(int count, long elapsed) {
++        LOG.info("Mining particles: requested={} spawn={} us", count, elapsed / 1000);
++    }
++
+     private static final AtomicLong NEXT_ID = new AtomicLong();
+@@ -50,2 +68,3 @@
+     long sectionNanos, indexNanos, harvestNanos, codeNanos;
++    private long blockUpdateNanos, playerUpdateNanos;
+     long distanceCalls, distanceSamples, distanceNanos;
+@@ -53,2 +72,4 @@
+     private long nextActionSample = 1;
++    private double veinCharge, jumpSquared;
++    private int chargedLinks;
+     final long[] actionParts = new long[Part.values().length];
+@@ -106,2 +127,3 @@
+         tryReport(status, found, now);
++        if (chargedLinks > 0) LOG.info("Vein #{} charge links={} energy={} J mean-jump-squared={}", id, chargedLinks, veinCharge, jumpSquared / chargedLinks);
+     }
+@@ -133,2 +155,4 @@
+                 classifyNanos / 1000, classifySamples, pairNanos / 1000, pairSamples);
++        if (blockUpdateNanos != 0) LOG.info("Vein #{} delayed updates total={} us player-chunks={} us neighbor-flush={} us",
++                id, blockUpdateNanos / 1000, playerUpdateNanos / 1000, (blockUpdateNanos - playerUpdateNanos) / 1000);
+         if (distanceSamples > 0) LOG.info("Vein #{} distance correction sampled={}/{} mean-ns={}", id, distanceSamples, distanceCalls, distanceNanos / distanceSamples);
+@@ -135,2 +159,4 @@
+-        if (actionSamples > 0) LOG.info("Vein #{} harvest sampled={}/{} mean-us total={} interaction={} break-event={} remove={} chunk-write={} light={} sky-light={} notify={} client-update={} neighbors={} drops={} xp={} effects={}",
+-                id, actionSamples, actionCalls, mean(actionNanos), mean(Part.INTERACTION), mean(Part.BREAK_EVENT),
++        if (actionSamples == 0) return;
++        LOG.info("Vein #{} harvest sampled={}/{} mean-us total={} energy={} interaction={} break-event={} tool-start={} tool-copy={} can-harvest={} tool-destroy={} remove={} chunk-write={} light={} sky-light={} notify={} client-update={} neighbors={} drops={} xp={} effects={}",
++                id, actionSamples, actionCalls, mean(actionNanos), mean(Part.ENERGY), mean(Part.INTERACTION), mean(Part.BREAK_EVENT),
++                mean(Part.TOOL_START), mean(Part.TOOL_COPY), mean(Part.CAN_HARVEST), mean(Part.TOOL_DESTROY),
+@@ -138,2 +164,13 @@
+                 mean(Part.DROPS), mean(Part.EXPERIENCE), mean(Part.EFFECTS));
++    }
++
++    void blockUpdates(long elapsed, long playerUpdates) {
++        blockUpdateNanos += elapsed;
++        playerUpdateNanos += playerUpdates;
++    }
++
++    void veinCharge(double energy, double jump) {
++        veinCharge += energy;
++        jumpSquared += jump;
++        chargedLinks++;
+     }
+@@ -150,2 +187,7 @@
+         LOG.info("Vein #{} drops flush={} ms item-entities={} xp-orbs={} combined-xp={}", id, millis(elapsed), items, orbs, xp);
++    }
++
++    static void miningBatch(BlockPos pos, int blocks, long harvest, long effects) {
++        LOG.info("Area mining origin={},{},{} blocks={} search-and-break={} us particles-and-lightning={} us",
++                pos.getX(), pos.getY(), pos.getZ(), blocks, harvest / 1000, effects / 1000);
+     }

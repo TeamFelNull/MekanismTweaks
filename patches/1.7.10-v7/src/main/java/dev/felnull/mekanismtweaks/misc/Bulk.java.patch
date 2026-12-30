@@ -1,0 +1,94 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
+@@ -10,3 +10,2 @@
+-import mekanism.common.Upgrade;
+-import mekanism.common.base.IUpgradeTile;
+-import mekanism.common.item.ItemUpgrade;
++import mekanism.common.IUpgradeManagement;
++import mekanism.common.Mekanism;
+@@ -14 +12,0 @@
+-import mekanism.common.tile.component.TileComponentUpgrade;
+@@ -16,2 +14,3 @@
+ import net.minecraft.entity.player.EntityPlayerMP;
++import net.minecraft.item.Item;
+ import net.minecraft.item.ItemStack;
+@@ -30,2 +29,2 @@
+-    /** The upgrades of the machine at x, y, z, through its bounding blocks, or null. */
+-    public static TileComponentUpgrade component(World world, int x, int y, int z) {
++    /** The machine at x, y, z taking Mekanism 7's upgrades, through its bounding blocks, or null. */
++    public static IUpgradeManagement machine(World world, int x, int y, int z) {
+@@ -37 +36,20 @@
+-        return tile instanceof IUpgradeTile ? ((IUpgradeTile) tile).getComponent() : null;
++        return tile instanceof IUpgradeManagement && ((IUpgradeManagement) tile).supportsUpgrades() ? (IUpgradeManagement) tile : null;
++    }
++
++    // Mekanism 7's upgrades as its removal message numbers them: 0 speed, 1 energy, -1 none.
++    private static int type(ItemStack stack) {
++        Item item = stack == null ? null : stack.getItem();
++        return item == null ? -1 : item == Mekanism.SpeedUpgrade ? 0 : item == Mekanism.EnergyUpgrade ? 1 : -1;
++    }
++
++    private static int installed(IUpgradeManagement machine, int type) {
++        return type == 0 ? machine.getSpeedMultiplier() : machine.getEnergyMultiplier();
++    }
++
++    private static void install(IUpgradeManagement machine, int type, int count) {
++        if (type == 0) machine.setSpeedMultiplier(count);
++        else machine.setEnergyMultiplier(count);
++    }
++
++    public static int max(int type) {
++        return !MekanismTweaks.enableExtendedUpgrade ? 8 : type == 0 ? MekanismTweaks.maxSpeed : MekanismTweaks.maxEnergy; // Mekanism 7's 8 while the upgrade category is off.
+@@ -47,4 +65,3 @@
+-        Upgrade type = held != null && held.getItem() instanceof ItemUpgrade ? ((ItemUpgrade) held.getItem()).getUpgradeType(held) : null;
+-        if (type == null && (install || held != null)) return false;
+-        TileComponentUpgrade component = component(player.worldObj, x, y, z);
+-        if (component == null || type != null && !component.supports(type)) return false;
++        int type = type(held);
++        if (type < 0 && (install || held != null)) return false;
++        if (machine(player.worldObj, x, y, z) == null) return false;
+@@ -72,6 +89,6 @@
+-    /** Installs up to count of type from the player's hand into the machine at x, y, z, or removes up to -count of them, or of its most installed if type is null, to the player. */
+-    private static void move(EntityPlayerMP player, int x, int y, int z, Upgrade type, int count) {
+-        TileComponentUpgrade component = component(player.worldObj, x, y, z);
+-        if (component == null || player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64) return;
+-        if (type == null) for (Upgrade upgrade : Upgrade.values()) if (component.getUpgrades(upgrade) > (type == null ? 0 : component.getUpgrades(type))) type = upgrade; // The server's count: the client's is updated only with the GUI.
+-        if (type == null || !component.supports(type)) return;
++    /** Installs up to count of type from the player's hand into the machine at x, y, z, or removes up to -count of them, or of its most installed if type is -1, to the player. */
++    private static void move(EntityPlayerMP player, int x, int y, int z, int type, int count) {
++        IUpgradeManagement machine = machine(player.worldObj, x, y, z);
++        if (machine == null || player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64) return;
++        if (type < 0) for (int upgrade = 0; upgrade < 2; upgrade++) if (installed(machine, upgrade) > (type < 0 ? 0 : installed(machine, type))) type = upgrade; // The server's count: the client's is updated only with the GUI.
++        if (type < 0) return;
+@@ -81,3 +98,4 @@
+-            if (held == null || !(held.getItem() instanceof ItemUpgrade) || ((ItemUpgrade) held.getItem()).getUpgradeType(held) != type) return;
+-            int amount = Math.min(count, Math.min(held.stackSize, type.getMax() - component.getUpgrades(type)));
+-            for (int i = 0; i < amount; i++) component.addUpgrade(type);
++            if (type(held) != type) return;
++            int amount = Math.min(count, Math.min(held.stackSize, max(type) - installed(machine, type)));
++            if (amount <= 0) return;
++            install(machine, type, installed(machine, type) + amount);
+@@ -89,2 +107,2 @@
+-        int amount = Math.min(-count, component.getUpgrades(type));
+-        for (int i = 0; i < amount; i++) component.removeUpgrade(type);
++        int amount = Math.min(-count, installed(machine, type));
++        install(machine, type, installed(machine, type) - amount);
+@@ -92 +110 @@
+-            ItemStack stack = type.getStack();
++            ItemStack stack = new ItemStack(type == 0 ? Mekanism.SpeedUpgrade : Mekanism.EnergyUpgrade);
+@@ -109 +127 @@
+-    /** Sends to the server how many upgrades of type, or of the most installed if null, to move, to install them if positive and remove them if negative. */
++    /** Sends to the server how many upgrades of type, or of the most installed if -1, to move, to install them if positive and remove them if negative. */
+@@ -111 +129 @@
+-    public static void send(int x, int y, int z, Upgrade type, int count) {
++    public static void send(int x, int y, int z, int type, int count) {
+@@ -124 +142 @@
+-        public Message(int x, int y, int z, Upgrade type, int count) {
++        public Message(int x, int y, int z, int type, int count) {
+@@ -128 +146 @@
+-            this.type = type == null ? -1 : type.ordinal();
++            this.type = type;
+@@ -153,2 +171 @@
+-            if (message.type >= -1 && message.type < Upgrade.values().length)
+-                move(context.getServerHandler().playerEntity, message.x, message.y, message.z, message.type < 0 ? null : Upgrade.values()[message.type], message.count);
++            if (message.type >= -1 && message.type <= 1) move(context.getServerHandler().playerEntity, message.x, message.y, message.z, message.type, message.count);

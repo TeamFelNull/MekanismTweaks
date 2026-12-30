@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
+@@ -19,2 +19,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -50,3 +51,11 @@
+ @RequiresMod("mekanismgenerators")
+-@Mixin(value = BlockReactor.class, remap = false)
++@Pseudo
++@Mixin(value = BlockReactor.class, targets = {
++        "mekanism.nuclear.common.block.BlockFissionReactorComponent",
++        "mekanism.nuclear.common.block.BlockFissionReactorPort",
++        "mekanism.nuclear.common.block.BlockFissionReactorLogicAdapter",
++        "mekanism.nuclear.common.block.BlockSPSCasing",
++        "mekanism.nuclear.common.block.BlockSPSPort",
++        "mekanism.nuclear.common.block.BlockSuperchargedCoil"
++}, remap = false)
+ abstract class PlacedReactorBlock extends Block implements Holding.TileBlock {

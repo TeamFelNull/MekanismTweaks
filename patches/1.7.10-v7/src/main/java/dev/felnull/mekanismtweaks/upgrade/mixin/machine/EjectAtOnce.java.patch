@@ -1,0 +1,27 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/EjectAtOnce.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/EjectAtOnce.java
+@@ -4,2 +3,0 @@
+-import mekanism.api.gas.GasTank;
+-import mekanism.api.transmitters.TransmissionType;
+@@ -7 +4,0 @@
+-import mekanism.common.base.ITankManager;
+@@ -10 +6,0 @@
+-import net.minecraftforge.fluids.FluidTank;
+@@ -14,2 +9,0 @@
+-
+-import java.util.Map;
+@@ -24 +18 @@
+-    @Shadow public Map<TransmissionType, SideData> sideData;
++    @Shadow public SideData sideData;
+@@ -39,10 +33 @@
+-        for (Map.Entry<TransmissionType, SideData> outputs : sideData.entrySet()) {
+-            int[] slots = outputs.getValue().availableSlots;
+-            if (outputs.getKey() == TransmissionType.ITEM) {
+-                for (int slot : slots) if (tileEntity.getStackInSlot(slot) != null) held += tileEntity.getStackInSlot(slot).stackSize;
+-            } else if (tileEntity instanceof ITankManager && ((ITankManager) tileEntity).getTanks() != null) {
+-                Object tank = ((ITankManager) tileEntity).getTanks()[slots[0]];
+-                if (tank instanceof GasTank) held += ((GasTank) tank).getStored();
+-                else if (tank instanceof FluidTank) held += ((FluidTank) tank).getFluidAmount();
+-            }
+-        }
++        for (int slot : sideData.availableSlots) if (tileEntity.getStackInSlot(slot) != null) held += tileEntity.getStackInSlot(slot).stackSize;

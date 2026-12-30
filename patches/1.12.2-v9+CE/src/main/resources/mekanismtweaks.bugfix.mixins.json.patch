@@ -1,0 +1,33 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -13,3 +13,5 @@
+     "ElectricBowAmmo",
++    "LargeBoilerGauges",
+     "PickBlockContents",
++    "ReplacedMultiblockWall",
+     "RoundEnergyDisplay",
+@@ -22 +24,13 @@
+-    "machine.SecondaryGasLookup"
++    "machine.SecondaryGasLookup",
++    "multiblock.BoilerWalls",
++    "multiblock.BoilerWallsBoil",
++    "multiblock.EvaporationPlantContents",
++    "multiblock.FusionReactorContents",
++    "multiblock.FusionReactorRoom",
++    "multiblock.FusionReactorWall",
++    "multiblock.InductionPortOutput",
++    "multiblock.MultiblockBoxes",
++    "multiblock.MultiblockGlass",
++    "multiblock.MultiblockNodeCount",
++    "multiblock.MultiblockWall",
++    "multiblock.TurbineValveOutput"
+@@ -24,2 +38,5 @@
+   "client": [
++    "GuiTile",
++    "LargeGasTankGauges",
++    "LargeTankGauges",
+     "SparkleCorners",
+@@ -27 +44,2 @@
+-    "machine.BoundingBlockBreak"
++    "machine.BoundingBlockBreak",
++    "multiblock.FusionReactorRate"

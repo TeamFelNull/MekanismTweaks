@@ -1,0 +1,79 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
+@@ -5 +4,0 @@
+-import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -6,2 +5,4 @@
+ import io.netty.buffer.ByteBuf;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
+ import mekanism.api.energy.IEnergizedItem;
+@@ -8,2 +9,2 @@
+-import mekanism.common.Mekanism;
+-import mekanism.common.item.ItemFreeRunners;
++import mekanism.api.energy.IEnergyContainer;
++import mekanism.common.util.StorageUtils;
+@@ -34 +35 @@
+-/** Ikistep, after IkisugiStepUp: Free Runners step up IkistepScale times as high as by themselves, using energy for the height above that. */
++/** Ikistep scales the step assist of Free Runners and MekaSuit boots, using energy for the height above their own boost. */
+@@ -40,6 +41,3 @@
+-    /** The Free Runners being worn and on, or null. */
+-    public static ItemStack freeRunners(EntityPlayer player) {
+-        if (!MekanismTweaks.enableIkistep) return null;
+-        ItemStack boots = player.getItemStackFromSlot(EntityEquipmentSlot.FEET);
+-        if (!(boots.getItem() instanceof ItemFreeRunners) || !Mekanism.freeRunnerOn.contains(player.getUniqueID())) return null;
+-        return boots;
++    public static float stepBoost(ItemStack boots) {
++        return MekanismTweaks.enableIkistep && boots.getItem() instanceof Equipment
++                ? ((Equipment) boots.getItem()).nin$stepBoost(boots) : 0;
+@@ -48,3 +46,3 @@
+-    /** The height Free Runners step up by themselves: 1.002 blocks and as much higher as Jump Boost jumps, besides what other mods add to the step height. */
+-    public static float baseStep(EntityPlayer player, float stepHeight) {
+-        return 1.002F + MinecraftUtil.jumpBoostHeightBonus(player) + stepHeight - MinecraftUtil.PLAYER_STEP_HEIGHT;
++    /** Adds the equipped boost and Jump Boost to the step height supplied by Minecraft and other mods. */
++    public static float baseStep(EntityPlayer player, float stepHeight, float boost) {
++        return stepHeight + boost + MinecraftUtil.jumpBoostHeightBonus(player);
+@@ -54 +52 @@
+-    public static float step(EntityPlayer player, ItemStack freeRunners, float base, boolean explicit) {
++    public static float step(EntityPlayer player, ItemStack boots, float base, boolean explicit) {
+@@ -60,3 +58,2 @@
+-        double left = storedEnergy(freeRunners) - MinecraftUtil.fallDamage(player) * 50 * fallEnergyFactor(player)
+-                - ground * MekanismTweaks.energyUsageMidair;
++        double fallCost = MinecraftUtil.fallDamage(player) * ((Equipment) boots.getItem()).nin$fallEnergyPerDamage() * fallEnergyFactor(player);
++        double left = storedEnergy(boots) - fallCost - ground * MekanismTweaks.energyUsageMidair;
+@@ -74 +71 @@
+-    /** Whether the player wears Free Runners and pays the energy of a step up as high as its client took, above the base, unless Unbreaking saves it as for falls. */
++    /** Charges for the part of the client's step above the equipped gear's base step. */
+@@ -76,3 +73,4 @@
+-        ItemStack freeRunners = freeRunners(player);
+-        if (freeRunners == null) return false;
+-        double base = baseStep(player, player.stepHeight);
++        ItemStack boots = player.getItemStackFromSlot(EntityEquipmentSlot.FEET);
++        float boost = stepBoost(boots);
++        if (boost <= 0) return false;
++        double base = baseStep(player, player.stepHeight, boost);
+@@ -81,2 +79,2 @@
+-        double cost = stepCost(energy(player), rise, base) + ground * MekanismTweaks.energyUsageMidair;
+-        double stored = storedEnergy(freeRunners);
++        double cost = stepCost(energy(player), rise, base) + ground * MekanismTweaks.energyUsageMidair;
++        double stored = storedEnergy(boots);
+@@ -85 +82 @@
+-        if (execute && !EnchantmentEffect.negateDamage(freeRunners)) setEnergy(freeRunners, stored - cost);
++        if (execute) setEnergy(boots, stored - cost);
+@@ -103 +100 @@
+-        if (kick == null || rise <= baseStep(player, player.stepHeight) + 0.001F) return;
++        if (kick == null || rise <= baseStep(player, player.stepHeight, stepBoost(player.getItemStackFromSlot(EntityEquipmentSlot.FEET))) + 0.001F) return;
+@@ -153,2 +150,2 @@
+-        ItemStack boots = freeRunners(player);
+-        if (boots == null) return Double.POSITIVE_INFINITY;
++        ItemStack boots = player.getItemStackFromSlot(EntityEquipmentSlot.FEET);
++        if (stepBoost(boots) <= 0) return Double.POSITIVE_INFINITY;
+@@ -163,2 +160,2 @@
+-        ItemStack boots = freeRunners(player);
+-        if (boots == null) return false;
++        ItemStack boots = player.getItemStackFromSlot(EntityEquipmentSlot.FEET);
++        if (stepBoost(boots) <= 0) return false;
+@@ -172,2 +169,2 @@
+-        ItemStack boots = freeRunners(player);
+-        return boots != null && airJumpCost(player) <= storedEnergy(boots);
++        ItemStack boots = player.getItemStackFromSlot(EntityEquipmentSlot.FEET);
++        return stepBoost(boots) > 0 && airJumpCost(player) <= storedEnergy(boots);

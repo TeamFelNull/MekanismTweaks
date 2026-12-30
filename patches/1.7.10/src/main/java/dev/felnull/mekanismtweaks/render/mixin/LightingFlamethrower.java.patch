@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/LightingFlamethrower.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/LightingFlamethrower.java
+@@ -5 +5 @@
+-import net.minecraft.client.renderer.GlStateManager;
++import org.lwjgl.opengl.GL11;
+@@ -14,8 +14,6 @@
+-    @Inject(method = "doRender", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;enableGlow()Lmekanism/client/render/MekanismRenderer$GlowInfo;", shift = At.Shift.AFTER))
+-    private void disableLighting(CallbackInfo ci) {
+-        if (MekanismTweaks.unlitFlame) GlStateManager.disableLighting();
+-    }
+-
+-    @Inject(method = "doRender", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;disableGlow(Lmekanism/client/render/MekanismRenderer$GlowInfo;)V"))
+-    private void enableLighting(CallbackInfo ci) {
+-        if (MekanismTweaks.unlitFlame) GlStateManager.enableLighting();
++    /** glowOn turns the lighting off on 1.7.10, after pushing it for glowOff to pop. */
++    @Inject(method = "doRender(Lmekanism/common/entity/EntityFlame;DDDFF)V", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;glowOn()V", shift = At.Shift.AFTER))
++    private void restoreLighting(CallbackInfo ci) {
++        if (MekanismTweaks.unlitFlame) return;
++        GL11.glPopAttrib(); // The lighting before glowOn,
++        GL11.glPushAttrib(GL11.GL_LIGHTING_BIT); // pushed again for glowOff.

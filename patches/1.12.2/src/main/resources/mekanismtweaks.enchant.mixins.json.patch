@@ -1,0 +1,104 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -16,2 +16,3 @@
+     "DurabilityCostPlayerArmor",
++    "DurabilityCostThorns",
+     "FlameLevelBurn",
+@@ -19,2 +20,3 @@
+     "FlameLevelRecord",
++    "LifeMendingRecharge",
+     "MendingRecharge",
+@@ -24,2 +26,3 @@
+     "SupportEnchantmentType",
++    "SupportHoeEnchantment",
+     "UnbreakingEnergy",
+@@ -26,3 +29,6 @@
+     "UnbreakingEnergyDischarge",
++    "UnbreakingEnergyForge",
+     "UnbreakingEnergyIC2",
++    "UnbreakingEnergyTesla",
++    "cofh.BowCost",
+     "cofh.ElectricBow",
+@@ -42,2 +48,7 @@
+     "cofh.holding.PersonalChest",
++    "cofh.holding.PlacedBlock",
++    "cofh.holding.PlacedGeneratorsBlock",
++    "cofh.holding.PlacedMekanismBlock",
++    "cofh.holding.PlacedReactorBlock",
++    "cofh.holding.RobitPages",
+     "cofh.holding.SlotEnergy",
+@@ -44,2 +55,3 @@
+     "cofh.holding.SlotGas",
++    "cofh.holding.Transmitter",
+     "cofh.holding.SlotNumbers",
+@@ -48,2 +60,4 @@
+     "cofh.holding.SlotPages",
++    "cofh.holding.tile.BoilerContents",
++    "cofh.holding.tile.BoilerHolding",
+     "cofh.holding.tile.Data",
+@@ -51 +65,4 @@
+-    "cofh.holding.tile.DropBasic",
++    "cofh.holding.tile.DropGenerator",
++    "cofh.holding.tile.DynamicTankCapacity",
++    "cofh.holding.tile.DynamicTankContents",
++    "cofh.holding.tile.DynamicTankFluid",
+@@ -52,2 +69,3 @@
+     "cofh.holding.tile.EnergyCubeTile",
++    "cofh.holding.tile.EvaporationPlantMember",
+     "cofh.holding.tile.FluidTankTile",
+@@ -54,2 +72,3 @@
+     "cofh.holding.tile.GasTankTile",
++    "cofh.holding.tile.EvaporationControllerTile",
++    "cofh.holding.tile.GeneratorsMultiblockTile",
+     "cofh.holding.tile.InductionCellTile",
+@@ -57,2 +76,12 @@
+     "cofh.holding.tile.InductionProviderTile",
++    "cofh.holding.tile.LaserEnergy",
++    "cofh.holding.tile.LaserStorage",
++    "cofh.holding.tile.LaserThreshold",
++    "cofh.holding.tile.LaserTile",
++    "cofh.holding.tile.LogisticalTransporterImpl",
++    "cofh.holding.tile.MechanicalPipeTile",
++    "cofh.holding.tile.MultiblockContents",
++    "cofh.holding.tile.MultiblockContentsSync",
++    "cofh.holding.tile.MultiblockTile",
++    "cofh.holding.tile.MultiblockWalls",
+     "cofh.holding.tile.PersonalChestContainer",
+@@ -60,2 +89,21 @@
+     "cofh.holding.tile.PersonalChestTile",
++    "cofh.holding.tile.PressureDisperserTile",
++    "cofh.holding.tile.PressurizedTubeTile",
++    "cofh.holding.tile.ReactorControllerTile",
++    "cofh.holding.tile.StructuralGlassTile",
++    "cofh.holding.tile.SuperheatingElementTile",
++    "cofh.holding.tile.ThermodynamicConductorTile",
++    "cofh.holding.tile.TransmitterDrop",
++    "cofh.holding.tile.TransmitterTile",
++    "cofh.holding.tile.TurbineContents",
++    "cofh.holding.tile.TurbineHolding",
++    "cofh.holding.tile.TurbinePartTile",
++    "cofh.holding.tile.TurbineVentTile",
++    "cofh.holding.tile.UniversalCableTile",
++    "cyclic.FlamethrowerShots",
++    "cyclic.Multishot",
++    "cyclic.MultishotCoFHBow",
++    "cyclic.MultishotElectricBow",
++    "cyclic.Quickdraw",
++    "cyclic.SupportCyclicBowEnchantment",
+     "equipment.AtomicDisassembler",
+@@ -69 +117,4 @@
+-    "equipment.ScubaTank"
++    "equipment.RobitEnchant",
++    "equipment.RobitEnchantPlace",
++    "equipment.ScubaTank",
++    "equipment.TillingCost"
+@@ -71,3 +122,5 @@
+   "client": [
++    "cofh.holding.RobitPagesGui",
+     "cofh.holding.tile.GasTankGui",
++    "cofh.holding.tile.LaserAmplifierGui",
+     "cofh.holding.tile.PersonalChestGui",
+@@ -75 +128,2 @@
+-    "equipment.FlamethrowerInfinity"
++    "equipment.FlamethrowerInfinity",
++    "equipment.RobitEnchantGui"

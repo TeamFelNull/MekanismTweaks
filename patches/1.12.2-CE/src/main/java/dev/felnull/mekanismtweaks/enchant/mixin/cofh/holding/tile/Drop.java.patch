@@ -1,0 +1,25 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
+@@ -11,2 +11,5 @@
+ import mekanism.generators.common.block.BlockGenerator;
++import mekanism.nuclear.common.block.BlockFissionReactorLogicAdapter;
++import mekanism.nuclear.common.block.BlockFissionReactorPort;
++import mekanism.nuclear.common.block.BlockSPSPort;
+ import net.minecraft.item.ItemStack;
+@@ -37,4 +40,16 @@
+         return itemStack;
+     }
+ 
+ }
++
++@RequiresMod("mekanismnuclear")
++@Mixin(value = {BlockFissionReactorPort.class, BlockFissionReactorLogicAdapter.class, BlockSPSPort.class}, remap = false)
++class DropNuclearPort {
++
++    @ModifyExpressionValue(method = "getDropItem", at = @At(value = "NEW", target = "net/minecraft/item/ItemStack"))
++    private ItemStack dropHolding(ItemStack itemStack, @Local(argsOnly = true) IBlockAccess world, @Local(argsOnly = true) BlockPos pos) {
++        Holding.dropHolding(world.getTileEntity(pos), itemStack);
++        return itemStack;
++    }
++
++}

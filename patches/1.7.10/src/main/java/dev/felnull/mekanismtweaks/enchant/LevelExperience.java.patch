@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/LevelExperience.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/LevelExperience.java
+@@ -2,2 +2,3 @@
+ 
++import cpw.mods.fml.common.FMLCommonHandler;
+ import net.minecraft.client.Minecraft;
+@@ -8 +8,0 @@
+-import net.minecraftforge.fml.common.FMLCommonHandler;
+@@ -57 +57 @@
+-            return Minecraft.getMinecraft().player;
++            return Minecraft.getMinecraft().thePlayer;

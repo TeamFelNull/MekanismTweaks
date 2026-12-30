@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/FlamethrowerMultishot.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/FlamethrowerMultishot.java
+@@ -3 +2,0 @@
+-import cofh.core.init.CoreEnchantments;
+@@ -6 +4,0 @@
+-import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -11 +8,0 @@
+-import net.minecraft.enchantment.EnchantmentHelper;
+@@ -22 +19 @@
+-    @WrapOperation(method = "tickEnd", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntity(Lnet/minecraft/entity/Entity;)Z", remap = true))
++    @WrapOperation(method = "tickEnd", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;spawnEntityInWorld(Lnet/minecraft/entity/Entity;)Z", remap = true))
+@@ -24 +21 @@
+-        int multishot = MekanismTweaks.enableMultishot ? EnchantmentHelper.getEnchantmentLevel(CoreEnchantments.multishot, player.inventory.getCurrentItem()) : 0;
++        int multishot = EnchantmentEffect.multishot(player.inventory.getCurrentItem());

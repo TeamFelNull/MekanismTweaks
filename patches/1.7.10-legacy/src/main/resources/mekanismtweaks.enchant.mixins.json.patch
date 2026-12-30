@@ -1,0 +1,57 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -31,2 +31,3 @@
+     "cofh.SupportCoFHEnchant",
++    "cofh.holding.ElectricChest",
+     "cofh.holding.EnergyCube",
+@@ -34 +34,0 @@
+-    "cofh.holding.FluidTank",
+@@ -41 +40,0 @@
+-    "cofh.holding.PersonalChest",
+@@ -44 +42,0 @@
+-    "cofh.holding.PlacedGeneratorsBlock",
+@@ -46,2 +44,3 @@
+     "cofh.holding.PlacedReactorBlock",
++    "cofh.holding.PortableTank",
+     "cofh.holding.ReactorBlockWrench",
+@@ -57,4 +55,0 @@
+-    "cofh.holding.tile.BoilerCapacity",
+-    "cofh.holding.tile.BoilerContents",
+-    "cofh.holding.tile.BoilerHolding",
+-    "cofh.holding.tile.BoilerTankCapacity",
+@@ -64 +59 @@
+-    "cofh.holding.tile.DropGenerator",
++    "cofh.holding.tile.DropOnCreate",
+@@ -68,2 +63,5 @@
+     "cofh.holding.tile.DynamicTankHolding",
++    "cofh.holding.tile.ElectricChestContainer",
++    "cofh.holding.tile.ElectricChestInventory",
++    "cofh.holding.tile.ElectricChestTile",
+     "cofh.holding.tile.EnergyCubeTile",
+@@ -71 +68,0 @@
+-    "cofh.holding.tile.FluidTankTile",
+@@ -88,4 +85 @@
+-    "cofh.holding.tile.PersonalChestContainer",
+-    "cofh.holding.tile.PersonalChestInventory",
+-    "cofh.holding.tile.PersonalChestTile",
+-    "cofh.holding.tile.PressureDisperserTile",
++    "cofh.holding.tile.PortableTankTile",
+@@ -94,3 +87,0 @@
+-    "cofh.holding.tile.StructuralGlassTile",
+-    "cofh.holding.tile.SuperheatingElementTile",
+-    "cofh.holding.tile.ThermodynamicConductorTile",
+@@ -98,5 +88,0 @@
+-    "cofh.holding.tile.TurbineCondensing",
+-    "cofh.holding.tile.TurbineContents",
+-    "cofh.holding.tile.TurbineHolding",
+-    "cofh.holding.tile.TurbinePartTile",
+-    "cofh.holding.tile.TurbineVentTile",
+@@ -119,2 +105,3 @@
+     "cofh.holding.tile.DynamicTankScreen",
++    "cofh.holding.tile.ElectricChestGui",
+     "cofh.holding.tile.GasTankGui",
+@@ -123,4 +109,0 @@
+-    "cofh.holding.tile.PersonalChestGui",
+-    "cofh.holding.tile.TurbineBladesLength",
+-    "cofh.holding.tile.TurbineBladesModel",
+-    "cofh.holding.tile.TurbineFlowScreen",

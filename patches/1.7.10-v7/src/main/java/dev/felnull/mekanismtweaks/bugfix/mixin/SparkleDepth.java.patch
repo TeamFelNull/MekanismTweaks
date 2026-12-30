@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SparkleDepth.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SparkleDepth.java
+@@ -4,2 +4,2 @@
+-import mekanism.api.Coord4D;
+-import mekanism.client.SparkleAnimation;
++import mekanism.client.ThreadTankSparkle;
++import mekanism.common.tile.TileEntityDynamicTank;
+@@ -18,2 +18,2 @@
+-/** Mekanism looks for the blocks to sparkle as many calls deep as they are, and crashes at some thousands. */
+-@Mixin(value = SparkleAnimation.class, remap = false)
++/** Mekanism looks for the blocks to sparkle as many calls deep as they are, and gives up at some thousands. */
++@Mixin(value = ThreadTankSparkle.class, remap = false)
+@@ -22,2 +22,2 @@
+-    @Shadow public Set<Coord4D> iteratedNodes;
+-    @Unique private final Queue<TileEntity> nin$next = new ArrayDeque<>();
++    @Shadow public Set<TileEntity> iteratedNodes;
++    @Unique private final Queue<TileEntityDynamicTank> nin$next = new ArrayDeque<>();
+@@ -25 +25 @@
+-    @Shadow public abstract void loop(TileEntity tileEntity);
++    @Shadow public abstract void loop(TileEntityDynamicTank tileEntity);
+@@ -27,3 +27,3 @@
+-    @WrapWithCondition(method = "loop", at = @At(value = "INVOKE", target = "Lmekanism/client/SparkleAnimation;loop(Lnet/minecraft/tileentity/TileEntity;)V"))
+-    private boolean lookLater(SparkleAnimation animation, TileEntity tileEntity) {
+-        if (iteratedNodes.add(Coord4D.get(tileEntity))) nin$next.add(tileEntity);
++    @WrapWithCondition(method = "loop", at = @At(value = "INVOKE", target = "Lmekanism/client/ThreadTankSparkle;loop(Lmekanism/common/tile/TileEntityDynamicTank;)V"))
++    private boolean lookLater(ThreadTankSparkle animation, TileEntityDynamicTank tileEntity) {
++        if (iteratedNodes.add(tileEntity)) nin$next.add(tileEntity);
+@@ -33 +33 @@
+-    @Inject(method = "run", at = @At(value = "INVOKE", target = "Lmekanism/client/SparkleAnimation;loop(Lnet/minecraft/tileentity/TileEntity;)V", shift = At.Shift.AFTER))
++    @Inject(method = "run", at = @At(value = "INVOKE", target = "Lmekanism/client/ThreadTankSparkle;loop(Lmekanism/common/tile/TileEntityDynamicTank;)V", shift = At.Shift.AFTER))

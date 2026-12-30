@@ -1,0 +1,33 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
+@@ -8 +7,0 @@
+-import mekanism.api.gas.GasStack;
+@@ -14 +12,0 @@
+-import net.minecraft.util.NonNullList;
+@@ -16 +13,0 @@
+-import org.spongepowered.asm.mixin.Final;
+@@ -85 +82 @@
+-    @Shadow private int secondaryEnergyThisTick;
++    @Shadow public int secondaryEnergyThisTick;
+@@ -97 +94 @@
+-    @Shadow private RecipeType recipeType;
++    @Shadow public RecipeType recipeType;
+@@ -99 +96 @@
+-    @Shadow @Final public InfuseStorage infuseStored;
++    @Shadow public InfuseStorage infuseStored;
+@@ -101,3 +98 @@
+-    @Shadow @Final public GasTank gasTank;
+-
+-    @Shadow public abstract GasStack getItemGas(ItemStack itemStack);
++    @Shadow public GasTank gasTank;
+@@ -107,3 +102,2 @@
+-        TileEntityFactory factory = (TileEntityFactory) (Object) this;
+-        ItemStack fuel = factory.inventory.get(4);
+-        factory.inventory.set(4, UseUnconvertedSecondaryFuel.use(fuel, gasTank, getItemGas(fuel), 2 * progress.length * secondaryEnergyThisTick)); // Drawn each tick, and once more by the recipe on finishing, in each process.
++        ItemStack[] inventory = ((TileEntityFactory) (Object) this).inventory;
++        inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], gasTank, inventory[4] == null ? null : recipeType.getItemGas(inventory[4]), 2 * progress.length * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing, in each process.
+@@ -114,2 +108,2 @@
+-        NonNullList<ItemStack> inventory = ((TileEntityFactory) (Object) this).inventory;
+-        inventory.set(4, UseUnconvertedSecondaryFuel.use(inventory.get(4), recipeType, infuseStored, inventory.get(inputSlot)));
++        ItemStack[] inventory = ((TileEntityFactory) (Object) this).inventory;
++        inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], recipeType, infuseStored, inventory[inputSlot]);

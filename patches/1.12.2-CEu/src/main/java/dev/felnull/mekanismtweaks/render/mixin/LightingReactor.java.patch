@@ -1,0 +1,24 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/LightingReactor.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/LightingReactor.java
+@@ -2,2 +2,3 @@
+ 
++import com.jerry.mekextras.client.render.tileentity.RenderExtraNaquadahReactor;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -26 +27,17 @@
+ }
++
++@RequiresMod("mekanism_extras")
++@Mixin(value = RenderExtraNaquadahReactor.class, remap = false)
++class LightingNaquadahReactor {
++
++    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;enableGlow()Lmekanism/client/render/MekanismRenderer$GlowInfo;", shift = At.Shift.AFTER))
++    private void disableLighting(CallbackInfo ci) {
++        if (MekanismTweaks.unlitPlasma) GlStateManager.disableLighting();
++    }
++
++    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;disableGlow(Lmekanism/client/render/MekanismRenderer$GlowInfo;)V"))
++    private void enableLighting(CallbackInfo ci) {
++        if (MekanismTweaks.unlitPlasma) GlStateManager.enableLighting();
++    }
++
++}

@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerOverflowStorage.java
+@@ -7 +6,0 @@
+-import mekanism.api.TileNetworkList;
+@@ -11 +9,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -12,2 +10,3 @@
+ import net.minecraft.client.resources.I18n;
++import net.minecraft.entity.player.EntityPlayer;
+ import net.minecraft.item.ItemStack;
+@@ -16,2 +15,2 @@
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.world.IBlockAccess;
++import net.minecraft.util.MovingObjectPosition;
++import net.minecraft.world.World;
+@@ -25,2 +24,4 @@
+ import org.spongepowered.asm.mixin.injection.invoke.arg.Args;
++
++import java.util.ArrayList;
+ 
+@@ -60,2 +61,2 @@
+-    private void writeOverflow(NBTTagCompound tag, CallbackInfoReturnable<NBTTagCompound> cir) {
+-        nin$overflow.write(cir.getReturnValue());
++    private void writeOverflow(NBTTagCompound tag, CallbackInfo ci) {
++        nin$overflow.write(tag);
+@@ -70 +71 @@
+-    private void sendOverflow(TileNetworkList data, CallbackInfoReturnable<TileNetworkList> cir) {
++    private void sendOverflow(ArrayList data, CallbackInfoReturnable<ArrayList> cir) {
+@@ -78 +79 @@
+-        if (miner.getWorld().isRemote && data.readableBytes() == 5 && data.getInt(data.readerIndex()) == nin$OVERFLOW_PACKET) {
++        if (miner.getWorldObj().isRemote && data.readableBytes() == 5 && data.getInt(data.readerIndex()) == nin$OVERFLOW_PACKET) {
+@@ -89,3 +90,3 @@
+-    @Inject(method = "getDropItem", at = @At("RETURN"))
+-    private void saveOverflowInItem(IBlockState state, IBlockAccess world, BlockPos pos, CallbackInfoReturnable<ItemStack> cir) {
+-        TileEntity tile = world.getTileEntity(pos);
++    @Inject(method = "getPickBlock(Lnet/minecraft/util/MovingObjectPosition;Lnet/minecraft/world/World;IIILnet/minecraft/entity/player/EntityPlayer;)Lnet/minecraft/item/ItemStack;", at = @At("RETURN"))
++    private void saveOverflowInItem(MovingObjectPosition target, World world, int x, int y, int z, EntityPlayer player, CallbackInfoReturnable<ItemStack> cir) {
++        TileEntity tile = world.getTileEntity(x, y, z);
+@@ -104 +105 @@
+-        DigitalMinerOverflow.Holder miner = (DigitalMinerOverflow.Holder) ((GuiDigitalMiner) (Object) this).getTileEntity();
++        DigitalMinerOverflow.Holder miner = (DigitalMinerOverflow.Holder) ((GuiDigitalMiner) (Object) this).tileEntity;

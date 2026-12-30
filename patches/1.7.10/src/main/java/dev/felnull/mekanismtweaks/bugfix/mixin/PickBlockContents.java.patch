@@ -1,0 +1,31 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/PickBlockContents.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/PickBlockContents.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+@@ -6,4 +5,2 @@
+-import net.minecraft.entity.player.EntityPlayer;
+-import net.minecraft.util.math.RayTraceResult;
+-import net.minecraft.world.World;
+-import net.minecraftforge.common.ForgeHooks;
++import net.minecraft.client.Minecraft;
++import net.minecraft.util.MovingObjectPosition;
+@@ -11,2 +8,4 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+@@ -13 +12 @@
+-@Mixin(value = ForgeHooks.class, remap = false)
++@Mixin(Minecraft.class)
+@@ -16,5 +15,6 @@
+-    /** Has the server put a Mekanism block picked in creative mode in the hand with its contents, as its upgrades and inventory, which the client makes the item without. */
+-    @ModifyReturnValue(method = "onPickBlock", at = @At("RETURN"))
+-    private static boolean pickWithContents(boolean picked, RayTraceResult target, EntityPlayer player, World world) {
+-        if (picked && world.isRemote && player.capabilities.isCreativeMode && target.typeOfHit == RayTraceResult.Type.BLOCK && PickBlockMessage.isMekanism(world.getBlockState(target.getBlockPos()).getBlock())) MekanismTweaks.network.sendToServer(new PickBlockMessage(target.getBlockPos(), player.inventory.currentItem));
+-        return picked;
++    /** Has the server put a Mekanism block picked in creative mode in the hand with its contents, as its upgrades and inventory, which the client makes the item without; after the client sends its item, which it does after Forge's onPickBlock here. */
++    @Inject(method = "middleClickMouse", at = @At("TAIL"))
++    private void pickWithContents(CallbackInfo ci) {
++        Minecraft mc = (Minecraft) (Object) this;
++        MovingObjectPosition target = mc.objectMouseOver;
++        if (target != null && mc.thePlayer.capabilities.isCreativeMode && target.typeOfHit == MovingObjectPosition.MovingObjectType.BLOCK && PickBlockMessage.isMekanism(mc.theWorld.getBlock(target.blockX, target.blockY, target.blockZ))) MekanismTweaks.network.sendToServer(new PickBlockMessage(target.blockX, target.blockY, target.blockZ, mc.thePlayer.inventory.currentItem));

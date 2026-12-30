@@ -1,0 +1,96 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
+@@ -4,3 +4 @@
+-import mekanism.api.MekanismConfig;
+-import mekanism.common.Upgrade;
+-import mekanism.common.base.IUpgradeTile;
++import mekanism.common.Mekanism;
+@@ -9,2 +7,3 @@
+ 
++/** Mekanism 7 has only Speed and Energy Upgrades, which its machines count themselves (IUpgradeManagement). */
+ public class UpgradeEffect {
+@@ -16,3 +15,2 @@
+-    public static float fraction(IUpgradeTile tile, Upgrade upgrade) {
+-        float defaultMax = upgrade == Upgrade.SPEED || upgrade == Upgrade.ENERGY || upgrade == Upgrade.GAS ? 8 : upgrade.getMax();
+-        return tile.getComponent().getUpgrades(upgrade) / defaultMax;
++    public static double fraction(int upgrades) {
++        return upgrades / 8D;
+@@ -28,2 +26,2 @@
+-    public static int speed(IUpgradeTile tile, int def) {
+-        double speedFraction = fraction(tile, Upgrade.SPEED);
++    public static int speed(int speed, int def) {
++        double speedFraction = fraction(speed);
+@@ -42,2 +40,2 @@
+-    public static double energy(IUpgradeTile tile, double def) {
+-        return def * effect(2 * fraction(tile, Upgrade.SPEED) - decayedFraction(tile, Upgrade.ENERGY));
++    public static double energy(int speed, int energy, double def) {
++        return def * effect(2 * fraction(speed) - decayedFraction(speed, energy));
+@@ -50,2 +48,2 @@
+-    public static double energyBuffer(IUpgradeTile tile, double def) {
+-        return def * effect(MekanismTweaks.avoidExcessiveEnergyBuffer ? decayedFraction(tile, Upgrade.ENERGY) : fraction(tile, Upgrade.ENERGY));
++    public static double energyBuffer(int speed, int energy, double def) {
++        return def * effect(MekanismTweaks.avoidExcessiveEnergyBuffer ? decayedFraction(speed, energy) : fraction(energy));
+@@ -55,2 +53,2 @@
+-     * Gas to consume. Extend the gas-saving effect of GasUpgrade.
+-     * The gas-saving effect of excess GasUpgrades decays based on the SpeedUpgradesInstalled.
++     * Gas to consume.
++     * EnergyUpgrades save gas too in Mekanism 7, decaying as their energy-saving effect does.
+@@ -58,2 +56,2 @@
+-    public static double gas(IUpgradeTile tile, int def) {
+-        return def * effect(tile.getComponent().supports(Upgrade.GAS) ? 2 * fraction(tile, Upgrade.SPEED) - decayedFraction(tile, Upgrade.GAS) : fraction(tile, Upgrade.SPEED));
++    public static double gas(int speed, int energy, int def) {
++        return def * effect(fraction(speed) - decayedFraction(speed, energy));
+@@
+-    /**
+-     * Energy per operation of the machines doing 2^Speed operations a tick, which Mekanism takes without the SpeedUpgrades.
+-     * The operations MaxOperationsExpScaled leaves out take theirs too, as the SpeedUpgrades past the limits do elsewhere.
+-     */
+-    public static double energyExpScaled(IUpgradeTile tile, double def) {
+-        double operations = Math.pow(2, tile.getComponent().getUpgrades(Upgrade.SPEED));
+-        return def * Math.max(1, operations / MekanismTweaks.maxOperationsExpScaled) * effect(-decayedFraction(tile, Upgrade.ENERGY));
+-    }
+-
+-    /** Operations a tick of those machines. */
+-    public static int expScaledOperations(IUpgradeTile tile, int processes) {
+-        return (int) (Math.min(Math.pow(2, tile.getComponent().getUpgrades(Upgrade.SPEED)), MekanismTweaks.maxOperationsExpScaled) * processes);
+-    }
+-
+-    /** Energy of a tick of those machines, which drew the energy of the operations their tanks allowed: that of all the SpeedUpgrades' operations, as far as the stored energy goes. */
+-    public static double expScaledUsage(IUpgradeTile tile, double drawn, int operations, double stored) {
+-        if (operations == 0) return drawn;
+-        return Math.max(drawn, Math.min(drawn / operations * expScaledOperations(tile, 1), stored));
+-    }
+-
+@@ -63 +61 @@
+-     * Decayed UpgradesInstalled fraction.
++     * Decayed EnergyUpgradesInstalled fraction.
+@@ -67,2 +65,3 @@
+-    public static double decayedFraction(IUpgradeTile tile, Upgrade upgrade) {
+-        if (upgrade != Upgrade.ENERGY && upgrade != Upgrade.GAS) return fraction(tile, upgrade);
++    public static double decayedFraction(int speed, int energy) {
++        int n = Math.max(speed, MekanismTweaks.freeEnergy); // non-decay limit
++        double s = MekanismTweaks.sustEnergy;
+@@ -70,8 +69,2 @@
+-        int m = tile.getComponent().getUpgrades(Upgrade.SPEED);
+-        int f = upgrade == Upgrade.ENERGY ? MekanismTweaks.freeEnergy : MekanismTweaks.freeGas;
+-        int n = Math.max(m, f); // non-decay limit
+-        int x = tile.getComponent().getUpgrades(upgrade);
+-        double s = upgrade == Upgrade.ENERGY ? MekanismTweaks.sustEnergy : MekanismTweaks.sustGas;
+-
+-        double sustainRate = s == 0 ? 0 : 1 / Math.max(1, Math.pow(m, Math.log(1 / s) / Math.log(2)) - 1);
+-        return (x <= n ? x : n + (x - n) * sustainRate) / 8;
++        double sustainRate = s == 0 ? 0 : 1 / Math.max(1, Math.pow(speed, Math.log(1 / s) / Math.log(2)) - 1);
++        return (energy <= n ? energy : n + (energy - n) * sustainRate) / 8;
+@@ -82 +75 @@
+-        return Math.pow(MekanismConfig.general.maxUpgradeMultiplier, fraction);
++        return Math.pow(Mekanism.maxUpgradeMultiplier, fraction);
+@@ -87,8 +80 @@
+-        return Math.log(effect) / Math.log(MekanismConfig.general.maxUpgradeMultiplier);
+-    }
+-
+-    /** Appropriate exponential notation. */
+-    public static String exponential(double d) {
+-        int exp = d == 0 ? 0 : (int) Math.floor(Math.log10(Math.abs(d)));
+-        if (Math.abs(exp) > 3) return new DecimalFormat("0.000E0").format(d);
+-        return new DecimalFormat(exp >= 3 ? "0" : "0." + "000".substring(Math.max(exp, 0))).format(d);
++        return Math.log(effect) / Math.log(Mekanism.maxUpgradeMultiplier);

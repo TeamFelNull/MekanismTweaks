@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/SecondaryGasLookup.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/machine/SecondaryGasLookup.java
+@@ -6 +6 @@
+-import mekanism.common.tile.prefab.TileEntityAdvancedElectricMachine;
++import mekanism.common.tile.TileEntityAdvancedElectricMachine;
+@@ -21 +21 @@
+-    @ModifyExpressionValue(method = "getInput", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityAdvancedElectricMachine;prevGas:Lmekanism/api/gas/Gas;", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "getInput", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;prevGas:Lmekanism/api/gas/Gas;", opcode = Opcodes.GETFIELD))

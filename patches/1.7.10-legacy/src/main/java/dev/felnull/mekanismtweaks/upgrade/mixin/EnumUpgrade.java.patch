@@ -1,0 +1,10 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnumUpgrade.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnumUpgrade.java
+@@ -23 +22,0 @@
+-               upgrade == Upgrade.MUFFLING ? MekanismTweaks.maxMuffling :
+@@
+-        if (upgrade == Upgrade.MUFFLING) return UpgradeEffect.percentage((String) e, UpgradeEffect.fraction(tile, upgrade));
+         double effect = UpgradeEffect.effect(
+@@
+-        if (upgrade == Upgrade.MUFFLING) return UpgradeEffect.percentage((String) e, UpgradeEffect.fraction(tile, upgrade));
+         double effect = Math.pow(2, tile.getComponent().getUpgrades(upgrade));

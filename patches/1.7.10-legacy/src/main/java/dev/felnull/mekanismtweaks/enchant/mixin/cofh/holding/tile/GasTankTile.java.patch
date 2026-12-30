@@ -1,0 +1,28 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
+@@ -11 +10,0 @@
+-import mekanism.common.Tier.GasTankTier;
+@@ -18 +16,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -22,2 +19,0 @@
+-
+-    @Shadow public GasTankTier tier;
+@@ -37 +33 @@
+-        gasTank.setMaxGas(nin$capacity(tier.storage));
++        gasTank.setMaxGas(EnchantmentEffect.holdingCapacity(TileEntityGasTank.MAX_GAS, level));
+@@ -40,11 +36 @@
+-    @Unique
+-    private int nin$capacity(int storage) {
+-        return EnchantmentEffect.holdingCapacity(storage, nin$holding);
+-    }
+-
+-    @ModifyArg(method = {"upgrade", "handlePacketData"}, at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTank;setMaxGas(I)V"))
+-    private int holdingCapacity(int capacity) {
+-        return nin$capacity(capacity);
+-    }
+-
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$GasTankTier;output:I"))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityGasTank;output:I"))
+@@ -52 +38 @@
+-        return nin$capacity(output);
++        return EnchantmentEffect.holdingCapacity(output, nin$holding);

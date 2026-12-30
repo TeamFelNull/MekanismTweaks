@@ -1,0 +1,58 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/EvaporationPlantContents.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/EvaporationPlantContents.java
+@@ -3,2 +2,0 @@
+-import com.llamalad7.mixinextras.expression.Definition;
+-import com.llamalad7.mixinextras.expression.Expression;
+@@ -13,2 +11,2 @@
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
++import mekanism.common.tile.TileEntitySolarEvaporationBlock;
++import mekanism.common.tile.TileEntitySolarEvaporationController;
+@@ -19,3 +17,5 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Constant;
+ import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.ModifyConstant;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -25,2 +25,3 @@
+ import java.util.Set;
++import java.util.stream.Collectors;
+ 
+@@ -28,2 +29,2 @@
+-@Mixin(value = TileEntityThermalEvaporationController.class, remap = false, priority = 1100)
+-public abstract class EvaporationPlantContents extends TileEntityThermalEvaporationBlock implements OpenTower.Sized {
++@Mixin(value = TileEntitySolarEvaporationController.class, remap = false, priority = 1100)
++public abstract class EvaporationPlantContents extends TileEntitySolarEvaporationBlock implements OpenTower.Sized {
+@@ -32 +33 @@
+-    @Shadow public Set<Coord4D> tankParts;
++    @Shadow public Set<TileEntitySolarEvaporationBlock> tankParts;
+@@ -43 +44 @@
+-        nin$walls = MultiblockHolding.openWalls(worldObj, Coord4D.get(this), tankParts);
++        nin$walls = MultiblockHolding.openWalls(worldObj, Coord4D.get(this), tankParts.stream().map(Coord4D::get).collect(Collectors.toSet()));
+@@ -62 +63 @@
+-        outputTank.setCapacity(MultiblockHolding.multiply(TileEntityThermalEvaporationController.MAX_OUTPUT, nin$floors() * Holding.factor(this, MekanismTweaks.allowHoldingSalinationController)));
++        outputTank.setCapacity(MultiblockHolding.multiply(TileEntitySolarEvaporationController.MAX_OUTPUT, nin$floors() * Holding.factor(this, MekanismTweaks.allowHoldingSalinationController)));
+@@ -80,5 +81,3 @@
+-    @Definition(id = "height", field = "Lmekanism/common/tile/TileEntityThermalEvaporationController;height:I")
+-    @Expression("(float) this.height / 18.0")
+-    @ModifyExpressionValue(method = "onUpdate", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private float evaporateFloor(float rate) {
+-        return (float) (rate * nin$floors() * nin$walls);
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationController;getTemperature()F"))
++    private float evaporateFloor(float temperature) {
++        return (float) (temperature * nin$floors() * nin$walls);
+@@ -87,5 +86,3 @@
+-    @Definition(id = "height", field = "Lmekanism/common/tile/TileEntityThermalEvaporationController;height:I")
+-    @Expression("(float) this.height")
+-    @ModifyExpressionValue(method = "updateTemperature", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private float warmFloor(float heatCapacity) {
+-        return (float) (heatCapacity * nin$floors() * nin$walls);
++    @ModifyConstant(method = "updateTemperature", constant = {@Constant(floatValue = 10000), @Constant(floatValue = 160000)})
++    private float warmFloor(float ticks) {
++        return (float) (ticks * nin$floors() * nin$walls);
+@@ -94 +91 @@
+-    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
++    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
+@@ -101 +98 @@
+-    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
++    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))

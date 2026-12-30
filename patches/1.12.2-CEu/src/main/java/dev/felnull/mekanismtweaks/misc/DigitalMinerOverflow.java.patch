@@ -1,0 +1,68 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/DigitalMinerOverflow.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/DigitalMinerOverflow.java
+@@ -3 +2,0 @@
+-import net.minecraft.inventory.IInventory;
+@@ -7 +5,0 @@
+-import net.minecraftforge.items.ItemHandlerHelper;
+@@ -10 +7,0 @@
+-import java.util.Iterator;
+@@ -11,2 +8,4 @@
+ import java.util.List;
++import java.util.ListIterator;
++import java.util.function.UnaryOperator;
+ 
+@@ -16 +14,0 @@
+-    private static final int OUTPUT_SLOTS = 27;
+@@ -22,2 +20,3 @@
+         boolean nin$hasClientOverflow();
++        void nin$drainOverflow();
+     }
+@@ -29,4 +28,2 @@
+-    public void store(IInventory inventory, ItemStack stack) {
+-        if (stack.isEmpty()) return;
+-        if (insert(inventory, stack)) pending.add(stack);
+-        inventory.markDirty();
++    public void store(ItemStack stack) {
++        if (!stack.isEmpty()) pending.add(stack.copy());
+@@ -35 +32 @@
+-    public void drain(IInventory inventory) {
++    public boolean drain(UnaryOperator<ItemStack> insert) {
+@@ -37 +34 @@
+-        for (Iterator<ItemStack> it = pending.iterator(); it.hasNext();) {
++        for (ListIterator<ItemStack> it = pending.listIterator(); it.hasNext();) {
+@@ -39,3 +36,5 @@
+-            int before = stack.getCount();
+-            if (!insert(inventory, stack)) it.remove();
+-            changed |= stack.getCount() != before;
++            int count = stack.getCount();
++            ItemStack remainder = insert.apply(stack);
++            if (remainder.isEmpty()) it.remove();
++            else it.set(remainder);
++            changed |= remainder.getCount() != count;
+@@ -43,25 +42 @@
+-        if (changed) inventory.markDirty();
+-    }
+-
+-    /** Returns whether any of the stack is still left. */
+-    private static boolean insert(IInventory inventory, ItemStack stack) {
+-        int limit = Math.min(stack.getMaxStackSize(), inventory.getInventoryStackLimit());
+-        for (int i = 0; i < OUTPUT_SLOTS; i++) {
+-            ItemStack existing = inventory.getStackInSlot(i);
+-            if (existing.isEmpty() || !ItemHandlerHelper.canItemStacksStack(existing, stack)) continue;
+-            int count = Math.min(stack.getCount(), limit - existing.getCount());
+-            if (count <= 0) continue;
+-            existing.grow(count);
+-            stack.shrink(count);
+-            if (stack.isEmpty()) return false;
+-        }
+-        for (int i = 0; i < OUTPUT_SLOTS; i++) {
+-            if (!inventory.getStackInSlot(i).isEmpty()) continue;
+-            int count = Math.min(stack.getCount(), limit);
+-            ItemStack placed = stack.copy();
+-            placed.setCount(count);
+-            inventory.setInventorySlotContents(i, placed);
+-            stack.shrink(count);
+-            if (stack.isEmpty()) return false;
+-        }
+-        return true;
++        return changed;

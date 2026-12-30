@@ -1,0 +1,5 @@
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -24 +24 @@
+-rootProject.name = "MekanismTweaks-1.7.10-v9"
++rootProject.name = "MekanismTweaks-1.7.10-CE"

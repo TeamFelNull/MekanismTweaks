@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
+@@ -9,2 +9,3 @@
+ import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.common.multipart.MultipartHeatTransmitter;
+ import mekanism.common.multipart.PartLogisticalTransporter;
+@@ -14 +14,0 @@
+-import mekanism.common.multipart.PartThermodynamicConductor;
+@@
+-@Mixin(value = PartThermodynamicConductor.class, remap = false)
+-class ThermodynamicConductorTile {
++@Mixin(value = MultipartHeatTransmitter.class, remap = false)
++class HeatTransmitterTile {
+@@
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$ConductorTier;inverseHeatCapacity:D"))
++    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/multipart/MultipartHeatTransmitter$HeatMaterial;inverseHeatCapacity:D"))
+@@
+-        return original / EnchantmentEffect.holdingCapacity(1d, ((Holding.Tile) this).nin$getHoldingLevel());
++        return original / EnchantmentEffect.holdingCapacity(1d, ((Holding.Tile) ((MultipartHeatTransmitter) (Object) this).getPart()).nin$getHoldingLevel());

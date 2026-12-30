@@ -1,0 +1,66 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
+@@ -8,2 +8,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.misc.IOwned;
+ import mekanism.api.Coord4D;
+@@ -12 +12,0 @@
+-import mekanism.common.tile.component.TileComponentSecurity;
+@@ -13,2 +13,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.nbt.NBTTagCompound;
+ import net.minecraft.world.WorldServer;
+@@ -15 +15,0 @@
+-import net.minecraftforge.common.UsernameCache;
+@@ -18 +17,0 @@
+-import org.spongepowered.asm.mixin.Shadow;
+@@ -20,2 +19,4 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+@@ -24 +24,0 @@
+-import java.util.Map;
+@@ -28 +28 @@
+-public abstract class PlayerActionDigitalMiner {
++public abstract class PlayerActionDigitalMiner implements IOwned {
+@@ -29,2 +29,5 @@
+ 
++    @Unique private static final String NBT_KEY = "Owner";
++
++    @Unique private GameProfile nin$ownerProfile; // The player who placed it.
+     @Unique private FakePlayer nin$owner; // Made once a miner, not for each block.
+@@ -33 +36,5 @@
+-    @Shadow public abstract TileComponentSecurity getSecurity();
++    @Override
++    public void nin$setOwner(GameProfile owner) {
++        nin$ownerProfile = owner;
++        nin$owner = null;
++    }
+@@ -38,3 +45,2 @@
+-        String owner = getSecurity().getOwner();
+-        if (!MekanismTweaks.playerActionDigitalMiner || owner == null) return original.call(instance, world, x, y, z);
+-        if (nin$owner == null || !owner.equalsIgnoreCase(nin$owner.getGameProfile().getName())) nin$owner = new FakePlayer(world, nin$profile(owner));
++        if (!MekanismTweaks.playerActionDigitalMiner || nin$ownerProfile == null) return original.call(instance, world, x, y, z);
++        if (nin$owner == null) nin$owner = new FakePlayer(world, nin$ownerProfile);
+@@ -59,7 +65,13 @@
+-    /** Mekanism 9 for 1.7.10 keeps the owner by name; the UUID is Forge's record of who joined, else the offline one. */
+-    @Unique
+-    private static GameProfile nin$profile(String name) {
+-        for (Map.Entry<UUID, String> entry : UsernameCache.getMap().entrySet())
+-            if (entry.getValue().equalsIgnoreCase(name)) return new GameProfile(entry.getKey(), entry.getValue());
+-        GameProfile offline = new GameProfile(null, name);
+-        return new GameProfile(EntityPlayer.getUUID(offline), name);
++    @Inject(method = "readFromNBT", at = @At("TAIL"), remap = true)
++    private void readOwner(NBTTagCompound nbtTags, CallbackInfo ci) {
++        NBTTagCompound owner = nbtTags.getCompoundTag(NBT_KEY);
++        if (owner.hasKey("Id")) nin$setOwner(new GameProfile(UUID.fromString(owner.getString("Id")), owner.getString("Name")));
++    }
++
++    @Inject(method = "writeToNBT", at = @At("TAIL"), remap = true)
++    private void writeOwner(NBTTagCompound nbtTags, CallbackInfo ci) {
++        if (nin$ownerProfile == null || nin$ownerProfile.getId() == null) return;
++        NBTTagCompound owner = new NBTTagCompound();
++        owner.setString("Id", nin$ownerProfile.getId().toString());
++        owner.setString("Name", nin$ownerProfile.getName());
++        nbtTags.setTag(NBT_KEY, owner);

@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassemblerEfficiency.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassemblerEfficiency.java
+@@ -6,2 +6,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.item.ItemStack;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -14 +15 @@
+-    @ModifyExpressionValue(method = "getDigSpeed(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;)F", at = @At(value = "INVOKE", target = "Lnet/minecraft/enchantment/EnchantmentHelper;getEfficiencyModifier(Lnet/minecraft/entity/EntityLivingBase;)I", remap = true), remap = false)
++    @ModifyExpressionValue(method = "getBreakSpeed(Lnet/minecraft/block/Block;ZIIII)F", at = @At(value = "INVOKE", target = "Lnet/minecraft/enchantment/EnchantmentHelper;getEfficiencyModifier(Lnet/minecraft/entity/EntityLivingBase;)I", remap = true), remap = false)
+@@ -16 +17,2 @@
+-        return MekanismTweaks.enableEfficiencyAtomicDisassembler && EnchantmentEffect.takesDisassemblerEnchant(((EntityPlayer) (Object) this).getHeldItemMainhand().getItem()) ? 0 : original;
++        ItemStack held = ((EntityPlayer) (Object) this).getCurrentEquippedItem();
++        return MekanismTweaks.enableEfficiencyAtomicDisassembler && held != null && EnchantmentEffect.takesDisassemblerEnchant(held.getItem()) ? 0 : original;

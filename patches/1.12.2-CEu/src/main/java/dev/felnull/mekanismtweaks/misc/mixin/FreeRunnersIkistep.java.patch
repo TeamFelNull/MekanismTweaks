@@ -1,0 +1,156 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersIkistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersIkistep.java
+@@ -7 +6,0 @@
+-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+@@ -10,2 +9,3 @@
+ import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
++import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -13 +13,5 @@
+-import mekanism.client.ClientTickHandler;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
++import mekanism.api.energy.IEnergizedItem;
++import mekanism.api.energy.IEnergyContainer;
++import mekanism.api.gear.IModule;
+@@ -14,2 +18,9 @@
+ import mekanism.common.CommonPlayerTickHandler;
++import mekanism.common.MekanismModules;
++import mekanism.common.config.MekanismConfig;
++import mekanism.common.content.gear.ModuleHelper;
++import mekanism.common.content.gear.mekasuit.ModuleHydraulicPropulsionUnit;
++import mekanism.common.item.ItemFreeRunners;
++import mekanism.common.item.armor.ItemMekaSuitBoots;
++import mekanism.common.util.StorageUtils;
+ import net.minecraft.block.Block;
+@@ -24,2 +35,3 @@
+ import net.minecraft.init.Blocks;
++import net.minecraft.inventory.EntityEquipmentSlot;
+ import net.minecraft.item.EnumDyeColor;
+@@ -31 +42,0 @@
+-import org.objectweb.asm.Opcodes;
+@@ -50 +61 @@
+-    private float freeRunnersStep(float stepHeight) {
++    private float freeRunnersStep(float stepHeight, @Share("stepBoost") LocalFloatRef stepBoost) {
+@@ -53,3 +64,3 @@
+-        ItemStack freeRunners = Ikistep.freeRunners(player);
+-        if (freeRunners == null) return stepHeight;
+-        float base = Ikistep.baseStep(player, stepHeight);
++        float boost = nin$stepBoost(player, stepBoost);
++        if (boost <= 0 || player.isSneaking() && !MekanismTweaks.ikistepSneaking) return stepHeight;
++        float base = Ikistep.baseStep(player, stepHeight, boost);
+@@ -57,2 +68 @@
+-        return player.isSneaking() && !MekanismTweaks.ikistepSneaking ? stepHeight
+-                : Ikistep.step(player, freeRunners, base, Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown());
++        return Ikistep.step(player, player.getItemStackFromSlot(EntityEquipmentSlot.FEET), base, Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown());
+@@ -62 +73 @@
+-    private boolean stepInMidair(boolean onGround, @Share("midair") LocalBooleanRef midair) {
++    private boolean stepInMidair(boolean onGround, @Share("midair") LocalBooleanRef midair, @Share("stepBoost") LocalFloatRef stepBoost) {
+@@ -65,7 +76,5 @@
+-        ItemStack boots = Ikistep.freeRunners(player);
+-        float base = boots == null ? 0 : Ikistep.baseStep(player, player.stepHeight);
+-        double ground = boots == null ? Double.POSITIVE_INFINITY : Ikistep.distanceToGround(player);
+-        boolean explicit = player.world.isRemote && player.isUser() && Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown();
+-        midair.set(player.world.isRemote && player.isUser() && boots != null
+-                && (!player.isSneaking() || MekanismTweaks.ikistepSneaking)
+-                && (explicit || ground < base * MekanismTweaks.ikistepAutoHeight));
++        float boost = nin$stepBoost(player, stepBoost);
++        float base = boost < 0 ? 0 : Ikistep.baseStep(player, player.stepHeight, boost);
++        double ground = boost < 0 ? Double.POSITIVE_INFINITY : Ikistep.distanceToGround(player, base * MekanismTweaks.ikistepAutoHeight);
++        boolean explicit = player.world.isRemote && player.isUser() && Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown();
++        midair.set(player.world.isRemote && player.isUser() && boost > 0 && (!player.isSneaking() || MekanismTweaks.ikistepSneaking)
++                && (explicit || ground < base * MekanismTweaks.ikistepAutoHeight));
+@@ -77 +87,2 @@
+-    private boolean reportStep(boolean restoreMovement, @Local(ordinal = 0) AxisAlignedBB axisalignedbb, @Share("midair") LocalBooleanRef midair) {
++    private boolean reportStep(boolean restoreMovement, @Local(ordinal = 0) AxisAlignedBB axisalignedbb,
++                               @Share("midair") LocalBooleanRef midair, @Share("stepBoost") LocalFloatRef stepBoost) {
+@@ -80 +91,3 @@
+-        if (!player.world.isRemote || !player.isUser() || Ikistep.freeRunners(player) == null) return restoreMovement;
++        if (!player.world.isRemote || !player.isUser()) return restoreMovement;
++        float boost = nin$stepBoost(player, stepBoost);
++        if (boost <= 0 || player.isSneaking() && !MekanismTweaks.ikistepSneaking) return restoreMovement;
+@@ -89 +102 @@
+-        if (midair.get() || rise > Ikistep.baseStep(player, player.stepHeight) + 0.001F) {
++        if (midair.get() || rise > Ikistep.baseStep(player, player.stepHeight, boost) + 0.001F) {
+@@ -90,2 +103,11 @@
+         return restoreMovement;
++    }
++
++    @Unique
++    private float nin$stepBoost(EntityPlayer player, LocalFloatRef cached) {
++        if (cached.get() == 0) {
++            float boost = Ikistep.stepBoost(player.getItemStackFromSlot(EntityEquipmentSlot.FEET));
++            cached.set(boost > 0 ? boost : -1);
++        }
++        return cached.get();
+     }
+@@ -98,4 +120,9 @@
+-    /** Mekanism's setting and putting back of the step height is left out, as FreeRunnersIkistep adds to it instead. */
+-    @WrapWithCondition(method = "tickEnd", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/player/EntityPlayer;stepHeight:F", opcode = Opcodes.PUTFIELD, remap = true))
+-    private boolean keepStepHeight(EntityPlayer instance, float stepHeight) {
+-        return !MekanismTweaks.enableIkistep;
++    /** Ikistep applies step assist during Entity.move. */
++    @ModifyConstant(method = "getStepBoost", constant = @Constant(floatValue = 0.5F))
++    private static float keepFreeRunnersStepHeight(float boost) {
++        return MekanismTweaks.enableIkistep ? 0 : boost;
++    }
++
++    @ModifyExpressionValue(method = "getStepBoost", at = @At(value = "INVOKE", target = "Lmekanism/common/content/gear/mekasuit/ModuleHydraulicPropulsionUnit;getStepHeight()F"))
++    private static float keepMekaSuitStepHeight(float boost) {
++        return MekanismTweaks.enableIkistep ? 0 : boost;
+@@ -106,2 +133,2 @@
+-@Mixin(value = ClientTickHandler.class, remap = false)
+-class FreeRunnersIkistepClient {
++@Mixin(value = ItemFreeRunners.class, remap = false)
++abstract class IkistepFreeRunners implements Ikistep.Equipment {
+@@ -109,4 +136,46 @@
+-    /** As FreeRunnersIkistepCommon, for the client's player. */
+-    @WrapWithCondition(method = "tickStart", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;stepHeight:F", opcode = Opcodes.PUTFIELD, remap = true))
+-    private boolean keepStepHeight(EntityPlayerSP instance, float stepHeight) {
+-        return !MekanismTweaks.enableIkistep;
++    @Override
++    public float nin$stepBoost(ItemStack boots) {
++        ItemFreeRunners item = (ItemFreeRunners) (Object) this;
++        return item.getMode(boots).providesStepBoost() ? 0.5F : 0;
++    }
++
++    @Override
++    public double nin$fallEnergyPerDamage() {
++        return MekanismConfig.current().mekce.freeRunnerFallEnergyCost.val() * MekanismConfig.current().mekce.freeRunnerFallDamageRatio.val();
++    }
++
++    @Override
++    public double nin$energy(ItemStack boots) {
++        return ((IEnergizedItem) (Object) this).getEnergy(boots);
++    }
++
++    @Override
++    public void nin$energy(ItemStack boots, double energy) {
++        ((IEnergizedItem) (Object) this).setEnergy(boots, energy);
++    }
++
++}
++
++@Mixin(value = ItemMekaSuitBoots.class, remap = false)
++abstract class IkistepMekaSuitBoots implements Ikistep.Equipment {
++
++    @Override
++    public float nin$stepBoost(ItemStack boots) {
++        IModule<ModuleHydraulicPropulsionUnit> module = ModuleHelper.get().load(boots, MekanismModules.HYDRAULIC_PROPULSION_UNIT);
++        return module != null && module.isEnabled() ? module.getCustomInstance().getStepHeight() : 0;
++    }
++
++    @Override
++    public double nin$fallEnergyPerDamage() {
++        return MekanismConfig.current().meka.mekaSuitEnergyUsageFall.val() * MekanismConfig.current().meka.mekaSuitFallDamageRatio.val();
++    }
++
++    @Override
++    public double nin$energy(ItemStack boots) {
++        return StorageUtils.getEnergyContainer(boots, 0).getEnergy();
++    }
++
++    @Override
++    public void nin$energy(ItemStack boots, double energy) {
++        IEnergyContainer container = StorageUtils.getEnergyContainer(boots, 0);
++        container.extract(container.getEnergy() - energy, Action.EXECUTE, AutomationType.MANUAL);

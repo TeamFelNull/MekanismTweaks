@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/MufflerEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/MufflerEffect.java
+@@ -53 +53 @@
+-            int maximum = Upgrade.MUFFLING.getMax();
++            int maximum = Upgrade.MUFFLING.getMaxInstalled();

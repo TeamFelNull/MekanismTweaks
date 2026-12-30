@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerParticles.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerParticles.java
+@@ -13 +13 @@
+-    public static final int MAX_LIMIT = 16384;
++    public static final int MAX_LIMIT = 4096;

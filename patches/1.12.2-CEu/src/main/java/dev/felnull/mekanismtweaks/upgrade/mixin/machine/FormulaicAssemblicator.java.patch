@@ -1,0 +1,62 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FormulaicAssemblicator.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FormulaicAssemblicator.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -5 +6 @@
+-import dev.felnull.mekanismtweaks.upgrade.IProgressData;
++import dev.felnull.mekanismtweaks.upgrade.IExcessOperations;
+@@ -7 +8,5 @@
+-import mekanism.common.tile.TileEntityFormulaicAssemblicator;
++import mekanism.api.Action;
++import mekanism.common.tile.machine.TileEntityFormulaicAssemblicator;
++import mekanism.common.util.MekanismUtils;
++import net.minecraft.item.ItemStack;
++import net.minecraft.util.NonNullList;
+@@ -17 +22 @@
+-public abstract class FormulaicAssemblicator implements IProgressData {
++public abstract class FormulaicAssemblicator implements IExcessOperations.Operator {
+@@ -19 +24 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow protected abstract void onUpdateServer();
+@@ -21 +26 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;doSingleCraft()Z"))
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;doSingleCraft()Z"))
+@@ -27 +32 @@
+-    @Inject(method = "onUpdate", at = @At(value = "TAIL"))
++    @Inject(method = "onUpdateServer", at = @At(value = "TAIL"))
+@@ -29 +34 @@
+-        Temp.injectProgress(this, this::onUpdate);
++        IExcessOperations.Laps.operate(this);
+@@ -32 +37,26 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
++    /** Keeps the excess progress through a lack of items, which the laps bring. */
++    @WrapWithCondition(method = "onUpdateServer", at = {
++            @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 2),
++            @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 3)
++    })
++    private boolean keepExcessProgress(TileEntityFormulaicAssemblicator instance, int value) {
++        return ticksRequired >= 0;
++    }
++
++    @Override
++    public void nin$operate() {
++        onUpdateServer();
++    }
++
++    @Override
++    public boolean nin$outputFull() {
++        TileEntityFormulaicAssemblicator machine = (TileEntityFormulaicAssemblicator) (Object) this;
++        return machine.autoMode && machine.isRecipe && !machine.lastOutputStack.isEmpty() && MekanismUtils.canFunction(machine)
++                && (!tryMoveToOutput(machine.lastOutputStack, Action.SIMULATE) || lastRemainingItems.stream().anyMatch(item -> !item.isEmpty() && !tryMoveToOutput(item, Action.SIMULATE)));
++    }
++
++    @Shadow private NonNullList<ItemStack> lastRemainingItems;
++
++    @Shadow private boolean tryMoveToOutput(ItemStack stack, Action action) { throw new AssertionError(); }
++
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
+@@ -37 +67 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFormulaicAssemblicator;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFormulaicAssemblicator;energyPerTick:D", opcode = Opcodes.GETFIELD))

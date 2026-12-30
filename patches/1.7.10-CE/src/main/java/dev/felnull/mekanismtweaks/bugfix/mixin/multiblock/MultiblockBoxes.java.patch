@@ -1,0 +1,43 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/MultiblockBoxes.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/MultiblockBoxes.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+@@ -36 +36,0 @@
+-import java.util.ArrayDeque;
+@@ -39 +38,0 @@
+-import java.util.Deque;
+@@ -71 +70 @@
+-        return nin$isUnlimited() || BoxSearch.inherits(((Object) this).getClass(), UpdateProtocol.class, "doUpdate", "loopThrough");
++        return nin$isUnlimited() || BoxSearch.inherits(((Object) this).getClass(), UpdateProtocol.class, "doUpdate", "scanThrough");
+@@ -153 +152 @@
+-    @WrapWithCondition(method = "doUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/multiblock/UpdateProtocol;loopThrough(Lnet/minecraft/tileentity/TileEntity;)V"))
++    @WrapWithCondition(method = "doUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/multiblock/UpdateProtocol;scanThrough(Lnet/minecraft/tileentity/TileEntity;)V"))
+@@ -293,2 +292,2 @@
+-/** Counts without going a call deeper at each block. */
+-@Mixin(value = UpdateProtocol.NodeCounter.class, remap = false)
++/** Mekanism CE counts up to 5000. */
++@Mixin(value = UpdateProtocol.NodeChecker.class, remap = false)
+@@ -297,18 +296,3 @@
+-    @Shadow public Set<Coord4D> iterated;
+-    @Shadow public UpdateProtocol.NodeChecker checker;
+-
+-    @WrapMethod(method = "loop")
+-    private void loopInPlace(Coord4D pos, Operation<Void> original) {
+-        Deque<Coord4D> queue = new ArrayDeque<>();
+-        iterated.add(pos);
+-        queue.add(pos);
+-        while (!queue.isEmpty() && checker.shouldContinue(iterated.size())) {
+-            Coord4D next = queue.poll();
+-            for (ForgeDirection side : ForgeDirection.VALID_DIRECTIONS) {
+-                Coord4D coord = next.getFromSide(side);
+-                if (!iterated.contains(coord) && checker.isValid(coord)) {
+-                    iterated.add(coord);
+-                    queue.add(coord);
+-                }
+-            }
+-        }
++    @ModifyReturnValue(method = "shouldContinue", at = @At("RETURN"))
++    private boolean countAll(boolean isFew) {
++        return true;

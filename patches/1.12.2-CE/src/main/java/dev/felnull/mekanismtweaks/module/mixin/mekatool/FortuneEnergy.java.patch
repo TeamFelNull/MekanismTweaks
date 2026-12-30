@@ -1,0 +1,29 @@
+--- /dev/null
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/mixin/mekatool/FortuneEnergy.java
+@@ -0,0 +1,26 @@
++package dev.felnull.mekanismtweaks.module.mixin.mekatool;
++
++import dev.felnull.mekanismtweaks.module.EnchantingUnits;
++import dev.felnull.mekanismtweaks.RequiresMod;
++import net.minecraft.block.Block;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.init.Enchantments;
++import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyVariable;
++import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
++
++/** Fortune takes its energy for each block, however it is mined. */
++@RequiresMod("mekanismmekasuit")
++@Mixin(Block.class)
++abstract class FortuneEnergy {
++
++    @Shadow(remap = false) protected ThreadLocal<EntityPlayer> harvesters;
++
++    @ModifyVariable(method = "dropBlockAsItemWithChance", at = @At("HEAD"), argsOnly = true)
++    private int payForFortune(int fortune) {
++        EntityPlayer harvester = harvesters.get();
++        return EnchantingUnits.payForFortune(harvester, harvester == null ? null : harvester.getHeldItemMainhand(), Enchantments.FORTUNE, fortune);
++    }
++
++}

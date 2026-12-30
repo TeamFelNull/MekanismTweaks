@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestContainer.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestContainer.java
+@@ -38 +38 @@
+-    @ModifyConstant(method = "addSlots", constant = @Constant(intValue = 6))
++    @ModifyConstant(method = "<init>", constant = @Constant(intValue = 6))
+@@ -43 +43 @@
+-    @WrapOperation(method = "addSlots", at = @At(value = "NEW", target = "(Lnet/minecraft/inventory/IInventory;III)Lmekanism/common/inventory/slot/SlotPersonalChest;"))
++    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "(Lnet/minecraft/inventory/IInventory;III)Lmekanism/common/inventory/slot/SlotPersonalChest;", ordinal = 0))
+@@ -54,5 +53,0 @@
+-    @ModifyConstant(method = "slotClick", constant = @Constant(intValue = 81), remap = true)
+-    private int holdingHotbarStart(int start) {
+-        return start + 54 * (nin$getPages() - 1);
+-    }
+-

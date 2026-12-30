@@ -1,0 +1,32 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/ChunkBlockUpdates.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/ChunkBlockUpdates.java
+@@ -3,2 +3,4 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import dev.felnull.mekanismtweaks.misc.MiningBlockUpdates.PlayerUpdates;
++import net.minecraft.server.management.PlayerChunkMap;
+ import net.minecraft.server.management.PlayerChunkMapEntry;
+@@ -6,2 +8,3 @@
+ import org.objectweb.asm.Opcodes;
++import org.spongepowered.asm.mixin.Final;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -15 +18 @@
+-public class ChunkBlockUpdates {
++public class ChunkBlockUpdates implements PlayerUpdates {
+@@ -17,2 +20,5 @@
+     @Shadow private int changes;
++    @Shadow private int changedSectionFilter;
++    @Shadow private boolean sentToPlayers;
++    @Shadow @Final private PlayerChunkMap playerChunkMap;
+ 
+@@ -19,2 +25,11 @@
+     @Unique private boolean nin$sectionPacket;
++
++    @Override
++    public void nin$markSections(int sections) {
++        if (!sentToPlayers) return;
++        if (changes == 0) playerChunkMap.entryChanged((PlayerChunkMapEntry) (Object) this);
++        changedSectionFilter |= sections;
++        changes = Math.max(changes, Math.max(2, ForgeModContainer.clumpingThreshold));
++        nin$sectionPacket = true;
++    }
+ 

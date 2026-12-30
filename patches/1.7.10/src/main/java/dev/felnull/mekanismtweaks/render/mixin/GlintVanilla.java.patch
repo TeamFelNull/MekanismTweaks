@@ -1,0 +1,77 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintVanilla.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintVanilla.java
+@@ -9,2 +9,3 @@
+-import net.minecraft.client.renderer.RenderItem;
+-import net.minecraft.client.renderer.block.model.IBakedModel;
++import net.minecraft.client.renderer.Tessellator;
++import net.minecraft.client.renderer.entity.RenderItem;
++import net.minecraft.client.renderer.texture.TextureManager;
+@@ -11,2 +12,3 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.util.IIcon;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -14 +15,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -19,4 +20,5 @@
+-    @WrapOperation(method = "renderEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;scale(FFF)V"))
+-    private void glintScale(float x, float y, float z, Operation<Void> original) {
+-        float multiplier = MekanismTweaks.glintVanillaItemScale;
+-        original.call(x * multiplier, y * multiplier, z * multiplier);
++    @WrapOperation(method = "renderDroppedItem(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/util/IIcon;IFFFFI)V", at = {@At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemIn2D(Lnet/minecraft/client/renderer/Tessellator;FFFFIIF)V", ordinal = 1, remap = true), @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/ItemRenderer;renderItemIn2D(Lnet/minecraft/client/renderer/Tessellator;FFFFIIF)V", ordinal = 2, remap = true)}, remap = false) // The glint's passes; the first draws the item.
++    private void renderOwnGlint(Tessellator p_78439_0_, float p_78439_1_, float p_78439_2_, float p_78439_3_, float p_78439_4_, int p_78439_5_, int p_78439_6_, float p_78439_7_, Operation<Void> original, @Local(argsOnly = true) IIcon p_77020_2_, @Local(argsOnly = true, ordinal = 1) float p_77020_5_, @Local(argsOnly = true, ordinal = 2) float p_77020_6_, @Local(argsOnly = true, ordinal = 3) float p_77020_7_) {
++        original.call(p_78439_0_, p_78439_1_, p_78439_2_, p_78439_3_, p_78439_4_, p_78439_5_, p_78439_6_, p_78439_7_);
++        int tint = (int) (p_77020_5_ * 255) << 16 | (int) (p_77020_6_ * 255) << 8 | (int) (p_77020_7_ * 255); // The color the item is drawn in.
++        GlintEffect.renderVanillaItem(p_77020_2_, tint, () -> original.call(p_78439_0_, p_78439_1_, p_78439_2_, p_78439_3_, p_78439_4_, p_78439_5_, p_78439_6_, p_78439_7_));
+@@ -25 +27,23 @@
+-    @ModifyExpressionValue(method = "renderEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getSystemTime()J"))
++    @WrapOperation(method = "renderItemIntoGUI(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/item/ItemStack;IIZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/RenderItem;renderEffect(Lnet/minecraft/client/renderer/texture/TextureManager;II)V", ordinal = 0), remap = false) // Items drawn in passes.
++    private void renderOwnGlintInGui(RenderItem instance, TextureManager manager, int x, int y, Operation<Void> original, @Local IIcon iicon) {
++        GlintEffect.renderVanillaGuiIcon(iicon, x, y, instance.zLevel);
++        original.call(instance, manager, x, y);
++    }
++
++    @WrapOperation(method = "renderItemIntoGUI(Lnet/minecraft/client/gui/FontRenderer;Lnet/minecraft/client/renderer/texture/TextureManager;Lnet/minecraft/item/ItemStack;IIZ)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/RenderItem;renderEffect(Lnet/minecraft/client/renderer/texture/TextureManager;II)V", ordinal = 1), remap = false) // Items drawn at once, whose icon is kept as an Object.
++    private void renderOwnGlintInGuiAtOnce(RenderItem instance, TextureManager manager, int x, int y, Operation<Void> original, @Local(argsOnly = true) ItemStack p_77015_3_) {
++        GlintEffect.renderVanillaGuiIcon(p_77015_3_.getIconIndex(), x, y, instance.zLevel);
++        original.call(instance, manager, x, y);
++    }
++
++    @ModifyExpressionValue(method = "renderDroppedItem(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/util/IIcon;IFFFFI)V", at = @At(value = "CONSTANT", args = "floatValue=0.125F"), remap = false) // Forge's, with the pass.
++    private float glintScale(float scale) {
++        return scale * MekanismTweaks.glintVanillaItemScale;
++    }
++
++    @ModifyExpressionValue(method = "renderGlint", at = @At(value = "CONSTANT", args = "floatValue=0.00390625F"))
++    private float glintScaleInGui(float scale) {
++        return scale * MekanismTweaks.glintVanillaItemScale;
++    }
++
++    @ModifyExpressionValue(method = "renderDroppedItem(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/util/IIcon;IFFFFI)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getSystemTime()J", remap = true), remap = false)
+@@ -30,3 +54,3 @@
+-    @ModifyArg(method = "renderEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GlStateManager;translate(FFF)V"), index = 0)
+-    private float glintWrap(float x) {
+-        return MekanismTweaks.glintVanillaItemScale > 0 ? x / MekanismTweaks.glintVanillaItemScale : 0; // Still a whole texture when the flow wraps.
++    @ModifyExpressionValue(method = "renderGlint", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;getSystemTime()J"))
++    private long glintSpeedInGui(long original) {
++        return (long) (original * (double) MekanismTweaks.glintVanillaItemSpeed * MekanismTweaks.glintVanillaItemScale);
+@@ -35,8 +59,3 @@
+-    @WrapOperation(method = "renderEffect", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderItem;renderModel(Lnet/minecraft/client/renderer/block/model/IBakedModel;I)V"))
+-    private void renderOwnGlint(RenderItem instance, IBakedModel model, int color, Operation<Void> original) {
+-        if (GlintEffect.mekanismItem != null) { // A Mekanism 3D item (Glint), whose built-in model has no faces.
+-            GlintEffect.renderMekanismItemPass(color);
+-            return;
+-        }
+-        original.call(instance, model, color);
+-        GlintEffect.renderVanillaItem(model);
++    @ModifyExpressionValue(method = "renderDroppedItem(Lnet/minecraft/entity/item/EntityItem;Lnet/minecraft/util/IIcon;IFFFFI)V", at = @At(value = "CONSTANT", args = "floatValue=8.0F"), remap = false)
++    private float glintWrap(float texture) {
++        return MekanismTweaks.glintVanillaItemScale > 0 ? texture / MekanismTweaks.glintVanillaItemScale : 0; // Still a whole texture when the flow wraps.
+@@ -45,5 +64,3 @@
+-    @WrapOperation(method = "renderItem(Lnet/minecraft/item/ItemStack;Lnet/minecraft/client/renderer/block/model/IBakedModel;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/RenderItem;renderEffect(Lnet/minecraft/client/renderer/block/model/IBakedModel;)V"))
+-    private void keepGlintItem(RenderItem instance, IBakedModel model, Operation<Void> original, @Local(argsOnly = true) ItemStack stack) {
+-        GlintEffect.vanillaItem = stack;
+-        original.call(instance, model);
+-        GlintEffect.vanillaItem = null;
++    @ModifyExpressionValue(method = "renderGlint", at = @At(value = "CONSTANT", args = "floatValue=256.0F"))
++    private float glintWrapInGui(float texture) {
++        return MekanismTweaks.glintVanillaItemScale > 0 ? texture / MekanismTweaks.glintVanillaItemScale : 0;

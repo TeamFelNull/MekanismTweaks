@@ -1,0 +1,55 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
+@@ -6 +6 @@
+-import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -8 +8 @@
+-import mekanism.common.content.matrix.SynchronizedMatrixData;
++import mekanism.common.content.matrix.MatrixUpdateProtocol;
+@@ -10,2 +10,3 @@
+ import mekanism.common.tile.TileEntityInductionProvider;
++import net.minecraft.tileentity.TileEntity;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -16 +17 @@
+-class InductionCellTile implements Holding.Tile {
++abstract class InductionCellTile extends TileEntity implements Holding.Tile {
+@@ -29,2 +30,7 @@
+ 
++    @Override
++    public boolean nin$allowsHolding() {
++        return MekanismTweaks.allowHoldingInductionMatrix;
++    }
++
+     @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
+@@ -32 +38 @@
+-        return EnchantmentEffect.holdingCapacity(original, nin$holding);
++        return original * Holding.factor(this);
+@@ -49,6 +55,11 @@
+         nin$holding = level;
+     }
+ 
++    @Override
++    public boolean nin$allowsHolding() {
++        return MekanismTweaks.allowHoldingInductionMatrix;
++    }
++
+ }
+ 
+ /** The matrix adds up its cells' capacities and its providers' outputs from their tiers. */
+@@ -55 +66 @@
+-@Mixin(value = SynchronizedMatrixData.class, remap = false)
++@Mixin(value = MatrixUpdateProtocol.class, remap = false)
+@@ -58,3 +69,3 @@
+-    @ModifyExpressionValue(method = "addCell", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/InductionCellTier;getMaxEnergy()D"))
+-    private double holdingCapacity(double original, @Local(argsOnly = true) TileEntityInductionCell cell) {
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) cell).nin$getHoldingLevel());
++    @ModifyExpressionValue(method = "canForm", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D"))
++    private double holdingCapacity(double maxEnergy, @Local TileEntity tile) {
++        return maxEnergy * Holding.factor(tile);
+@@ -63,3 +74,3 @@
+-    @ModifyExpressionValue(method = "addProvider", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/InductionProviderTier;getOutput()D"))
+-    private double holdingOutput(double original, @Local(argsOnly = true) TileEntityInductionProvider provider) {
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) provider).nin$getHoldingLevel());
++    @ModifyExpressionValue(method = "canForm", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionProviderTier;output:D"))
++    private double holdingOutput(double output, @Local TileEntity tile) {
++        return output * Holding.factor(tile);

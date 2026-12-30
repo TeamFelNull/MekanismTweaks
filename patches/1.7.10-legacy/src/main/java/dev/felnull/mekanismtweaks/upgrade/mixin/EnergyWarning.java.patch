@@ -1,0 +1,6 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/EnergyWarning.java
+@@ -58,3 +57,0 @@
+-        else if (tile instanceof TileEntityElectricPump) required = ((TileEntityElectricPump) tile).energyPerTick;
+-        else if (tile instanceof TileEntityFluidicPlenisher) required = ((TileEntityFluidicPlenisher) tile).energyPerTick;
+-        else if (tile instanceof TileEntityFormulaicAssemblicator) required = ((TileEntityFormulaicAssemblicator) tile).energyPerTick;

@@ -1,0 +1,10 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/InductionMatrixSlots.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/InductionMatrixSlots.java
+@@ -1,2 +1,4 @@
+ package dev.felnull.mekanismtweaks.misc;
++
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+ 
+@@ -22 +24 @@
+-        for (int passes = 1; passes < MOST_PASSES && moved > 0 && total + moved <= budget; passes++) {
++        for (int passes = 1; MekanismTweaks.unlimitInductionMatrix && passes < MOST_PASSES && moved > 0 && total + moved <= budget; passes++) {

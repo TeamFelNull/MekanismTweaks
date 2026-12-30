@@ -1,0 +1,17 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UseUnconvertedSecondaryFuel.java
+@@ -10,4 +9,0 @@
+-import mekanism.common.base.IFactory.RecipeType;
+-import mekanism.common.recipe.RecipeHandler;
+-import mekanism.common.recipe.inputs.InfusionInput;
+-import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
+@@ -22,9 +17,0 @@
+-
+-    public static ItemStack use(ItemStack stack, RecipeType type, InfuseStorage storage, ItemStack input) {
+-        if (!MekanismTweaks.useUnconvertedSecondaryFuel || type != RecipeType.INFUSING || input == null || stack == null) return stack;
+-        InfuseObject fuel = storage.type == null ? InfuseRegistry.getObject(stack) : null;
+-        if (storage.type == null && fuel == null) return stack;
+-        InfusionInput key = fuel == null ? new InfusionInput(storage, input) : new InfusionInput(fuel.type, fuel.stored, input);
+-        MetallurgicInfuserRecipe recipe = RecipeHandler.getMetallurgicInfuserRecipe(key);
+-        return recipe == null ? stack : use(stack, storage, recipe.getInput().infuse, recipe.getInput().infuse.amount);
+-    }

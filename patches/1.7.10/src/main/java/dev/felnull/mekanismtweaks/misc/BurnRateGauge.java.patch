@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BurnRateGauge.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BurnRateGauge.java
+@@ -4 +4 @@
+-import mekanism.client.gui.element.gauge.GuiFluidGauge;
++import mekanism.client.gui.element.GuiFluidGauge;

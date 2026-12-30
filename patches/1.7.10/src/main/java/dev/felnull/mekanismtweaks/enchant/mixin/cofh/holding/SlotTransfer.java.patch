@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotTransfer.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotTransfer.java
+@@ -8,2 +8,3 @@
+ import mekanism.api.gas.GasStack;
++import mekanism.api.gas.GasTransmission;
+ import mekanism.api.gas.IGasItem;
+@@ -10 +10,0 @@
+-import mekanism.common.util.GasUtils;
+@@ -33 +33 @@
+-@Mixin(value = GasUtils.class, remap = false)
++@Mixin(value = GasTransmission.class, remap = false)

@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/AdditiveEnchant.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/AdditiveEnchant.java
+@@ -6 +5,0 @@
+-import net.minecraft.enchantment.Enchantment;
+@@ -21 +20 @@
+-    private static int addModules(int level, Enchantment enchID, ItemStack stack) {
++    private static int addModules(int level, int enchID, ItemStack stack) {
+@@ -27 +26 @@
+-    private static void keepModules(Map<Enchantment, Integer> enchMap, ItemStack stack, CallbackInfo ci) {
++    private static void keepModules(Map<Integer, Integer> enchMap, ItemStack stack, CallbackInfo ci) {
+@@ -42 +41 @@
+-    @Inject(method = {"<init>(Lnet/minecraft/nbt/NBTTagCompound;)V", "setTagCompound"}, at = @At("TAIL"))
++    @Inject(method = {"readFromNBT", "setTagCompound"}, at = @At("TAIL"))

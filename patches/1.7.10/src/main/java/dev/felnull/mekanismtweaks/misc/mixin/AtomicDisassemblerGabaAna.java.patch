@@ -1,0 +1,199 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGabaAna.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGabaAna.java
+@@ -2,2 +2,4 @@
+ 
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -7,2 +9,3 @@
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerDrops;
++import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerMode;
+ import dev.felnull.mekanismtweaks.misc.BlockInfo;
+@@ -13 +16 @@
+-import dev.felnull.mekanismtweaks.misc.MiningSections;
++import dev.felnull.mekanismtweaks.misc.GabaAna.Search.OreNames;
+@@ -15 +17,0 @@
+-import mekanism.common.config.MekanismConfig;
+@@ -18,2 +19,0 @@
+-import mekanism.common.item.ItemAtomicDisassembler.Mode;
+-import mekanism.common.util.ItemDataUtils;
+@@ -21 +20,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -23,2 +22,3 @@
+ import net.minecraft.init.Blocks;
++import net.minecraft.item.Item;
+ import net.minecraft.item.ItemStack;
+@@ -25,2 +25,3 @@
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.util.math.RayTraceResult;
++import net.minecraft.util.StatCollector;
++import net.minecraft.util.MovingObjectPosition;
++import net.minecraft.util.Vec3;
+@@ -28,2 +28,0 @@
+-import net.minecraft.world.chunk.Chunk;
+-import org.spongepowered.asm.mixin.Final;
+@@ -33,3 +32,5 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
+ 
++import java.util.Collections;
+ import java.util.HashSet;
+@@ -36,2 +37,3 @@
+ import java.util.LinkedHashSet;
++import java.util.List;
+ import java.util.Set;
+@@ -38 +40 @@
+-import java.util.function.BiPredicate;
++import java.util.function.Predicate;
+@@ -43 +44,0 @@
+-    @Unique private GabaAna nin$settings; // The miner's.
+@@ -46,7 +47,3 @@
+-    @Shadow @Final private EntityPlayer player;
+-    @Shadow @Final public World world;
+-    @Shadow @Final public ItemStack stack;
+-    @Shadow @Final public Coord4D location;
+-    @Shadow @Final public Set<Coord4D> found;
+-    @Shadow @Final private RayTraceResult rayTraceResult;
+-    @Shadow @Final private int maxCount;
++    @Shadow public World world;
++    @Shadow public ItemStack stack;
++    @Shadow public Set<Coord4D> found;
+@@ -60,4 +57 @@
+-    /**
+-     * Follows veins through nearby blocks by Ore Dictionary matches. Extended mode also compares the blocks and keeps different harvests apart.
+-     * Sneaking or with GabaAnaDisassembler disabled, follows the same block only.
+-     */
++    /** Follows nearby ores, logs and resource blocks by Ore Dictionary matches. Sneaking or with GabaAnaDisassembler disabled, follows the same block only. */
+@@ -70,5 +64,16 @@
+-        nin$settings = GabaAna.searching();
+-        boolean extended = Mode.getFromInt(ItemDataUtils.getInt(player.getHeldItemMainhand(), "mode")) == Mode.EXTENDED_VEIN;
+-        nin$blocks = new BlockInfo(world, player, player.getHeldItemMainhand(), rayTraceResult, nin$settings, extended);
+-        if (GabaAna.sneaking() || !nin$settings.disassembler) {
+-            nin$findSameBlock(start, extended);
++        GabaAna settings = GabaAna.searching();
++        EntityPlayer player = GabaAna.searchingPlayer();
++        boolean extended = AtomicDisassemblerMode.extended(player.getHeldItem());
++        int reach = Math.max(1, MekanismTweaks.atomicDisassemblerMiningRange);
++        int startX = start.xCoord, startY = start.yCoord, startZ = start.zCoord;
++        Block startBlock = start.getBlock(world);
++        Vec3 eye = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
++        Vec3 look = player.getLook(1.0F);
++        double distance = Math.sqrt(player.getDistanceSq(startX + 0.5, startY + 0.5, startZ + 0.5)) + 2;
++        MovingObjectPosition ray = startBlock.collisionRayTrace(world, startX, startY, startZ, eye,
++                eye.addVector(look.xCoord * distance, look.yCoord * distance, look.zCoord * distance));
++        MovingObjectPosition hit = ray != null ? ray
++                : new MovingObjectPosition(startX, startY, startZ, 1, Vec3.createVectorHelper(startX, startY, startZ));
++        nin$blocks = new BlockInfo(world, player, player.getHeldItem(), hit, settings, extended);
++        if (GabaAna.sneaking() || !settings.disassembler) {
++            nin$findSameBlock(start, settings, extended, reach);
+@@ -77,10 +82,5 @@
+-        int reach = Math.max(1, MekanismConfig.current().general.disassemblerMiningRange.val());
+-        Search<Placed> search = new Search<>(location, found, maxCount, nin$settings, extended, reach, world);
+-        BlockPos startPos = start.getPos();
+-        IBlockState startState = world.getBlockState(startPos);
+-        Placed first = new Placed(startPos, startState, stack, nin$blocks.hardness(startState, startPos));
+-        BiPredicate<Candidate<?>, IBlockState> rejected = (from, state) -> state.getBlock() == Blocks.AIR
+-                || Search.rejectsCachedState(from, nin$blocks.knownState(state));
+-        search.follow(new Candidate<>(start, search.ores(stack), first, startState, null), this::nin$inspect,
+-                nin$blocks::links, nin$blocks::kind,
+-                (from, chunk, layer, remember) -> MiningSections.rejectsPalette(world, chunk, layer, from, rejected, remember));
++        Search<Placed> search = new Search<>(start, found, MekanismTweaks.atomicDisassemblerMiningCount - 1, settings, extended, reach, world);
++        int startMetadata = start.getMetadata(world);
++        Placed first = new Placed(start, startBlock, startMetadata, stack, nin$blocks.hardness(startBlock, startMetadata, startX, startY, startZ));
++        search.follow(new Candidate<>(start, search.ores(stack), first, nin$blockState(startBlock, startMetadata), null), (active, pos) -> nin$inspect(active, pos, extended),
++                nin$blocks::links, nin$blocks::kind);
+@@ -91,20 +91,16 @@
+-    private void nin$findSameBlock(Coord4D start, boolean extended) {
+-        BlockPos startPos = start.getPos();
+-        IBlockState startState = world.getBlockState(startPos);
+-        Block block = startState.getBlock();
+-        boolean hasTileEntity = nin$blocks.state(startState).hasTileEntity;
+-        ItemStack harvest = nin$blocks.harvest(startState, startPos);
+-        int reach = Math.max(1, MekanismConfig.current().general.disassemblerMiningRange.val());
+-        GabaAna.followSameBlock(start, found, maxCount, nin$settings, extended, reach, world, stack, (chunk, position) -> {
+-            int x = position.x, y = position.y, z = position.z;
+-            BlockPos pos = new BlockPos(x, y, z);
+-            IBlockState state;
+-            if (chunk != null) state = chunk.getBlockState(x, y, z);
+-            else {
+-                if (!world.isBlockLoaded(pos)) return false;
+-                state = world.getBlockState(pos);
+-            }
+-            return state.getBlock() == block && (state == startState || nin$blocks.state(state).hasTileEntity == hasTileEntity)
+-                    && BlockInfo.sameVariant(stack, nin$blocks.pick(state, pos))
+-                    && BlockInfo.sameDrop(harvest, nin$blocks.harvest(state, pos)) && nin$blocks.hardness(state, pos) >= 0;
+-        }, (from, chunk, layer, remember) -> MiningSections.rejectsPalette(world, chunk, layer, block, (origin, state) -> state.getBlock() != origin, remember));
++    private void nin$findSameBlock(Coord4D start, GabaAna settings, boolean extended, int reach) {
++        Block block = start.getBlock(world);
++        int startX = start.xCoord, startY = start.yCoord, startZ = start.zCoord;
++        int startMetadata = start.getMetadata(world);
++        boolean hasTileEntity = nin$blocks.state(block, startMetadata).hasTileEntity;
++        ItemStack pick = nin$blocks.pick(block, startMetadata, startX, startY, startZ);
++        ItemStack harvest = nin$blocks.harvest(block, startMetadata, startX, startY, startZ);
++        GabaAna.followSameBlock(start, found, MekanismTweaks.atomicDisassemblerMiningCount - 1, settings, extended, reach, world, pick, (chunk, position) -> {
++            int x = position.xCoord, y = position.yCoord, z = position.zCoord;
++            if (chunk == null && !world.blockExists(x, y, z)) return false;
++            Block candidate = chunk != null ? chunk.getBlock(x & 15, y, z & 15) : world.getBlock(x, y, z);
++            int metadata = chunk != null ? chunk.getBlockMetadata(x & 15, y, z & 15) : world.getBlockMetadata(x, y, z);
++            return candidate == block && (metadata == startMetadata || nin$blocks.state(block, metadata).hasTileEntity == hasTileEntity)
++                    && BlockInfo.sameVariant(pick, nin$blocks.pick(block, metadata, x, y, z))
++                    && BlockInfo.sameDrop(harvest, nin$blocks.harvest(block, metadata, x, y, z)) && nin$blocks.hardness(block, metadata, x, y, z) >= 0;
++        }, null);
+@@ -114,10 +110,23 @@
+-    private Candidate<Placed> nin$inspect(Search<Placed> search, Coord4D coord) {
+-        Chunk chunk = search.inspectionChunk();
+-        IBlockState state;
+-        if (chunk != null) state = chunk.getBlockState(coord.x, coord.y, coord.z);
+-        else {
+-            BlockPos pos = coord.getPos();
+-            if (!world.isBlockLoaded(pos)) return Candidate.skip();
+-            state = world.getBlockState(pos);
+-        }
+-        return state.getBlock() == Blocks.AIR ? Candidate.skip() : nin$blocks.inspect(search, coord, state);
++    private Candidate<Placed> nin$inspect(Search<Placed> search, Coord4D coord, boolean extended) {
++        if (!coord.exists(world)) return Candidate.skip();
++        Block block = coord.getBlock(world);
++        if (block == Blocks.air) return Candidate.skip();
++        int x = coord.xCoord, y = coord.yCoord, z = coord.zCoord;
++        int metadata = coord.getMetadata(world);
++        float hardness = nin$blocks.hardness(block, metadata, x, y, z);
++        if (hardness < 0) return Candidate.skip();
++        Item item = Item.getItemFromBlock(block == Blocks.lit_redstone_ore ? Blocks.redstone_ore : block); // As Mekanism takes it.
++        OreNames ores = item == null ? OreNames.EMPTY : search.ores(item, metadata);
++        if (!extended && ores.isEmpty()) return Candidate.skip();
++        Placed placed = new Placed(coord.clone(), block, metadata, nin$blocks.pick(block, metadata, x, y, z), hardness);
++        Predicate<Coord4D> current = search.minesDuringSearch() ? position -> {
++            if (!position.exists(world) || position.getBlock(world) != block || position.getMetadata(world) != metadata) return false;
++            nin$blocks.keep(placed);
++            return true;
++        } : null;
++        return new Candidate<>(null, ores, placed, nin$blockState(block, metadata), current);
++    }
++
++    @Unique
++    private static int nin$blockState(Block block, int metadata) {
++        return Block.getIdFromBlock(block) << 4 | metadata;
+@@ -129,2 +138,23 @@
+ abstract class AtomicDisassemblerGabaAnaStart {
++
++    @ModifyExpressionValue(method = {"onBlockStartBreak", "getEfficiency"}, at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getMode(Lnet/minecraft/item/ItemStack;)I"))
++    private int useVeinEfficiencyAndEntry(int mode) {
++        return mode == AtomicDisassemblerMode.EXTENDED_VEIN ? 3 : mode;
++    }
++
++    @ModifyReturnValue(method = "getModeName", at = @At("RETURN"))
++    private String extendedVeinName(String name, @Local(argsOnly = true) ItemStack stack) {
++        return AtomicDisassemblerMode.extended(stack) ? StatCollector.translateToLocal("mekanismtweaks.disassembler.extendedVein") : name;
++    }
++
++    @ModifyArg(method = "toggleMode", at = @At(value = "INVOKE", target = "Lnet/minecraft/nbt/NBTTagCompound;setInteger(Ljava/lang/String;I)V", remap = true), index = 1)
++    private int includeExtendedVein(int mode, @Local(argsOnly = true) ItemStack stack) {
++        if (!MekanismTweaks.enableGabaAna) return mode;
++        return AtomicDisassemblerMode.extended(stack) ? 4 : mode == 4 ? AtomicDisassemblerMode.EXTENDED_VEIN : mode;
++    }
++
++    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getOreDictName(Lnet/minecraft/item/ItemStack;)Ljava/util/List;"))
++    private List<String> allowExtendedOrigin(List<String> names, @Local(argsOnly = true) ItemStack tool) {
++        return MekanismTweaks.enableGabaAna && AtomicDisassemblerMode.extended(tool) ? Collections.singletonList("ore") : names;
++    }
+ 

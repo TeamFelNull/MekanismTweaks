@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchantment.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchantment.java
+@@ -6,2 +6,3 @@
+ import net.minecraft.item.ItemStack;
++import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -8 +8,0 @@
+-import org.spongepowered.asm.mixin.injection.At;

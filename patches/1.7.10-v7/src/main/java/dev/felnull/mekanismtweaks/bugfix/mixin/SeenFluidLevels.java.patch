@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SeenFluidLevels.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/SeenFluidLevels.java
+@@ -16,2 +15,0 @@
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -35,5 +32,0 @@
+-    @Inject(method = "resetDisplayInts", at = @At("HEAD"))
+-    private static void clearBoxes(CallbackInfo ci) {
+-        FluidBox.clear();
+-    }
+-

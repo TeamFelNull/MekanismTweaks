@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/VeinProfile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/VeinProfile.java
+@@ -160,2 +160,4 @@
+                 mean(Part.DROPS), mean(Part.EXPERIENCE), mean(Part.EFFECTS));
++        if (actionSamples > 0) LOG.info("Vein #{} drop stages mean-us items={} event={} entity={} spawn={} gather={}",
++                id, mean(Part.DROP_ITEMS), mean(Part.DROP_EVENT), mean(Part.DROP_ENTITY), mean(Part.DROP_SPAWN), mean(Part.DROP_GATHER));
+     }

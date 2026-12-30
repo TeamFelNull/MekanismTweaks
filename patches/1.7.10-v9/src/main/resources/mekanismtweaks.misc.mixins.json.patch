@@ -1,0 +1,4 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -58 +57,0 @@
+-    "multiblock.AnyShapeReactorBlock",

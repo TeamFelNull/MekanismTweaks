@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/ModPresence.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/ModPresence.java
+@@ -5,2 +5,3 @@
+ import com.google.gson.JsonParser;
++import cpw.mods.fml.common.Loader;
+ import net.minecraft.launchwrapper.Launch;
+@@ -7 +7,0 @@
+-import net.minecraftforge.fml.common.Loader;

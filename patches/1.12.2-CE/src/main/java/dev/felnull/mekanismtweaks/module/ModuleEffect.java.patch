@@ -1,0 +1,77 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
+@@ -5,2 +5,3 @@
+ import net.minecraft.entity.EntityLivingBase;
++import net.minecraft.entity.SharedMonsterAttributes;
+ import net.minecraft.entity.ai.attributes.AttributeModifier;
+@@ -8,2 +9,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.init.Blocks;
+ import net.minecraft.item.ItemStack;
+@@ -10,2 +12,6 @@
+ import net.minecraft.nbt.NBTTagCompound;
++import net.minecraft.util.math.AxisAlignedBB;
++import net.minecraft.util.math.BlockPos;
++import net.minecraftforge.fluids.Fluid;
++import net.minecraftforge.fluids.FluidRegistry;
+ 
+@@ -13,2 +19,3 @@
+ import java.util.UUID;
++import java.util.WeakHashMap;
+ 
+@@ -56,2 +63,7 @@
+         EnchantmentHelper.setEnchantments(enchantments, stack);
++    }
++
++    /** The joules an enchantment at the level the modules give takes each time it works. */
++    public static double enchantingEnergy(Enchantment enchantment, int level) {
++        return level > 0 ? EnchantingEnergy.perUse(enchantment.getRarity().getWeight(), level, enchantment.getMinEnchantability(level)) : 0;
+     }
+@@ -102,2 +114,47 @@
+     /**
++     * Geothermal Generator
++     */
++    /** How far over 300 K the hottest around the player is, of the fluids the body is in and the Nether as Heat Generator has it. */
++    public static double degreesAround(EntityPlayer player) {
++        double degrees = player.world.provider.getDimension() == -1 ? 30 : 0;
++        AxisAlignedBB box = player.getEntityBoundingBox().grow(-0.1, -0.4, -0.1); // As lava burns.
++        for (BlockPos pos : BlockPos.getAllInBoxMutable(new BlockPos(box.minX, box.minY, box.minZ), new BlockPos(box.maxX, box.maxY, box.maxZ))) {
++            Fluid fluid = FluidRegistry.lookupFluidForBlock(player.world.getBlockState(pos).getBlock());
++            if (fluid != null) degrees = Math.max(degrees, fluid.getTemperature(player.world, pos) - 300);
++        }
++        return degrees;
++    }
++
++    /**
++     * Soul Surfer
++     */
++    private static final UUID SOUL_SPEED = UUID.fromString("0f0c1f0e-6d2f-4e0b-9a55-3a1d6a5a7c42");
++    private static final Map<EntityPlayer, BlockPos> SURFED = new WeakHashMap<>(); // The soul sand each has paid for or could not.
++
++    /** Speeds the player up on soul sand as Soul Speed of the level, for a part of its energy for each block crossed, or no longer. */
++    public static void surf(EntityPlayer player, ItemStack boots, int level) {
++        if (level > 0 && !player.onGround) return;
++        BlockPos below = new BlockPos(player.posX, player.getEntityBoundingBox().minY - 0.2, player.posZ);
++        if (level <= 0 || player.world.getBlockState(below).getBlock() != Blocks.SOUL_SAND) {
++            SURFED.remove(player);
++            setSoulSpeed(player, 0);
++        } else if (!below.equals(SURFED.put(player, below))) {
++            setSoulSpeed(player, EnchantingUnits.useEnergy(player, boots, EnchantingEnergy.GROUND_USE * EnchantingEnergy.perUse(1, level, 10 * level)) ? 0.03 * (1 + 0.35 * level) : 0); // As the very rare Soul Speed.
++        }
++    }
++
++    /** Clients get it from the server. */
++    public static boolean isSurfing(EntityPlayer player) {
++        return player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).getModifier(SOUL_SPEED) != null;
++    }
++
++    private static void setSoulSpeed(EntityPlayer player, double boost) {
++        IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
++        AttributeModifier current = speed.getModifier(SOUL_SPEED);
++        if (current == null ? boost == 0 : current.getAmount() == boost) return;
++        if (current != null) speed.removeModifier(current);
++        if (boost > 0) speed.applyModifier(new AttributeModifier(SOUL_SPEED, "Soul Surfer", boost, 0).setSaved(false));
++    }
++
++    /**
+      * Hydrostatic Repulsor

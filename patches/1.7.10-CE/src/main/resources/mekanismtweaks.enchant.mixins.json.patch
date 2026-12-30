@@ -1,0 +1,29 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -58,2 +58,4 @@
+     "cofh.holding.tile.BoilerContents",
++    "cofh.holding.tile.BoilerCoolantHeat",
++    "cofh.holding.tile.BoilerCoolants",
+     "cofh.holding.tile.BoilerHolding",
+@@ -66,2 +68,5 @@
+     "cofh.holding.tile.DynamicTankCapacity",
++    "cofh.holding.tile.DynamicTankChemicalTank",
++    "cofh.holding.tile.DynamicTankChemicalsForm",
++    "cofh.holding.tile.DynamicTankChemicalsTile",
+     "cofh.holding.tile.DynamicTankFluid",
+@@ -68,2 +73,3 @@
+     "cofh.holding.tile.DynamicTankHolding",
++    "cofh.holding.tile.DynamicTankScale",
+     "cofh.holding.tile.EnergyCubeTile",
+@@ -70,2 +76,5 @@
+     "cofh.holding.tile.EvaporationPlantMember",
++    "cofh.holding.tile.FissionReactorContents",
++    "cofh.holding.tile.FissionReactorFactors",
++    "cofh.holding.tile.FissionReactorHolding",
+     "cofh.holding.tile.FluidTankTile",
+@@ -87,2 +96,5 @@
+     "cofh.holding.tile.MultiblockTile",
++    "cofh.holding.tile.NuclearBlockHolding",
++    "cofh.holding.tile.NuclearBlockTiles",
++    "cofh.holding.tile.NuclearWallTile",
+     "cofh.holding.tile.PersonalChestContainer",

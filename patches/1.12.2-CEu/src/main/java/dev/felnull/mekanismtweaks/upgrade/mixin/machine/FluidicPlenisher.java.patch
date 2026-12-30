@@ -1,0 +1,33 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FluidicPlenisher.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/FluidicPlenisher.java
+@@ -4,2 +4,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -8 +9 @@
+-import mekanism.common.tile.TileEntityFluidicPlenisher;
++import mekanism.common.tile.machine.TileEntityFluidicPlenisher;
+@@ -20 +21 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow public abstract void onUpdateServer();
+@@ -22 +23 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityFluidicPlenisher;doPlenish()V"))
++    @Inject(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityFluidicPlenisher;doPlenish()V"))
+@@ -27 +28 @@
+-    @Inject(method = "onUpdate", at = @At(value = "TAIL"))
++    @Inject(method = "onUpdateServer", at = @At(value = "TAIL"))
+@@ -29 +30 @@
+-        Temp.injectProgress(this, this::onUpdate);
++        Temp.injectProgress(this, this::onUpdateServer);
+@@ -32 +33,7 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFluidicPlenisher;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
++    /** Adds no tick to the excess progress, as Mekanism 9 counts no tick when it operates every tick. */
++    @WrapWithCondition(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFluidicPlenisher;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 0))
++    private boolean countTickBeforeOperation(TileEntityFluidicPlenisher instance, int value) {
++        return ticksRequired >= 0;
++    }
++
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFluidicPlenisher;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+@@ -37 +44 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityFluidicPlenisher;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityFluidicPlenisher;energyPerTick:D", opcode = Opcodes.GETFIELD))

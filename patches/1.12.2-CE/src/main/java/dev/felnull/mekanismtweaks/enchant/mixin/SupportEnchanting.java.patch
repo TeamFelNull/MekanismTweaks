@@ -1,0 +1,34 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportEnchanting.java
+@@ -4,3 +4,6 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import mekanism.mekasuit.common.item.ItemMekaSuitArmor;
++import mekanism.mekasuit.common.item.ItemMekaTool;
+ import net.minecraft.enchantment.Enchantment;
+@@ -42 +45,24 @@
+ }
++
++/** Mekanism CE's modular gear refuses enchanting itself. */
++@RequiresMod("mekanismmekasuit")
++@Mixin(value = {ItemMekaTool.class, ItemMekaSuitArmor.class})
++class SupportEnchantingOverriddenEnchantable {
++
++    @ModifyReturnValue(method = "isEnchantable", at = @At("RETURN"))
++    private boolean enchantable(boolean original, ItemStack stack) {
++        return original || EnchantmentEffect.supportsEnchanting(stack);
++    }
++
++}
++
++@RequiresMod("mekanismmekasuit")
++@Mixin(value = ItemMekaTool.class, remap = false)
++class SupportEnchantingOverriddenBook {
++
++    @ModifyReturnValue(method = "isBookEnchantable", at = @At("RETURN"))
++    private boolean bookEnchantable(boolean original, ItemStack stack, ItemStack book) {
++        return EnchantmentEffect.supportsEnchanting(stack) ? MekanismTweaks.bookEnchantable : original;
++    }
++
++}

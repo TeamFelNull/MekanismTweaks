@@ -1,0 +1,48 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/AnyShapeFusionReactor.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/AnyShapeFusionReactor.java
+@@ -14 +13,0 @@
+-import dev.felnull.mekanismtweaks.misc.BurnRateGauge;
+@@ -21,3 +19,0 @@
+-import mekanism.client.gui.IGuiWrapper;
+-import mekanism.client.gui.element.GuiFluidGauge;
+-import mekanism.client.gui.element.GuiGauge;
+@@ -40 +35,0 @@
+-import net.minecraft.util.ResourceLocation;
+@@ -135,6 +129,0 @@
+-    /** For as much as the rate can be set to, as fuel put in by hand burns at any. */
+-    @ModifyExpressionValue(method = "setInjectionRate", at = @At(value = "INVOKE", target = "Ljava/lang/Math;max(II)I"))
+-    private int holdForAnyRate(int rate) {
+-        return MekanismTweaks.unlimitFusionReactor ? ReactorController.MAX_INJECTION : rate;
+-    }
+-
+@@ -225 +214 @@
+-    @Shadow public abstract void formMultiblock(boolean keepBurning);
++    @Shadow public abstract void formMultiblock();
+@@ -235 +224 @@
+-        formMultiblock(true);
++        formMultiblock();
+@@ -285,5 +273,0 @@
+-    @Override
+-    public double nin$getTankFor(int capacity, int rate) {
+-        return (double) capacity / ReactorController.MAX_INJECTION * Math.max(1, rate);
+-    }
+-
+@@ -318,12 +301,0 @@
+-/** Full at what it comes to at the present rate. */
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = GuiReactorHeat.class, remap = false)
+-class AnyRateFusionTanks {
+-
+-    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "(Lmekanism/client/gui/element/GuiFluidGauge$IFluidInfoHandler;Lmekanism/client/gui/element/GuiGauge$Type;Lmekanism/client/gui/IGuiWrapper;Lnet/minecraft/util/ResourceLocation;II)Lmekanism/client/gui/element/GuiFluidGauge;"))
+-    private GuiFluidGauge gaugeByRate(GuiFluidGauge.IFluidInfoHandler handler, GuiGauge.Type type, IGuiWrapper gui, ResourceLocation def, int x, int y, Operation<GuiFluidGauge> original, @Local(argsOnly = true) TileEntityReactorController tile) {
+-        return MekanismTweaks.unlimitFusionReactor ? new BurnRateGauge(handler, type, gui, def, x, y, tile) : original.call(handler, type, gui, def, x, y);
+-    }
+-
+-}
+-
+@@ -340 +312 @@
+-        return TemperatureUnit.AMBIENT.convertToK(controller.getReactor().getMaxPlasmaTemperature(controller.waterTank.getFluidAmount() > 0), true);
++        return TemperatureUnit.AMBIENT.convertToK(controller.getReactor().getMaxPlasmaTemperature(controller.waterTank.getFluidAmount() > 0));
+@@ -355 +327 @@
+-        return TemperatureUnit.AMBIENT.convertToK(controller.getReactor().getMaxCasingTemperature(controller.waterTank.getFluidAmount() > 0), true);
++        return TemperatureUnit.AMBIENT.convertToK(controller.getReactor().getMaxCasingTemperature(controller.waterTank.getFluidAmount() > 0));

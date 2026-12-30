@@ -1,0 +1,64 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
+@@ -6,2 +6,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.misc.DigitalMinerOwner;
+ import mekanism.common.CommonProxy;
+@@ -8 +9 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -10,2 +11,3 @@
+ import mekanism.common.util.MekanismUtils;
++import mekanism.common.util.MinerUtils;
+ import net.minecraft.entity.player.EntityPlayer;
+@@ -12 +14 @@
+-import net.minecraft.entity.player.EntityPlayerMP;
++import net.minecraft.tileentity.TileEntity;
+@@ -25 +27 @@
+-public abstract class PlayerActionDigitalMiner {
++public abstract class PlayerActionDigitalMiner implements DigitalMinerOwner {
+@@ -27 +29,2 @@
+-    @Unique private FakePlayer nin$owner; // Made once a miner, not for each block.
++    @Unique private FakePlayer nin$owner;
++    @Unique private WeakReference<EntityPlayer> nin$ownerReference;
+@@ -34,5 +37,2 @@
+-        UUID owner = getSecurity().getOwnerUUID();
+-        if (!MekanismTweaks.playerActionDigitalMiner || owner == null) return original.call(instance, world, pos);
+-        if (nin$owner == null || !owner.equals(nin$owner.getUniqueID())) nin$owner = nin$fakePlayer(world, owner);
+-        nin$owner.setPosition(pos.getX(), pos.getY(), pos.getZ());
+-        return new WeakReference<>(nin$owner);
++        WeakReference<EntityPlayer> owner = nin$owner(world, pos);
++        return owner == null ? original.call(instance, world, pos) : owner;
+@@ -41,7 +41,10 @@
+-    /** Forge before 1.16.4 lets a player made with the owner's UUID take the owner's advancements from the owner online, whose rewards then go to it; they get them back. The progress stays shared, so the miner may make some. */
+-    @Unique
+-    private static FakePlayer nin$fakePlayer(WorldServer world, UUID owner) {
+-        FakePlayer player = new FakePlayer(world, new GameProfile(owner, MekanismUtils.getLastKnownUsername(owner)));
+-        EntityPlayerMP online = world.getMinecraftServer().getPlayerList().getPlayerByUUID(owner);
+-        if (online != null) online.getAdvancements().setPlayer(online);
+-        return player;
++    @Override
++    public WeakReference<EntityPlayer> nin$owner(WorldServer world, BlockPos pos) {
++        UUID owner = getSecurity().getOwnerUUID();
++        if (!MekanismTweaks.playerActionDigitalMiner || owner == null) return null;
++        if (nin$owner == null || !owner.equals(nin$owner.getUniqueID()) || nin$owner.world != world) {
++            nin$owner = new FakePlayer(world, new GameProfile(owner, MekanismUtils.getLastKnownUsername(owner)));
++            nin$ownerReference = new WeakReference<>(nin$owner);
++        }
++        nin$owner.setPosition(pos.getX(), pos.getY(), pos.getZ());
++        return nin$ownerReference;
+@@ -50 +53,14 @@
+ }
++
++@Mixin(value = MinerUtils.class, remap = false)
++class PlayerActionDigitalMinerHarvest {
++
++    @WrapOperation(method = "getDrops", at = @At(value = "INVOKE", target = "Lmekanism/common/CommonProxy;getDummyPlayer(Lnet/minecraft/world/WorldServer;Lnet/minecraft/util/math/BlockPos;)Ljava/lang/ref/WeakReference;"))
++    private static WeakReference<EntityPlayer> harvestAsOwner(CommonProxy instance, WorldServer world, BlockPos pos, Operation<WeakReference<EntityPlayer>> original) {
++        if (!MekanismTweaks.playerActionDigitalMiner) return original.call(instance, world, pos);
++        TileEntity tile = world.getTileEntity(pos);
++        WeakReference<EntityPlayer> owner = tile instanceof DigitalMinerOwner ? ((DigitalMinerOwner) tile).nin$owner(world, pos) : null;
++        return owner == null ? original.call(instance, world, pos) : owner;
++    }
++
++}

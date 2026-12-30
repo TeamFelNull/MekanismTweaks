@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/MultiblockTile.java
+@@ -4 +3,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -7,4 +6,2 @@
+-import mekanism.common.tile.TileEntitySolarEvaporationBlock;
+-import mekanism.common.tile.TileEntitySolarEvaporationController;
+-import mekanism.generators.common.tile.reactor.TileEntityReactorBlock;
+-import mekanism.generators.common.tile.reactor.TileEntityReactorController;
++import mekanism.common.tile.TileEntitySalinationController;
++import mekanism.common.tile.TileEntitySalinationTank;
+@@ -15 +12 @@
+-@Mixin(value = {TileEntityDynamicTank.class, TileEntitySolarEvaporationBlock.class}, remap = false)
++@Mixin(value = {TileEntityDynamicTank.class, TileEntitySalinationTank.class}, remap = false)
+@@ -37,24 +34 @@
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityReactorBlock.class, remap = false)
+-class GeneratorsMultiblockTile implements Holding.Tile {
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-    }
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingMultiblockHousing;
+-    }
+-
+-}
+-
+-@Mixin(value = TileEntitySolarEvaporationController.class, remap = false)
++@Mixin(value = TileEntitySalinationController.class, remap = false)
+@@ -69,11 +42,0 @@
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TileEntityReactorController.class, remap = false)
+-abstract class ReactorControllerTile implements Holding.Tile {
+-
+-    @Override
+-    public boolean nin$allowsHolding() {
+-        return MekanismTweaks.allowHoldingMultiblockHousing || MekanismTweaks.allowHoldingReactorController;
+-    }
+-
+-}

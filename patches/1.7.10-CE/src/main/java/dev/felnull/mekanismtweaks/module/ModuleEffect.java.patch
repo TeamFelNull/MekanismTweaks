@@ -1,0 +1,83 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/ModuleEffect.java
+@@ -4,3 +4,7 @@
+ import net.minecraft.enchantment.EnchantmentHelper;
++import net.minecraft.entity.SharedMonsterAttributes;
++import net.minecraft.entity.ai.attributes.AttributeModifier;
++import net.minecraft.entity.ai.attributes.IAttributeInstance;
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.init.Blocks;
+ import net.minecraft.item.ItemStack;
+@@ -7,2 +11,7 @@
+ import net.minecraft.nbt.NBTTagCompound;
++import net.minecraft.util.AxisAlignedBB;
++import net.minecraft.util.ChunkCoordinates;
++import net.minecraft.util.MathHelper;
++import net.minecraftforge.fluids.Fluid;
++import net.minecraftforge.fluids.FluidRegistry;
+ 
+@@ -9,2 +18,4 @@
+ import java.util.Map;
++import java.util.UUID;
++import java.util.WeakHashMap;
+ 
+@@ -54,4 +65,9 @@
+     }
+ 
++    /** The joules an enchantment at the level the modules give takes each time it works. */
++    public static double enchantingEnergy(Enchantment enchantment, int level) {
++        return level > 0 ? EnchantingEnergy.perUse(enchantment.getWeight(), level, enchantment.getMinEnchantability(level)) : 0;
++    }
++
+     /**
+      * What the units add up to
+@@ -99,2 +115,49 @@
+     /**
++     * Geothermal Generator
++     */
++    /** How far over 300 K the hottest around the player is, of the fluids the body is in and the Nether as Heat Generator has it. */
++    public static double degreesAround(EntityPlayer player) {
++        double degrees = player.worldObj.provider.dimensionId == -1 ? 30 : 0;
++        AxisAlignedBB box = player.boundingBox.contract(0.1, 0.4, 0.1); // As lava burns.
++        for (int x = MathHelper.floor_double(box.minX); x <= MathHelper.floor_double(box.maxX); x++)
++            for (int y = MathHelper.floor_double(box.minY); y <= MathHelper.floor_double(box.maxY); y++)
++                for (int z = MathHelper.floor_double(box.minZ); z <= MathHelper.floor_double(box.maxZ); z++) {
++                    Fluid fluid = FluidRegistry.lookupFluidForBlock(player.worldObj.getBlock(x, y, z));
++                    if (fluid != null) degrees = Math.max(degrees, fluid.getTemperature(player.worldObj, x, y, z) - 300);
++                }
++        return degrees;
++    }
++
++    /**
++     * Soul Surfer
++     */
++    private static final UUID SOUL_SPEED = UUID.fromString("0f0c1f0e-6d2f-4e0b-9a55-3a1d6a5a7c42");
++    private static final Map<EntityPlayer, ChunkCoordinates> SURFED = new WeakHashMap<>(); // The soul sand each has paid for or could not.
++
++    /** Speeds the player up on soul sand as Soul Speed of the level, for a part of its energy for each block crossed, or no longer. */
++    public static void surf(EntityPlayer player, ItemStack boots, int level) {
++        if (level > 0 && !player.onGround) return;
++        ChunkCoordinates below = new ChunkCoordinates(MathHelper.floor_double(player.posX), MathHelper.floor_double(player.boundingBox.minY - 0.2), MathHelper.floor_double(player.posZ));
++        if (level <= 0 || player.worldObj.getBlock(below.posX, below.posY, below.posZ) != Blocks.soul_sand) {
++            SURFED.remove(player);
++            setSoulSpeed(player, 0);
++        } else if (!below.equals(SURFED.put(player, below))) {
++            setSoulSpeed(player, EnchantingUnits.useEnergy(player, boots, EnchantingEnergy.GROUND_USE * EnchantingEnergy.perUse(1, level, 10 * level)) ? 0.03 * (1 + 0.35 * level) : 0); // As the very rare Soul Speed.
++        }
++    }
++
++    /** Clients get it from the server. */
++    public static boolean isSurfing(EntityPlayer player) {
++        return player.getEntityAttribute(SharedMonsterAttributes.movementSpeed).getModifier(SOUL_SPEED) != null;
++    }
++
++    private static void setSoulSpeed(EntityPlayer player, double boost) {
++        IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.movementSpeed);
++        AttributeModifier current = speed.getModifier(SOUL_SPEED);
++        if (current == null ? boost == 0 : current.getAmount() == boost) return;
++        if (current != null) speed.removeModifier(current);
++        if (boost > 0) speed.applyModifier(new AttributeModifier(SOUL_SPEED, "Soul Surfer", boost, 0).setSaved(false));
++    }
++
++    /**
+      * Hydrostatic Repulsor

@@ -1,0 +1,29 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BurnRateGauge.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BurnRateGauge.java
+@@ -2,2 +2,3 @@
+ 
++import mekanism.api.fluid.IExtendedFluidTank;
+ import mekanism.client.gui.IGuiWrapper;
+@@ -4,2 +5,3 @@
+ import mekanism.client.gui.element.gauge.GuiFluidGauge;
++import mekanism.common.util.MekanismUtils;
+ import mekanism.generators.common.tile.reactor.TileEntityReactorController;
+@@ -6,2 +7,0 @@
+-import net.minecraft.util.ResourceLocation;
+-import net.minecraftforge.fluids.FluidTank;
+@@ -12 +11,0 @@
+-    private final IFluidInfoHandler handler;
+@@ -15,3 +14,2 @@
+-    public BurnRateGauge(IFluidInfoHandler handler, Type type, IGuiWrapper gui, ResourceLocation def, int x, int y, TileEntityReactorController controller) {
+-        super(handler, type, gui, def, x, y);
+-        this.handler = handler;
++    public BurnRateGauge(IGuiWrapper gui, IExtendedFluidTank tank, Type type, int x, int y, TileEntityReactorController controller) {
++        super(gui, tank, type, x, y);
+@@ -23,2 +21,2 @@
+-        FluidTank tank = handler.getTank();
+-        if (tank.getFluidAmount() == 0 || controller.getReactor() == null) return super.getScaledLevel();
++        IExtendedFluidTank tank = getTank();
++        if (tank == null || tank.isEmpty() || controller.getReactor() == null) return super.getScaledLevel();
+@@ -26 +24 @@
+-        return (int) Math.max(1, Math.round(Math.min(1, part) * (height - 2)));
++        return Math.max(1, MekanismUtils.clampToInt(Math.round(Math.min(1, part) * getFillDimension())));

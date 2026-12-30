@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintBlend.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/GlintBlend.java
+@@ -6 +6 @@
+-import net.minecraft.client.renderer.GlStateManager;
++import mekanism.client.render.MekanismRenderer;
+@@ -9 +9 @@
+-@Mixin(GlStateManager.class)
++@Mixin(value = MekanismRenderer.class, remap = false)
+@@ -12,2 +12,2 @@
+-    /** Renderers and models set the blend for their translucent parts, which would turn the glint opaque. */
+-    @WrapMethod(method = {"enableBlend", "disableBlend"})
++    /** Mekanism's renderers and models set an alpha blend for their translucent parts (and Mekanism 9's Energy Cube item), which would turn the glint opaque. */
++    @WrapMethod(method = {"blendOn", "blendOff"})
+@@ -18,5 +17,0 @@
+-    @WrapMethod(method = "blendFunc(II)V")
+-    private static void keepGlintBlendFunc(int srcFactor, int dstFactor, Operation<Void> original) {
+-        if (GlintEffect.layer == null) original.call(srcFactor, dstFactor);
+-    }
+-

@@ -1,0 +1,60 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -49,2 +49,3 @@
+     "cofh.holding.PlacedBlock",
++    "cofh.holding.PlacedEnergyItem",
+     "cofh.holding.PlacedGeneratorsBlock",
+@@ -53,2 +54,3 @@
+     "cofh.holding.RobitPages",
++    "cofh.holding.RobitPagesContainer",
+     "cofh.holding.SlotEnergy",
+@@ -56 +57,0 @@
+-    "cofh.holding.Transmitter",
+@@ -60,2 +61,4 @@
+     "cofh.holding.SlotPages",
++    "cofh.holding.Transmitter",
++    "cofh.holding.tile.BoilerCapacity",
+     "cofh.holding.tile.BoilerContents",
+@@ -62,2 +65,3 @@
+     "cofh.holding.tile.BoilerHolding",
++    "cofh.holding.tile.BoilerTankCapacity",
+     "cofh.holding.tile.Data",
+@@ -65,2 +69,3 @@
+     "cofh.holding.tile.DropGenerator",
++    "cofh.holding.tile.DynamicTankBlock",
+     "cofh.holding.tile.DynamicTankCapacity",
+@@ -68,2 +73,3 @@
+     "cofh.holding.tile.DynamicTankFluid",
++    "cofh.holding.tile.DynamicTankHolding",
+     "cofh.holding.tile.EnergyCubeTile",
+@@ -71,2 +77,3 @@
+     "cofh.holding.tile.FluidTankTile",
++    "cofh.holding.tile.FusionReactorMember",
+     "cofh.holding.tile.GasTankTile",
+@@ -81,2 +88,3 @@
+     "cofh.holding.tile.LogisticalTransporterImpl",
++    "cofh.holding.tile.LogisticalTransporterTile",
+     "cofh.holding.tile.MechanicalPipeTile",
+@@ -86 +93,0 @@
+-    "cofh.holding.tile.MultiblockWalls",
+@@ -97,2 +104,3 @@
+     "cofh.holding.tile.TransmitterTile",
++    "cofh.holding.tile.TurbineCondensing",
+     "cofh.holding.tile.TurbineContents",
+@@ -117,2 +125,3 @@
+     "equipment.RobitEnchant",
++    "equipment.RobitEnchantChargepad",
+     "equipment.RobitEnchantPlace",
+@@ -123,3 +132,5 @@
+     "cofh.holding.RobitPagesGui",
++    "cofh.holding.tile.DynamicTankScreen",
+     "cofh.holding.tile.GasTankGui",
++    "cofh.holding.tile.LaserAmplifierGauge",
+     "cofh.holding.tile.LaserAmplifierGui",
+@@ -126,2 +137,6 @@
+     "cofh.holding.tile.PersonalChestGui",
++    "cofh.holding.tile.TurbineBladesLength",
++    "cofh.holding.tile.TurbineBladesModel",
++    "cofh.holding.tile.TurbineStatsScreen",
++    "cofh.holding.tile.TurbineSteamBar",
+     "equipment.FlamethrowerFlameRender",

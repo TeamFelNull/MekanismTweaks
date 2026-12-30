@@ -1,0 +1,49 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -24 +23,0 @@
+-    "BlockDropProfile",
+@@ -28,2 +27,3 @@
+     "AtomicDisassemblerVeinDefault",
++    "BlockDropProfile",
+     "BlockSilkTouchDrop",
+@@ -84,2 +84,9 @@
+     "StepUpFitting",
++    "UnlimitedDynamicTank",
++    "UnlimitedFissionReactor",
++    "UnlimitedInductionMatrix",
++    "UnlimitedIndustrialTurbine",
++    "UnlimitedReinforcedInductionMatrix",
++    "UnlimitedThermalEvaporationPlant",
++    "UnlimitedThermoelectricBoiler",
+     "WorldBlockRemovalProfile",
+@@ -86 +93,15 @@
+-    "WorldFlameTargets"
++    "WorldFlameTargets",
++    "multiblock.AnyShapeFusionReactor",
++    "multiblock.AnyShapeReactorController",
++    "multiblock.AnyShapeSPS",
++    "multiblock.AnyShapeSPSOrbit",
++    "multiblock.AnyShapeSPSRoom",
++    "multiblock.AnySideNaquadahController",
++    "multiblock.AnySideNaquadahReactor",
++    "multiblock.AnySideReactorController",
++    "multiblock.AnySideReactorModel",
++    "multiblock.NaquadahReactorHeat",
++    "multiblock.TurbineBladeSweep",
++    "multiblock.TurbineBladesData",
++    "multiblock.TurbineBladesRotor",
++    "multiblock.TurbineBladesTile"
+@@ -104 +125,12 @@
+-    "FreeRunnersAirJump"
++    "FreeRunnersAirJump",
++    "MekaToolPreviewChunkUpdates",
++    "MekaToolPreviewConnection",
++    "MekaToolPreviewRenderer",
++    "MekaToolPreviewWorld",
++    "MiningEffectPrediction",
++    "UnlimitedEvaporationWater",
++    "multiblock.AnyRateNaquadahCasing",
++    "multiblock.AnyRateNaquadahPlasma",
++    "multiblock.AnyShapeNaquadahPlasma",
++    "multiblock.AnyShapeSPSCore",
++    "multiblock.AnySideNaquadahModel"

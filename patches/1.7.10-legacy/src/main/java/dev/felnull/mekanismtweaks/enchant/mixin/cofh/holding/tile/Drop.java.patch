@@ -1,0 +1,26 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Drop.java
+@@ -5 +4,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -8,2 +6,0 @@
+-import mekanism.common.block.BlockEnergyCube;
+-import mekanism.common.block.BlockGasTank;
+@@ -11 +7,0 @@
+-import mekanism.generators.common.block.BlockGenerator;
+@@ -21 +17,2 @@
+-@Mixin(value = {BlockEnergyCube.class, BlockGasTank.class, BlockMachine.class}, remap = false)
++/** Mekanism 8's Energy Cube and Gas Tank make the item without setTagCompound: DropOnCreate. */
++@Mixin(value = BlockMachine.class, remap = false)
+@@ -42,12 +39,0 @@
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = BlockGenerator.class, remap = false)
+-class DropGenerator {
+-
+-    @ModifyExpressionValue(method = "getPickBlock", at = @At(value = "NEW", target = "net/minecraft/item/ItemStack"))
+-    private ItemStack dropHolding(ItemStack itemStack, @Local(argsOnly = true) World world, @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
+-        Holding.dropHolding(world.getTileEntity(x, y, z), itemStack);
+-        return itemStack;
+-    }
+-
+-}

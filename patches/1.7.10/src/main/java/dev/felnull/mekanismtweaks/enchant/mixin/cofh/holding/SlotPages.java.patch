@@ -1,0 +1,10 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotPages.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotPages.java
+@@ -3,2 +3,4 @@
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.enchant.Holding;
+@@ -6,2 +7,0 @@
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;

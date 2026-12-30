@@ -1,0 +1,44 @@
+--- a/build.gradle
++++ b/build.gradle
+@@ -58,6 +58,16 @@
+             includeGroup 'maven.modrinth'
+         }
+     }
++    // Mekanism CE's own releases on GitHub, the only place with its Generators and Tools of each build.
++    ivy {
++        name = 'Mekanism CE GitHub releases'
++        url = 'https://github.com/Thorfusion/Mekanism-Community-Edition/releases/download/'
++        patternLayout {
++            artifact '[revision]/Mekanism-Community-Edition-1.12.2-[revision]-[module].[ext]'
++        }
++        metadataSources { artifact() }
++        content { includeGroup 'mekanism.ce' }
++    }
+ }
+ 
+ configurations {
+@@ -75,2 +85,3 @@
+ 
++    api(rfg.deobf('mekanism.ce:Core:9.12.18'))
+     compileOnly files('libs/compile-api-stubs.jar')
+@@ -77,2 +88,12 @@
+     compileOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
++    compileOnly(rfg.deobf('mekanism.ce:Generators:9.12.18'))
++    runtimeOnly(rfg.deobf('mekanism.ce:Generators:9.12.18'))
++    compileOnly(rfg.deobf('mekanism.ce:Tools:9.12.18'))
++    runtimeOnly(rfg.deobf('mekanism.ce:Tools:9.12.18'))
++    compileOnly(rfg.deobf('mekanism.ce:Ultimate:9.12.18')) // CE's Ultimate factories and machines, a module of their own. The Pigment Mixer is a Mixin's target.
++    runtimeOnly(rfg.deobf('mekanism.ce:Ultimate:9.12.18'))
++    compileOnly(rfg.deobf('mekanism.ce:MekaSuit:9.12.18'))
++    runtimeOnly(rfg.deobf('mekanism.ce:MekaSuit:9.12.18'))
++    compileOnly(rfg.deobf('mekanism.ce:Nuclear:9.12.18')) // The Isotopic Centrifuge is a Mixin's target.
++    runtimeOnly(rfg.deobf('mekanism.ce:Nuclear:9.12.18'))
+     compileOnly(rfg.deobf('curse.maven:apotheosis-313970:2906487')) // Optional Mixin target.
+@@ -144,2 +165,4 @@
+ // Mekanism's own source (not decompiled) for reading, resolved as a dependency and unpacked into build/rfg/mekanism-src.
++ext.mekanismSourceRevision = '04f1ee42e3425668df70e265d4465ef3920992b2' // 9.12.18
++ext.mekanismSourceRepository = 'Thorfusion/Mekanism-Community-Edition'
+ apply from: 'mekanism-source.gradle'
+@@ -164 +187 @@
+-                        !(id.name ==~ /(?i)mekanism(-generators|-tools)?-\d+/) // mekanism-source.gradle gives their own source, which would duplicate the classes.
++                        id.group != 'mekanism.ce' // mekanism-source.gradle gives their own source, which would duplicate the classes.

@@ -1,0 +1,69 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
++++ /dev/null
+@@ -1,66 +0,0 @@
+-package dev.felnull.mekanismtweaks.enchant.mixin.cofh.holding.tile;
+-
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+-import mekanism.client.gui.GuiPersonalChest;
+-import mekanism.client.gui.element.GuiElement;
+-import mekanism.client.gui.element.GuiSecurityTab;
+-import net.minecraft.client.gui.inventory.GuiContainer;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Unique;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Constant;
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+-import org.spongepowered.asm.mixin.injection.ModifyConstant;
+-
+-@Mixin(value = GuiPersonalChest.class, remap = false)
+-class PersonalChestGui {
+-
+-    @Unique
+-    private Holding.Container nin$container() {
+-        return (Holding.Container) ((GuiContainer) (Object) this).inventorySlots;
+-    }
+-
+-    @ModifyConstant(method = "<init>*", constant = @Constant(intValue = 26))
+-    private int holdingWidth(int width) {
+-        return width + nin$container().nin$getExtraWidth();
+-    }
+-
+-    @ModifyConstant(method = "<init>*", constant = @Constant(intValue = 64))
+-    private int holdingHeight(int height) {
+-        return height + nin$container().nin$getExtraHeight();
+-    }
+-
+-    @ModifyArg(method = "drawGuiContainerForegroundLayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/FontRenderer;drawString(Ljava/lang/String;III)I", ordinal = 1), index = 1, remap = true)
+-    private int centerInventoryLabel(int x) {
+-        return x + nin$container().nin$getExtraWidth() / 2;
+-    }
+-
+-}
+-
+-@Mixin(value = GuiSecurityTab.class, remap = false)
+-abstract class PersonalChestTab extends GuiElement {
+-
+-    PersonalChestTab() {
+-        super(null, null, null);
+-    }
+-
+-    @ModifyConstant(method = {"getBounds", "renderBackground", "renderForeground", "mouseClicked"}, constant = {@Constant(intValue = 176), @Constant(intValue = 179), @Constant(intValue = 197)})
+-    private int besideHoldingChest(int x) {
+-        if (!(guiObj instanceof GuiPersonalChest)) return x;
+-        return x + ((Holding.Container) ((GuiContainer) guiObj).inventorySlots).nin$getExtraWidth();
+-    }
+-
+-}
+-
+-@Mixin(value = GuiPersonalChest.class, remap = false)
+-class PersonalChestTexture {
+-
+-    @WrapOperation(method = "drawGuiContainerBackgroundLayer", at = @At(value = "INVOKE", target = "Lmekanism/client/gui/GuiPersonalChest;drawTexturedModalRect(IIIIII)V"), remap = true)
+-    private void drawHoldingChest(GuiPersonalChest instance, int x, int y, int textureX, int textureY, int width, int height, Operation<Void> original) {
+-        if (((Holding.Container) instance.inventorySlots).nin$getChestSlots() > 54) Holding.Container.drawChest(instance, x, y, width, height);
+-        else original.call(instance, x, y, textureX, textureY, width, height);
+-    }
+-
+-}

@@ -1,0 +1,43 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/GaugeDropper.java
+@@ -4,2 +3,0 @@
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+@@ -8,2 +6,3 @@
+ import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.api.IContentsListener;
+ import mekanism.common.item.ItemGaugeDropper;
+@@ -11 +9,0 @@
+-import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
+@@ -13,2 +11,5 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
++
++import java.util.function.IntSupplier;
+ 
+@@ -17,5 +17,0 @@
+-
+-    @WrapOperation(method = "initCapabilities", at = @At(value = "NEW", target = "(Lnet/minecraft/item/ItemStack;I)Lnet/minecraftforge/fluids/capability/templates/FluidHandlerItemStack;"))
+-    private FluidHandlerItemStack holdingFluidHandler(ItemStack container, int capacity, Operation<FluidHandlerItemStack> original) {
+-        return new Holding.FluidHandler(container, capacity);
+-    }
+@@ -32,2 +28,19 @@
+ 
++    /** Where the fluid handler saves its fluid. */
++    @ModifyExpressionValue(method = "setLegacyFluid", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemGaugeDropper;CAPACITY:I"))
++    private static int holdingStoredCapacity(int CAPACITY, @Local(argsOnly = true) ItemStack stack) {
++        return EnchantmentEffect.holdingCapacity(CAPACITY, stack);
++    }
++
+ }
++
++@Mixin(targets = "mekanism.common.item.ItemGaugeDropper$GaugeDropperFluidHandler", remap = false)
++class GaugeDropperFluid {
++
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/fluid/VariableCapacityFluidTank;create(Ljava/util/function/IntSupplier;Ljava/util/function/BiPredicate;Ljava/util/function/BiPredicate;Ljava/util/function/Predicate;Lmekanism/api/IContentsListener;)Lmekanism/common/capabilities/fluid/VariableCapacityFluidTank;"), index = 0)
++    private IntSupplier holdingCapacity(IntSupplier capacity) {
++        IContentsListener handler = (IContentsListener) this;
++        return () -> Holding.holdingCapacity(capacity.getAsInt(), handler);
++    }
++
++}

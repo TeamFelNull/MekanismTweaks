@@ -1,0 +1,402 @@
+import org.gradle.api.artifacts.transform.InputArtifact
+import org.gradle.api.artifacts.transform.TransformAction
+import org.gradle.api.artifacts.transform.TransformOutputs
+import org.gradle.api.artifacts.transform.TransformParameters
+import org.objectweb.asm.AnnotationVisitor
+import org.objectweb.asm.ClassReader
+import org.objectweb.asm.ClassVisitor
+import org.objectweb.asm.ClassWriter
+import org.objectweb.asm.FieldVisitor
+import org.objectweb.asm.Handle
+import org.objectweb.asm.Label
+import org.objectweb.asm.MethodVisitor
+import org.objectweb.asm.Opcodes
+import org.objectweb.asm.TypePath
+import org.objectweb.asm.commons.ClassRemapper
+import org.objectweb.asm.commons.Remapper
+
+import java.util.regex.Pattern
+import java.util.zip.ZipEntry
+import java.util.zip.ZipFile
+import java.util.zip.ZipOutputStream
+
+// Applied by the 1.7.10 contexts: uses the layered mappings in ../../../mappings/1.7.10 (MCP 12 with the names of newer MCPs
+// added by SRG id, made by layer.py) instead of the ones in Forge. RFG takes MCP mappings from its cache when they are
+// there, so they go into it as the channel "layered", versioned by their content.
+def layered = new File(rootDir, '../../../mappings/1.7.10').canonicalFile
+def digest = java.security.MessageDigest.getInstance('SHA-1')
+['methods.csv', 'fields.csv', 'params.csv'].each { digest.update(new File(layered, it).bytes) }
+def mappingVersion = digest.digest().encodeHex().toString().substring(0, 12)
+def target = new File(gradle.gradleUserHomeDir, "caches/minecraft/de/oceanlabs/mcp/mcp_layered/${mappingVersion}")
+if (!target.isDirectory()) {
+    def temp = new File(target.parentFile, "${mappingVersion}.tmp")
+    temp.deleteDir()
+    temp.mkdirs()
+    ['methods.csv', 'fields.csv', 'params.csv'].each { java.nio.file.Files.copy(new File(layered, it).toPath(), new File(temp, it).toPath()) }
+    temp.renameTo(target)
+}
+minecraft {
+    useForgeEmbeddedMappings = false
+    mcpMappingChannel = 'layered'
+    mcpMappingVersion = mappingVersion
+}
+
+// RFG's deobfuscation of the dependencies renames the members they refer to, but not the SRG ids in their text, by
+// which mods name the game's members for reflection, transformers and Mixins. After it, SrgTextTransform names those
+// too, so that the table can name every member, whatever mods the development environment has.
+// A name the table gives beyond MCP 12 can also be one a mod gave a method of its own, as Twilight Forest's Naga has
+// getMaximumHomeDistance() return func_110174_bM(): renamed, it would call itself. SrgTextTransform moves such a
+// method aside (name$mod) in the classes that declare or call it, made again from the jar before RFG's deobfuscation.
+def rfgDeobfuscated = Attribute.of('rfgDeobfuscatorTransformed', Boolean)
+def srgTextNamed = Attribute.of('mekanismtweaksSrgTextNamed', Boolean)
+dependencies {
+    attributesSchema.attribute(srgTextNamed)
+    registerTransform(SrgTextTransform) {
+        from.attribute(srgTextNamed, false)
+        to.attribute(srgTextNamed, true)
+        parameters.csvs.from(new File(layered, 'methods.csv'), new File(layered, 'fields.csv'))
+        parameters.baseMethods.set(new File(layered, '../base-1.7.10/methods.csv'))
+        parameters.srgToMcp.set(tasks.named('generateForgeSrgMappings').flatMap { it.srgToMcp })
+        parameters.game.set(tasks.named('packagePatchedMc').flatMap { it.archiveFile }) // The game and Forge with the table's names.
+        parameters.originals.from({ // The jars as they come, from the same resolution.
+            configurations.runtimeClasspath.incoming.artifactView { attributes { attribute(rfgDeobfuscated, false); attribute(srgTextNamed, false) } }.files
+        })
+    }
+}
+afterEvaluate { // After RFG's, which asks the configurations for its deobfuscation.
+    dependencies.artifactTypes.getByName('jar').attributes.attribute(srgTextNamed, false)
+    configurations.configureEach { configuration ->
+        if (configuration.attributes.getAttribute(rfgDeobfuscated) == true) configuration.attributes.attribute(srgTextNamed, true)
+    }
+}
+
+/** Names the SRG ids in the strings and annotation values of the classes in a jar RFG deobfuscated, and in its text files (Mixin refmaps, access transformers). */
+abstract class SrgTextTransform implements TransformAction<Parameters> {
+
+    interface Parameters extends TransformParameters {
+
+        @InputFiles
+        @PathSensitive(PathSensitivity.NONE)
+        ConfigurableFileCollection getCsvs()
+
+        @InputFile
+        @PathSensitive(PathSensitivity.NONE)
+        RegularFileProperty getBaseMethods()
+
+        @InputFile
+        @PathSensitive(PathSensitivity.NONE)
+        RegularFileProperty getSrgToMcp()
+
+        @InputFiles
+        @PathSensitive(PathSensitivity.NAME_ONLY)
+        ConfigurableFileCollection getOriginals()
+
+        @InputFile
+        @PathSensitive(PathSensitivity.NONE)
+        RegularFileProperty getGame()
+
+    }
+
+    @InputArtifact
+    @PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract Provider<FileSystemLocation> getInputArtifact()
+
+    @Override
+    void transform(TransformOutputs outputs) {
+        File input = inputArtifact.get().asFile
+        SrgText text = new SrgText()
+        parameters.csvs.each { csv -> csv.readLines('UTF-8').drop(1).each { line -> def row = line.split(',', 3); if (row.length > 1) text.names[row[0]] = row[1] } }
+        Map<String, JarClass> remade = moveAside(input, text) // By entry name.
+        Map<String, byte[]> entries = [:]
+        boolean named = !remade.isEmpty()
+        new ZipFile(input).withCloseable { zip ->
+            zip.entries().each { ZipEntry entry ->
+                byte[] data = zip.getInputStream(entry).bytes
+                byte[] after = remade[entry.name] ? text.nameOriginal(remade[entry.name].bytes) : entry.name.endsWith('.class') ? text.nameClass(data)
+                        : entry.directory || (0..<Math.min(1024, data.length)).any { data[it] == 0 } ? data : text.nameText(data)
+                named |= !after.is(data)
+                entries[entry.name] = after
+            }
+        }
+        if (!named) { // Nothing to name, as in libraries; the order with RFG's deobfuscation does not matter either way.
+            outputs.file(input)
+            return
+        }
+
+        File output = outputs.file(input.name - '.jar' + '-named.jar')
+        new ZipOutputStream(output.newOutputStream()).withCloseable { out ->
+            entries.each { name, data ->
+                out.putNextEntry(new ZipEntry(name))
+                out.write(data)
+                out.closeEntry()
+            }
+        }
+    }
+
+    /**
+     * Finds the methods of input's own to move aside: in its jar before RFG's deobfuscation, a class declares one with
+     * the name and descriptor the table gives, beyond MCP 12, a method of a game class above it. Sets them on text, and
+     * returns the classes that declare or call them, by entry name, as they were before.
+     */
+    Map<String, JarClass> moveAside(File input, SrgText text) { // Not private: Gradle's subclass of this calls it.
+        File source = input.name.endsWith('-deobf.jar') ? parameters.originals.find { it.name == input.name - '-deobf.jar' + '.jar' } : null
+        if (source == null) return [:]
+        Set<String> base = parameters.baseMethods.get().asFile.readLines('UTF-8').drop(1).collect { it.split(',', 2)[0] } as Set
+        Map<String, Set<String>> newer = [:].withDefault { [] as Set } // "name descriptor" to the game classes declaring it
+        parameters.srgToMcp.get().asFile.eachLine('UTF-8') { line ->
+            if (!line.startsWith('MD: ')) return
+            String[] parts = line.split(' ')
+            int slash = parts[3].lastIndexOf('/')
+            String srg = parts[1].substring(parts[1].lastIndexOf('/') + 1), name = parts[3].substring(slash + 1)
+            if (srg != name && !(srg in base)) newer[name + ' ' + parts[4]] << parts[3].substring(0, slash)
+        }
+
+        Map<String, List<String>> game = [:] // A game class's supertypes.
+        new ZipFile(parameters.game.get().asFile).withCloseable { zip ->
+            zip.entries().findAll { it.name.endsWith('.class') }.each { ZipEntry entry -> ClassReader r = new ClassReader(zip.getInputStream(entry).bytes); game[r.className] = [r.superName] + (r.interfaces as List) }
+        }
+        Map<String, JarClass> classes = [:]
+        new ZipFile(source).withCloseable { zip ->
+            zip.entries().findAll { it.name.endsWith('.class') }.each { ZipEntry entry -> JarClass c = JarClass.read(entry.name, zip.getInputStream(entry).bytes); classes[c.name] = c }
+        }
+        Closure<Boolean> under
+        under = { String type, Set<String> owners -> type != null && (type in owners || (classes[type] ? [classes[type].superName] + classes[type].interfaces : game[type] ?: []).any { under(it, owners) }) }
+        classes.values().each { c -> c.declared.each { method -> if (newer.containsKey(method) && [c.superName, *c.interfaces].any { under(it, newer[method]) }) text.aside << method } }
+        if (text.aside.isEmpty()) return [:]
+
+        text.jarClasses = classes.keySet()
+        return classes.values().findAll { c -> c.declared.any { it in text.aside } || c.calls.any { it[0] in classes && it[1] in text.aside } }.collectEntries { [(it.entry): it] }
+    }
+
+}
+
+/** What SrgTextTransform needs of a class: its supertypes, the methods it declares and those it calls, as "name descriptor". */
+class JarClass {
+
+    String entry, name, superName
+    List<String> interfaces
+    byte[] bytes
+    Set<String> declared = [] as Set
+    Set<List<String>> calls = [] as Set // [owner, "name descriptor"]
+
+    static JarClass read(String entry, byte[] bytes) {
+        JarClass c = new JarClass(entry: entry, bytes: bytes)
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+
+            @Override
+            void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+                c.name = name
+                c.superName = superName
+                c.interfaces = interfaces as List
+            }
+
+            @Override
+            MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                c.declared << name + ' ' + descriptor
+                return new MethodVisitor(Opcodes.ASM9) {
+
+                    @Override
+                    void visitMethodInsn(int opcode, String owner, String method, String methodDescriptor, boolean isInterface) {
+                        c.calls << [owner, method + ' ' + methodDescriptor]
+                    }
+
+                }
+            }
+
+        }, ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES)
+        return c
+    }
+
+}
+
+class SrgText {
+
+    static final Pattern ID = ~/\b(?:func|field)_\d+_[A-Za-z]+_?/
+    final Map<String, String> names = [:]
+    final Set<String> aside = [] as Set // Methods of the jar's own to move aside, as "name descriptor".
+    Set<String> jarClasses = [] as Set
+    boolean changed
+
+    /** A class as it was before RFG's deobfuscation, deobfuscated as RFG does (SimpleSrgRemapper) but with the methods to move aside renamed name$mod, and named. */
+    byte[] nameOriginal(byte[] data) {
+        ClassWriter writer = new ClassWriter(0)
+        new ClassReader(data).accept(new ClassRemapper(new SrgClass(writer, this), new Remapper() {
+
+            @Override
+            String mapMethodName(String owner, String name, String descriptor) {
+                return owner in jarClasses && (name + ' ' + descriptor) in aside ? name + '$mod' : names.getOrDefault(name, name)
+            }
+
+            @Override
+            String mapInvokeDynamicMethodName(String name, String descriptor) {
+                return names.getOrDefault(name, name)
+            }
+
+            @Override
+            String mapAnnotationAttributeName(String descriptor, String name) {
+                return names.getOrDefault(name, name)
+            }
+
+            @Override
+            String mapFieldName(String owner, String name, String descriptor) {
+                return names.getOrDefault(name, name)
+            }
+
+        }), 0)
+        return writer.toByteArray()
+    }
+
+    /** value with its SRG ids named, if it is a string. */
+    Object name(Object value) {
+        if (!(value instanceof String)) return value
+        String named = ID.matcher(value).replaceAll { match -> names.getOrDefault(match.group(), match.group()) }
+        if (named != value) changed = true
+        return named
+    }
+
+    byte[] nameText(byte[] data) {
+        String text = new String(data, 'UTF-8')
+        String named = name(text)
+        return named == text ? data : named.getBytes('UTF-8')
+    }
+
+    byte[] nameClass(byte[] data) {
+        changed = false
+        ClassReader reader = new ClassReader(data)
+        ClassWriter writer = new ClassWriter(reader, 0)
+        reader.accept(new SrgClass(writer, this), 0)
+        return changed ? writer.toByteArray() : data
+    }
+
+    AnnotationVisitor wrap(AnnotationVisitor visitor) {
+        return visitor == null ? null : new SrgAnnotation(visitor, this)
+    }
+
+}
+
+class SrgAnnotation extends AnnotationVisitor {
+
+    final SrgText text
+
+    SrgAnnotation(AnnotationVisitor visitor, SrgText text) {
+        super(Opcodes.ASM9, visitor)
+        this.text = text
+    }
+
+    @Override
+    void visit(String name, Object value) {
+        super.visit(name, text.name(value))
+    }
+
+    @Override
+    AnnotationVisitor visitAnnotation(String name, String descriptor) {
+        return text.wrap(super.visitAnnotation(name, descriptor))
+    }
+
+    @Override
+    AnnotationVisitor visitArray(String name) {
+        return text.wrap(super.visitArray(name))
+    }
+
+}
+
+class SrgClass extends ClassVisitor {
+
+    final SrgText text
+
+    SrgClass(ClassVisitor visitor, SrgText text) {
+        super(Opcodes.ASM9, visitor)
+        this.text = text
+    }
+
+    @Override
+    AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+        return text.wrap(super.visitAnnotation(descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitTypeAnnotation(int typeRef, TypePath typePath, String descriptor, boolean visible) {
+        return text.wrap(super.visitTypeAnnotation(typeRef, typePath, descriptor, visible))
+    }
+
+    @Override
+    FieldVisitor visitField(int access, String name, String descriptor, String signature, Object value) {
+        FieldVisitor visitor = super.visitField(access, name, descriptor, signature, text.name(value))
+        return visitor == null ? null : new FieldVisitor(Opcodes.ASM9, visitor) {
+
+            @Override
+            AnnotationVisitor visitAnnotation(String annotation, boolean visible) {
+                return text.wrap(super.visitAnnotation(annotation, visible))
+            }
+
+            @Override
+            AnnotationVisitor visitTypeAnnotation(int typeRef, TypePath typePath, String annotation, boolean visible) {
+                return text.wrap(super.visitTypeAnnotation(typeRef, typePath, annotation, visible))
+            }
+
+        }
+    }
+
+    @Override
+    MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+        MethodVisitor visitor = super.visitMethod(access, name, descriptor, signature, exceptions)
+        return visitor == null ? null : new SrgMethod(visitor, text)
+    }
+
+}
+
+class SrgMethod extends MethodVisitor {
+
+    final SrgText text
+
+    SrgMethod(MethodVisitor visitor, SrgText text) {
+        super(Opcodes.ASM9, visitor)
+        this.text = text
+    }
+
+    @Override
+    void visitLdcInsn(Object value) {
+        super.visitLdcInsn(text.name(value))
+    }
+
+    @Override
+    void visitInvokeDynamicInsn(String name, String descriptor, Handle bootstrap, Object... arguments) {
+        super.visitInvokeDynamicInsn(name, descriptor, bootstrap, arguments.collect { text.name(it) } as Object[])
+    }
+
+    @Override
+    AnnotationVisitor visitAnnotationDefault() {
+        return text.wrap(super.visitAnnotationDefault())
+    }
+
+    @Override
+    AnnotationVisitor visitAnnotation(String descriptor, boolean visible) {
+        return text.wrap(super.visitAnnotation(descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitTypeAnnotation(int typeRef, TypePath typePath, String descriptor, boolean visible) {
+        return text.wrap(super.visitTypeAnnotation(typeRef, typePath, descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitParameterAnnotation(int parameter, String descriptor, boolean visible) {
+        return text.wrap(super.visitParameterAnnotation(parameter, descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitInsnAnnotation(int typeRef, TypePath typePath, String descriptor, boolean visible) {
+        return text.wrap(super.visitInsnAnnotation(typeRef, typePath, descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitTryCatchAnnotation(int typeRef, TypePath typePath, String descriptor, boolean visible) {
+        return text.wrap(super.visitTryCatchAnnotation(typeRef, typePath, descriptor, visible))
+    }
+
+    @Override
+    AnnotationVisitor visitLocalVariableAnnotation(int typeRef, TypePath typePath, Label[] start, Label[] end, int[] index, String descriptor, boolean visible) {
+        return text.wrap(super.visitLocalVariableAnnotation(typeRef, typePath, start, end, index, descriptor, visible))
+    }
+
+}

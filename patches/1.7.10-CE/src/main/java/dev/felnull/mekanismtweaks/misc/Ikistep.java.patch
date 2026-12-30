@@ -1,0 +1,31 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Ikistep.java
+@@ -9,2 +9,3 @@
+ import dev.felnull.mekanismtweaks.MinecraftUtil;
++import dev.felnull.mekanismtweaks.ModPresence;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -13,2 +14,5 @@
+ import mekanism.common.item.ItemFreeRunners;
++import mekanism.mekasuit.common.config.MekaSuitConfig;
++import mekanism.mekasuit.common.content.gear.MekaSuitMobilityHelper;
++import mekanism.mekasuit.common.item.ItemMekaSuitArmor;
+ import net.minecraft.client.entity.EntityClientPlayerMP;
+@@ -34 +38 @@
+-        return boots != null && boots.getItem() instanceof ItemFreeRunners ? boots : null;
++        return boots != null && (boots.getItem() instanceof ItemFreeRunners || mekaStep(boots) > 0) ? boots : null;
+@@ -39 +43,7 @@
+-        return 1.002F + MinecraftUtil.jumpBoostHeightBonus(player) + stepHeight - MinecraftUtil.PLAYER_STEP_HEIGHT;
++        float assist = mekaStep(player.getEquipmentInSlot(1));
++        return (assist > 0 ? stepHeight + assist : stepHeight + 1.002F - MinecraftUtil.PLAYER_STEP_HEIGHT) + MinecraftUtil.jumpBoostHeightBonus(player);
++    }
++
++    private static float mekaStep(ItemStack boots) {
++        return boots != null && ModPresence.exists("mekanismmekasuit") && boots.getItem() instanceof ItemMekaSuitArmor
++                ? MekaSuitMobilityHelper.getStepHeight(boots) : 0;
+@@ -52,2 +57,5 @@
+-        double left = storedEnergy(freeRunners) - MinecraftUtil.fallDamage(player) * 50 * fallEnergyFactor(player)
+-                - ground * MekanismTweaks.energyUsageMidair;
++        double fallDamage = MinecraftUtil.fallDamage(player);
++        double fallCost = freeRunners.getItem() instanceof ItemFreeRunners ? fallDamage * 50 * fallEnergyFactor(player)
++                : Math.ceil(fallDamage * ((ItemMekaSuitArmor) freeRunners.getItem()).getDamageAbsorptionRatio() * MekaSuitConfig.suitDamageUsage);
++        double left = storedEnergy(freeRunners) - fallCost - ground * MekanismTweaks.energyUsageMidair;

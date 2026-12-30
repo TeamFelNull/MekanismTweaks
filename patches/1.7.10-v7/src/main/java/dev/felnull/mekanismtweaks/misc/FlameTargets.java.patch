@@ -1,0 +1,47 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/FlameTargets.java
++++ /dev/null
+@@ -1,44 +0,0 @@
+-package dev.felnull.mekanismtweaks.misc;
+-
+-import mekanism.common.entity.EntityFlame;
+-import net.minecraft.entity.Entity;
+-import net.minecraft.util.AxisAlignedBB;
+-import net.minecraft.util.MathHelper;
+-import net.minecraft.world.World;
+-
+-import java.util.ArrayList;
+-import java.util.HashMap;
+-import java.util.List;
+-import java.util.Map;
+-
+-/** What Flamethrower's flames may hit in a world, gathered once a tick for those in each section, as each goes through all the flames beside it otherwise. */
+-public class FlameTargets {
+-
+-    private static final int REACH = 8; // Beyond the section, for what flames reach out of it and others move in the tick.
+-
+-    private final Map<Long, List<Entity>> sections = new HashMap<>();
+-    private long time;
+-
+-    /** The world has its own. */
+-    public interface Owner {
+-
+-        FlameTargets nin$flameTargets();
+-
+-    }
+-
+-    public List<Entity> within(World world, EntityFlame flame, AxisAlignedBB box) {
+-        if (time != world.getTotalWorldTime()) sections.clear();
+-        time = world.getTotalWorldTime();
+-
+-        int x = MathHelper.floor_double(flame.posX) >> 4, y = MathHelper.floor_double(flame.posY) >> 4, z = MathHelper.floor_double(flame.posZ) >> 4;
+-        List<Entity> targets = new ArrayList<>();
+-        for (Entity target : sections.computeIfAbsent((x & 0x3FFFFFL) << 42 | (z & 0x3FFFFFL) << 20 | y & 0xFFFFF, section -> gather(world, x << 4, y << 4, z << 4)))
+-            if (target.boundingBox.intersectsWith(box)) targets.add(target);
+-        return targets;
+-    }
+-
+-    private static List<Entity> gather(World world, int x, int y, int z) {
+-        return world.getEntitiesWithinAABBExcludingEntity(null, AxisAlignedBB.getBoundingBox(x, y, z, x + 16, y + 16, z + 16).expand(REACH, REACH, REACH), entity -> !(entity instanceof EntityFlame));
+-    }
+-
+-}

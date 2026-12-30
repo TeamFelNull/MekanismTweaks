@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FlamethrowerTargets.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FlamethrowerTargets.java
+@@ -8 +8 @@
+-import net.minecraft.util.math.AxisAlignedBB;
++import net.minecraft.util.AxisAlignedBB;
+@@ -20 +20 @@
+-    @WrapOperation(method = "calculateVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/math/AxisAlignedBB;)Ljava/util/List;", remap = true))
++    @WrapOperation(method = "calculateVector", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;getEntitiesWithinAABBExcludingEntity(Lnet/minecraft/entity/Entity;Lnet/minecraft/util/AxisAlignedBB;)Ljava/util/List;", remap = true))

@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/en_gb.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/en_gb.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Render Settings
++mekanismtweaks.module.fortune_level=Fortune Level
++mekanismtweaks.module.luck_level=Luck Level
++mekanismtweaks.module.frosting_radius=Frosting Radius
++mekanismtweaks.module.counter_damage=Counter Damage
++mekanismtweaks.module.attack_players=Attack Players
++mekanismtweaks.module.attack_hostile=Attack Hostile Mobs
++mekanismtweaks.module.attack_neutral=Attack Neutral Mobs
++mekanismtweaks.module.attack_friendly=Attack Friendly Mobs
++mekanismtweaks.module.attack_other=Attack Other Mobs
++mekanismtweaks.module.attack_nonliving=Attack Other Entities
++mekanismtweaks.module.attack_delay=Attack Delay

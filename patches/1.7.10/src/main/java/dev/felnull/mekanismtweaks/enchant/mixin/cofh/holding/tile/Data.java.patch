@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Data.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/Data.java
+@@ -5,2 +5 @@
+-import mekanism.api.TileNetworkList;
+-import mekanism.common.tile.prefab.TileEntityBasicBlock;
++import mekanism.common.tile.TileEntityBasicBlock;
+@@ -12,2 +11,4 @@
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++
++import java.util.ArrayList;
+ 
+@@ -26 +27 @@
+-    private void writeHolding(NBTTagCompound nbtTags, CallbackInfoReturnable<NBTTagCompound> cir) {
++    private void writeHolding(NBTTagCompound nbtTags, CallbackInfo ci) {
+@@ -31 +32 @@
+-    private void sendHolding(TileNetworkList data, CallbackInfoReturnable<TileNetworkList> cir) {
++    private void sendHolding(ArrayList<Object> data, CallbackInfoReturnable<ArrayList<Object>> cir) {
+@@ -37 +38 @@
+-        if (this instanceof Holding.Tile && ((TileEntityBasicBlock) (Object) this).getWorld().isRemote) ((Holding.Tile) this).nin$setHoldingLevel(dataStream.readInt());
++        if (this instanceof Holding.Tile && ((TileEntityBasicBlock) (Object) this).getWorldObj().isRemote) ((Holding.Tile) this).nin$setHoldingLevel(dataStream.readInt());

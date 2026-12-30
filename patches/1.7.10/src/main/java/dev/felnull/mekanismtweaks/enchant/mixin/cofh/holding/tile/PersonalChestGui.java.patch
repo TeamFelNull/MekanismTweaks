@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestGui.java
+@@ -5 +5 @@
+-import mekanism.client.gui.GuiMekanismTile;
++import mekanism.client.gui.GuiMekanism;
+@@ -7 +6,0 @@
+-import mekanism.common.tile.TileEntityPersonalChest;
+@@ -11 +10 @@
+-abstract class PersonalChestGui extends GuiMekanismTile<TileEntityPersonalChest> {
++abstract class PersonalChestGui extends GuiMekanism {
+@@ -14 +13 @@
+-        super(null, null);
++        super(null);

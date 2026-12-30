@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BlockSilkTouchDrop.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BlockSilkTouchDrop.java
+@@ -4 +3,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -13,2 +12,2 @@
+-    @Invoker("getSilkTouchDrop")
+-    ItemStack nin$getSilkTouchDrop(IBlockState state);
++    @Invoker("createStackedBlock")
++    ItemStack nin$getSilkTouchDrop(int meta);

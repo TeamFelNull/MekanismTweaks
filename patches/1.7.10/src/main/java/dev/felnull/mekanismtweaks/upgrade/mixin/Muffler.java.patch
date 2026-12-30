@@ -1,0 +1,40 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/Muffler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/Muffler.java
+@@ -10,3 +10,3 @@
+-import net.minecraft.block.state.IBlockState;
+-import net.minecraft.client.particle.Particle;
+-import net.minecraft.client.particle.ParticleManager;
++import net.minecraft.block.Block;
++import net.minecraft.client.particle.EffectRenderer;
++import net.minecraft.client.particle.EntityFX;
+@@ -14 +13,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -18 +16,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -24,5 +22 @@
+-    @ModifyArg(method = "playEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;getStateById(I)Lnet/minecraft/block/state/IBlockState;"), index = 0)
+-    private int unmaskBreakSoundState(int id) {
+-        return MufflerEffect.isEncoded(id) ? MufflerEffect.getVanillaData(id) : id;
+-    }
+-
++    // The block id (bits 0-11) and metadata (bits 12-19) that playAuxSFX reads are not touched by the encoding in the upper bits.
+@@ -30,2 +24,2 @@
+-    @ModifyExpressionValue(method = "playEvent", at = @At("MIXINEXTRAS:EXPRESSION"))
+-    private float scaleBreakSound(float volume, @Local(argsOnly = true, ordinal = 1) int data) {
++    @ModifyExpressionValue(method = "playAuxSFX", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private float scaleBreakSound(float volume, @Local(argsOnly = true, ordinal = 4) int data) {
+@@ -35,4 +29,4 @@
+-    @WrapOperation(method = "playEvent", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/ParticleManager;addBlockDestroyEffects(Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/block/state/IBlockState;)V"))
+-    private void scaleBreakParticles(ParticleManager instance, BlockPos pos, IBlockState state,
+-                                     Operation<Void> original, @Local(argsOnly = true, ordinal = 1) int data) {
+-        MufflerEffect.withParticleContext(data, () -> original.call(instance, pos, state));
++    @WrapOperation(method = "playAuxSFX", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/EffectRenderer;addBlockDestroyEffects(IIILnet/minecraft/block/Block;I)V"))
++    private void scaleBreakParticles(EffectRenderer instance, int x, int y, int z, Block block, int meta,
++                                     Operation<Void> original, @Local(argsOnly = true, ordinal = 4) int data) {
++        MufflerEffect.withParticleContext(data, () -> original.call(instance, x, y, z, block, meta));
+@@ -43 +37 @@
+-@Mixin(ParticleManager.class)
++@Mixin(EffectRenderer.class)
+@@ -47 +41 @@
+-    private void filterBreakParticles(Particle effect, CallbackInfo ci) {
++    private void filterBreakParticles(EntityFX effect, CallbackInfo ci) {

@@ -1,0 +1,21 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerEnergy.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerEnergy.java
+@@ -5 +4,0 @@
+-import mekanism.api.energy.IEnergizedItem;
+@@ -6,2 +5,3 @@
+ import mekanism.common.config.MekanismConfig;
++import mekanism.common.util.StorageUtils;
+ import net.minecraft.block.state.IBlockState;
+@@ -29,2 +29,9 @@
+         return EnchantmentEffect.meleeHit(stack, creature, unpowered, MekanismConfig.current().general.disassemblerDamageMax.val() - unpowered,
++                MekanismConfig.current().general.disassemblerEnergyUsageWeapon.val(), stored);
++    }
++
++    /** What its enchantments add to its hit past its attack damage, CEu's whole hit, for the stored energy. */
++    public static double meleeBonus(ItemStack stack, EnumCreatureAttribute creature, double stored) {
++        int unpowered = MekanismConfig.current().general.disassemblerDamageMin.val();
++        return EnchantmentEffect.meleeBonus(stack, creature, unpowered, MekanismConfig.current().general.disassemblerDamageMax.val() - unpowered,
+                 MekanismConfig.current().general.disassemblerEnergyUsageWeapon.val(), stored);
+@@ -81 +88 @@
+-        double stored = stack.getItem() instanceof IEnergizedItem ? ((IEnergizedItem) stack.getItem()).getEnergy(stack) : cost;
++        double stored = StorageUtils.getStoredEnergy(stack);

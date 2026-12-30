@@ -1,0 +1,28 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -29,2 +29,4 @@
+     "DigitalMinerBlockCounts",
++    "DigitalMinerChunkCache",
++    "DigitalMinerChunkCacheLoad",
+     "DigitalMinerContainerDrops",
+@@ -48,2 +50,8 @@
+     "ItemDropMerge",
++    "MekaSuitIkistep",
++    "MekaToolAdaptive",
++    "MekaToolAdaptiveArea",
++    "MekaToolContinuousTool",
++    "MekaToolGabaAna",
++    "MekaToolNestedVein",
+     "MiningClientUpdates",
+@@ -77,2 +85,3 @@
+     "multiblock.AnyShapeReactorController",
++    "multiblock.AnyShapeSPS",
+     "multiblock.AnySideReactorController",
+@@ -79,2 +88,3 @@
+     "multiblock.AnySideReactorModel",
++    "multiblock.UnlimitedFissionReactor",
+     "multiblock.TurbineBladeSweep",
+@@ -98,2 +108,3 @@
+     "multiblock.AnyShapePlasma",
++    "multiblock.AnyShapeSPSCore",
+     "multiblock.TurbineBladesLength",

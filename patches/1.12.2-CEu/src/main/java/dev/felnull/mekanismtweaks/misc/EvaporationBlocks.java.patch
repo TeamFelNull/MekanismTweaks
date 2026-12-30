@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
+@@ -4,2 +4,4 @@
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
++import mekanism.common.config.MekanismConfig;
++import mekanism.common.tile.TileEntityStructuralGlass;
++import mekanism.common.tile.multiblock.TileEntityThermalEvaporationBlock;
++import mekanism.common.tile.multiblock.TileEntityThermalEvaporationController;
+@@ -28 +30 @@
+-        return tile instanceof TileEntityThermalEvaporationBlock;
++        return tile instanceof TileEntityThermalEvaporationBlock || tile instanceof TileEntityStructuralGlass && MekanismConfig.current().mekce.EnableGlassInThermal.val();

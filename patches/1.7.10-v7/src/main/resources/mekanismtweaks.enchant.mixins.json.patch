@@ -1,0 +1,46 @@
+--- a/src/main/resources/mekanismtweaks.enchant.mixins.json
++++ b/src/main/resources/mekanismtweaks.enchant.mixins.json
+@@ -30 +29,0 @@
+-    "cofh.FlamethrowerMultishot",
+@@ -37,4 +35,0 @@
+-    "cofh.holding.GaugeDropper",
+-    "cofh.holding.GaugeDropperUse",
+-    "cofh.holding.HohlraumTank",
+-    "cofh.holding.InductionMatrix",
+@@ -42 +36,0 @@
+-    "cofh.holding.PlacedEnergyItem",
+@@ -44 +37,0 @@
+-    "cofh.holding.PlacedReactorBlock",
+@@ -46 +38,0 @@
+-    "cofh.holding.ReactorBlockWrench",
+@@ -69 +61 @@
+-    "cofh.holding.tile.FusionReactorMember",
++    "cofh.holding.tile.GasTankCapacity",
+@@ -71,9 +62,0 @@
+-    "cofh.holding.tile.GeneratorsMultiblockTile",
+-    "cofh.holding.tile.InductionCellTile",
+-    "cofh.holding.tile.InductionMatrixData",
+-    "cofh.holding.tile.InductionProviderTile",
+-    "cofh.holding.tile.LaserEnergy",
+-    "cofh.holding.tile.LaserStorage",
+-    "cofh.holding.tile.LaserThreshold",
+-    "cofh.holding.tile.LaserTile",
+-    "cofh.holding.tile.LogisticalTransporterSpeed",
+@@ -83 +65,0 @@
+-    "cofh.holding.tile.MultiblockContentsSync",
+@@ -87 +68,0 @@
+-    "cofh.holding.tile.ReactorControllerTile",
+@@ -93 +73,0 @@
+-    "equipment.FlamethrowerFlame",
+@@ -96,2 +75,0 @@
+-    "equipment.Hohlraum",
+-    "equipment.HohlraumTooltip",
+@@ -100,2 +78 @@
+-    "equipment.RobitEnchantPlace",
+-    "equipment.ScubaTank"
++    "equipment.RobitEnchantPlace"
+@@ -108,4 +84,0 @@
+-    "cofh.holding.tile.LaserAmplifierGauge",
+-    "cofh.holding.tile.LaserAmplifierGui",
+-    "equipment.FlamethrowerFlameRender",
+-    "equipment.FlamethrowerInfinity",

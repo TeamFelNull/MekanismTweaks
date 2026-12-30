@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/module/mixin/mekasuit/MagneticAttraction.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/module/mixin/mekasuit/MagneticAttraction.java
+@@ -73 +73 @@
+-        return unit == null ? 0 : MekaGearLevels.units(unit, MekaGearLevels.magneticStage(unit.getEnumConfig("range")));
++        return unit == null ? 0 : MekaGearLevels.magneticStage(unit.getEnumConfig("range"));

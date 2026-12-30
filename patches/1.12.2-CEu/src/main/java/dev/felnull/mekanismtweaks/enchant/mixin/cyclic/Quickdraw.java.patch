@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cyclic/Quickdraw.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cyclic/Quickdraw.java
+@@ -9,2 +9,4 @@
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
++import mekanism.api.gas.Gas;
++import mekanism.api.gas.GasStack;
+ import mekanism.common.CommonPlayerTickHandler;
+@@ -13 +14,0 @@
+-import mekanism.common.item.ItemFlamethrower;
+@@ -58,4 +59,4 @@
+-    @WrapOperation(method = "tickEnd", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemFlamethrower;useGas(Lnet/minecraft/item/ItemStack;)V"))
+-    private void useThrice(ItemFlamethrower instance, ItemStack stack, Operation<Void> original) {
+-        if (CyclicEnchantments.hasQuickdraw(stack)) for (int more = 0; more < 2; more++) original.call(instance, stack);
+-        original.call(instance, stack);
++    @WrapOperation(method = "tickEnd", at = @At(value = "INVOKE", target = "Lmekanism/common/inventory/slot/gas/GasInventorySlot;useGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/Gas;I)Lmekanism/api/gas/GasStack;"))
++    private GasStack useThrice(ItemStack stack, Gas type, int amount, Operation<GasStack> original) {
++        if (CyclicEnchantments.hasQuickdraw(stack)) for (int more = 0; more < 2; more++) original.call(stack, type, amount);
++        return original.call(stack, type, amount);

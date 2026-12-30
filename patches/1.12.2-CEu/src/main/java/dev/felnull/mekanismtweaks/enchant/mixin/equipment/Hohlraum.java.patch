@@ -1,0 +1,123 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/Hohlraum.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/Hohlraum.java
+@@ -2,2 +2,5 @@
+ 
++import com.jerry.mekextras.common.content.reactor.SynchronizedExtraReactorData;
++import com.jerry.mekextras.common.item.ItemNaquadahHohlraum;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+@@ -4,2 +7 @@
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+-import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+@@ -6,2 +8,4 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import com.llamalad7.mixinextras.sugar.Share;
++import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+ import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -9 +12,0 @@
+-import mekanism.api.EnumColor;
+@@ -11 +14,2 @@
+-import mekanism.common.util.LangUtils;
++import mekanism.api.inventory.IInventorySlot;
++import mekanism.common.inventory.slot.gas.GasInventorySlot;
+@@ -13,2 +17,3 @@
+ import mekanism.generators.common.item.ItemHohlraum;
++import mekanism.generators.common.slot.ReactorInventorySlot;
+ import net.minecraft.item.ItemStack;
+@@ -15 +20 @@
+-import net.minecraft.util.NonNullList;
++import net.minecraft.world.World;
+@@ -18,2 +23,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Shadow;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -20 +26,2 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.Inject;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -29 +36 @@
+-        return gasStack != null && (gasStack.amount >= ItemHohlraum.MAX_GAS || EnchantmentEffect.hasInfinity(hohlraum));
++        return gasStack != null && (gasStack.amount >= ItemHohlraum.getMaxGasCapacity() || EnchantmentEffect.hasInfinity(hohlraum));
+@@ -32,4 +39,3 @@
+-    @WrapOperation(method = "vaporiseHohlraum", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/NonNullList;set(ILjava/lang/Object;)Ljava/lang/Object;", remap = true))
+-    private Object keepHohlraum(NonNullList<ItemStack> instance, int p_set_1_, Object p_set_2_, Operation<Object> original) {
+-        ItemStack hohlraum = instance.get(p_set_1_);
+-        return EnchantmentEffect.hasInfinity(hohlraum) || EnchantmentEffect.negateDamage(hohlraum) ? hohlraum : original.call(instance, p_set_1_, p_set_2_);
++    @WrapWithCondition(method = "vaporiseHohlraum", at = @At(value = "INVOKE", target = "Lmekanism/api/inventory/IInventorySlot;setEmpty()V"))
++    private boolean keepHohlraum(IInventorySlot instance, @Local ItemStack hohlraum) {
++        return !EnchantmentEffect.hasInfinity(hohlraum) && !EnchantmentEffect.negateDamage(hohlraum);
+@@ -42 +48 @@
+-class HohlraumTooltip {
++abstract class HohlraumReady {
+@@ -44,4 +50,6 @@
+-    @SideOnly(Side.CLIENT)
+-    @ModifyArg(method = "addInformation", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 4, remap = false), remap = true)
+-    private Object showReadyWithEnough(Object e, @Local(argsOnly = true) ItemStack itemstack, @Local GasStack gasStack) {
+-        return gasStack.amount >= ItemHohlraum.MAX_GAS || EnchantmentEffect.hasInfinity(itemstack) ? EnumColor.DARK_GREEN + LangUtils.localize("tooltip.readyForReaction") + "!" : e;
++    @Shadow public abstract GasStack getContainedGas(ItemStack stack);
++
++    @ModifyReturnValue(method = "isReadyForReaction", at = @At("RETURN"))
++    private boolean readyWithEnough(boolean original, ItemStack stack) {
++        GasStack gas = getContainedGas(stack);
++        return gas != null && (gas.amount >= ItemHohlraum.getMaxGasCapacity() || EnchantmentEffect.hasInfinity(stack));
+@@ -50 +58,59 @@
+ }
++
++@RequiresMod("mekanism_extras")
++@Mixin(value = SynchronizedExtraReactorData.class, remap = false)
++abstract class NaquadahHohlraum {
++
++    @WrapWithCondition(method = "igniteHohlraum", at = @At(value = "INVOKE", target = "Lmekanism/generators/common/slot/ReactorInventorySlot;setEmpty()V"))
++    private boolean keepHohlraum(ReactorInventorySlot instance, @Local ItemStack stack) {
++        return !EnchantmentEffect.hasInfinity(stack) && !EnchantmentEffect.negateDamage(stack);
++    }
++
++    @Shadow public boolean burning;
++
++    @Shadow protected abstract void injectFuel();
++
++    @Shadow protected abstract boolean burnFromFuel();
++
++    // As Fusion Reactor, it burns in the tick it is ignited, and out of fuel goes out for a tick before what is left of the Hohlraum ignites it again.
++
++    @Inject(method = "tick", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/content/reactor/SynchronizedExtraReactorData;igniteHohlraum()V", shift = At.Shift.AFTER))
++    private void burnAtOnce(World world, CallbackInfo ci) {
++        if (!burning) return;
++        injectFuel();
++        burnFromFuel();
++    }
++
++    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/content/reactor/SynchronizedExtraReactorData;burnFromFuel()Z"))
++    private boolean goOut(boolean burnt, @Share("isOut") LocalBooleanRef isOut) {
++        isOut.set(!burnt);
++        return burnt;
++    }
++
++    @ModifyExpressionValue(method = "tick", at = @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/content/reactor/SynchronizedExtraReactorData;hasReadyHohlraum()Z"))
++    private boolean igniteNextTick(boolean ready, @Share("isOut") LocalBooleanRef isOut) {
++        return ready && !isOut.get();
++    }
++
++}
++
++@RequiresMod("mekanism_extras")
++@Mixin(value = ItemNaquadahHohlraum.class, remap = false)
++abstract class NaquadahHohlraumReady {
++
++    @Shadow public abstract GasStack getContainedGas(ItemStack stack);
++
++    /** As a Hohlraum (readyWithEnough), for the reactor and the tooltip. */
++    @ModifyReturnValue(method = "isReadyForReaction", at = @At("RETURN"))
++    private boolean readyWithEnough(boolean original, ItemStack stack) {
++        GasStack gas = getContainedGas(stack);
++        return gas != null && (gas.amount >= ItemNaquadahHohlraum.CAPACITY || EnchantmentEffect.hasInfinity(stack));
++    }
++
++    @SideOnly(Side.CLIENT)
++    @ModifyExpressionValue(method = "addInformation", at = @At(value = "CONSTANT", args = "intValue=100"), remap = true)
++    private int showHolding(int original, @Local(argsOnly = true) ItemStack stack) {
++        return GasInventorySlot.getTankCapacity(stack, 0);
++    }
++
++}

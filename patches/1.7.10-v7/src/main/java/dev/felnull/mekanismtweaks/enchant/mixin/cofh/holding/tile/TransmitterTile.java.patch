@@ -1,0 +1,48 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/TransmitterTile.java
+@@
+-import mekanism.common.multipart.MultipartTransporter;
+@@ -14 +13,0 @@
+-import mekanism.common.multipart.PartThermodynamicConductor;
+@@ -15,2 +14,3 @@
+ import mekanism.common.multipart.PartUniversalCable;
++import mekanism.common.transporter.InvStack;
+ import net.minecraft.item.ItemStack;
+@@ -95,2 +95 @@
+-    @ModifyExpressionValue(method = "*", at = {@At(value = "FIELD", target = "Lmekanism/common/Tier$TubeTier;tubeCapacity:I"),
+-            @At(value = "FIELD", target = "Lmekanism/common/Tier$TubeTier;tubePullAmount:I")})
++    @ModifyReturnValue(method = "getCapacity", at = @At("RETURN"))
+@@ -106,3 +105,8 @@
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$TransporterTier;pullAmount:I"))
+-    private int holdingPull(int original) {
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) this).nin$getHoldingLevel());
++    /** Mekanism takes a single item of the top stack. */
++    @ModifyExpressionValue(method = "pullItems", at = @At(value = "INVOKE", target = "Lmekanism/common/util/InventoryUtils;takeTopItem(Lnet/minecraft/inventory/IInventory;I)Lmekanism/common/transporter/InvStack;"))
++    private InvStack holdingPull(InvStack original) {
++        if (original != null) {
++            ItemStack stack = original.itemStacks.get(0);
++            stack.stackSize = Math.min(EnchantmentEffect.holdingCapacity(1, ((Holding.Tile) this).nin$getHoldingLevel()), original.inventory.getStackInSlot(original.slotIDs.get(0)).stackSize);
++        }
++        return original;
+@@
+-
+-@Mixin(value = MultipartTransporter.class, remap = false)
+-class LogisticalTransporterSpeed {
+-
+-    @ModifyExpressionValue(method = "update", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$TransporterTier;speed:I"))
+-    private int holdingSpeed(int original) {
+-        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) ((MultipartTransporter) (Object) this).getPart()).nin$getHoldingLevel());
+-    }
+-
+-}
+-
+-@Mixin(value = PartThermodynamicConductor.class, remap = false)
+-class ThermodynamicConductorTile {
+-
+-    /** The inverse of the heat capacity, which Holding multiplies. */
+-    @ModifyExpressionValue(method = "*", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$ConductorTier;inverseHeatCapacity:D"))
+-    private double holdingHeatCapacity(double original) {
+-        return original / EnchantmentEffect.holdingCapacity(1d, ((Holding.Tile) this).nin$getHoldingLevel());
+-    }
+-
+-}

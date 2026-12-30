@@ -1,0 +1,58 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MiningPower.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MiningPower.java
+@@ -25,2 +25,21 @@
+ 
++    public static int veinLimit(int count, int range, int width, int height, int groups) {
++        double perGroup = MekanismTweaks.veinSizePerRange == 0 ? count : (double) range * MekanismTweaks.veinSizePerRange;
++        double blasting = MekanismTweaks.veinSizePerBlasting == 0 ? 1 : MekanismTweaks.veinSizePerBlasting * Math.sqrt((double) width * height);
++        return (int) (perGroup * blasting * groups);
++    }
++
++    public static int veinNeighbors(int blastRadius) {
++        return (int) Math.min(GabaAna.MAX_NEIGHBOR_RANGE, GabaAna.neighborRange() + (long) blastRadius * MekanismTweaks.neighborRangePerBlasting);
++    }
++
++    public static double veinEnergy(double rate, int limit, int count, double jumpSquared) {
++        return rate * veinSizeEnergyMultiplier(limit, limit) * veinMultiplier(count) * jumpSquared;
++    }
++
++    private static double veinSizeEnergyMultiplier(int limit, int baseCount) {
++        int sizePerRange = MekanismTweaks.veinSizePerRange;
++        return limit / (sizePerRange == 0 ? (double) Math.max(1, baseCount) : 2D * sizePerRange);
++    }
++
+     public static double veinMultiplier(int count) {
+@@ -32,2 +51,33 @@
+         return veinTarget ? 0.5 * distance * Math.sqrt(distance) : (double) distance * distance;
++    }
++
++    public static final class VeinBudget {
++        private final int count, range, width, height;
++        private int mined;
++        private double sizeEnergyMultiplier;
++
++        public VeinBudget(int count, int range, int width, int height) {
++            this.count = count;
++            this.range = range;
++            this.width = width;
++            this.height = height;
++        }
++
++        public int extraBlocks(int groups, int roots) {
++            int limit = veinLimit(count, range, width, height, groups);
++            sizeEnergyMultiplier = veinSizeEnergyMultiplier(limit, count);
++            return limit - roots;
++        }
++
++        public double nextEnergy(double rate, double jumpSquared) {
++            return energyForMultiplier(rate, GabaAna.Harvest.veinCountOrDistanceMultiplier(mined + 1) * jumpSquared);
++        }
++
++        public double energyForMultiplier(double rate, double multiplier) {
++            return rate * sizeEnergyMultiplier * multiplier;
++        }
++
++        public void recordMined() {
++            mined++;
++        }
+     }

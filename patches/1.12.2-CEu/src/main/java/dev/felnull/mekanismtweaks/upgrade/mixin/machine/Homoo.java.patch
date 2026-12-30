@@ -1,0 +1,155 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
+@@ -2,3 +2,6 @@
+ 
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.misc.DigitalMinerOverflow;
++import dev.felnull.mekanismtweaks.upgrade.IExcessOperations;
+ import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+@@ -6,2 +9,5 @@
+ import dev.felnull.mekanismtweaks.upgrade.Temp;
++import mekanism.api.Action;
++import mekanism.api.AutomationType;
++import mekanism.api.inventory.IInventorySlot;
+ import mekanism.common.Upgrade;
+@@ -8,5 +14,2 @@
+-import mekanism.common.base.ILogisticalTransporter;
+-import mekanism.common.capabilities.Capabilities;
+-import mekanism.common.content.transporter.TransitRequest;
+-import mekanism.common.content.transporter.TransitRequest.TransitResponse;
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.content.miner.ThreadMinerSearch;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -14,6 +17 @@
+-import mekanism.common.util.CapabilityUtils;
+-import mekanism.common.util.InventoryUtils;
+-import mekanism.common.util.TransporterUtils;
+-import net.minecraft.item.ItemStack;
+-import net.minecraft.tileentity.TileEntity;
+-import net.minecraft.util.EnumFacing;
++import mekanism.common.util.MekanismUtils;
+@@ -30 +27,0 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+@@ -33 +30 @@
+-public abstract class Homoo implements IProgressData {
++public abstract class Homoo implements IExcessOperations.Operator {
+@@ -35 +32 @@
+-    @Shadow public abstract void onUpdate();
++    @Shadow private void tryMineBlock() { throw new AssertionError(); }
+@@ -40,2 +37,4 @@
+ 
++    @Shadow public int delayLength;
++
+     @Shadow public TileComponentUpgrade upgradeComponent;
+@@ -45 +44 @@
+-    @Inject(method = "onUpdate", at = @At("TAIL"))
++    @Inject(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;doEject:Z", opcode = Opcodes.GETFIELD))
+@@ -47 +46 @@
+-        Temp.injectProgress(this, this::onUpdate);
++        IExcessOperations.Laps.operate(this);
+@@ -50 +49,60 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;add(Ljava/util/List;)V"))
++    @Unique private boolean nin$noRoom; // For the drops of the block last tried this tick, which used the tick's energy.
++
++    @Inject(method = "onUpdateServer", at = @At("HEAD"))
++    private void startTick(CallbackInfo ci) {
++        nin$noRoom = false;
++    }
++
++    @ModifyExpressionValue(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;canInsert(Ljava/util/List;)Z"))
++    private boolean findRoom(boolean room) {
++        nin$noRoom = !room;
++        return room;
++    }
++
++    @Unique
++    private boolean nin$mines() {
++        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
++        return miner.running && !miner.isInvalid() && miner.searcher.state == ThreadMinerSearch.State.FINISHED && !miner.oresToMine.isEmpty() && MekanismUtils.canFunction(miner);
++    }
++
++    @Override
++    public void nin$operate() {
++        if (!nin$mines() || !((DigitalMinerOverflow.Holder) this).nin$getOverflow().isEmpty()) return;
++
++        if (!Temp.isInjecting.get() && !nin$noRoom) {
++            TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
++            double energy = miner.getPerTick();
++            if (miner.getMainEnergyContainer().extract(energy, Action.SIMULATE, AutomationType.INTERNAL) != energy) return;
++            miner.getMainEnergyContainer().extract(energy, Action.EXECUTE, AutomationType.INTERNAL);
++            miner.setActive(true);
++        }
++        tryMineBlock();
++    }
++
++    @Override
++    public boolean nin$outputFull() {
++        return nin$noRoom || nin$mines() && !((DigitalMinerOverflow.Holder) this).nin$getOverflow().isEmpty();
++    }
++
++    /** Ejects a kind of item, leaving the delay to the ticks. */
++    @Override
++    public boolean nin$eject() {
++        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
++        if (!miner.doEject) return false;
++
++        int items = nin$items(), delayTicks = miner.delayTicks;
++        ejectOutputsAtomically();
++        miner.delayTicks = delayTicks;
++        boolean ejected = nin$items() < items;
++        ((DigitalMinerOverflow.Holder) this).nin$drainOverflow();
++        return ejected;
++    }
++
++    @Unique
++    private int nin$items() {
++        return ((TileEntityDigitalMiner) (Object) this).getMiningOutputSlots().stream().mapToInt(IInventorySlot::getCount).sum();
++    }
++
++    @Shadow abstract void ejectOutputsAtomically();
++
++    @Inject(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;add(Ljava/util/List;)V"))
+@@ -55 +113 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityDigitalMiner;delay:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;delay:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+@@ -60,5 +117,0 @@
+-    @Inject(method = "getPerTick", at = @At("HEAD"), cancellable = true)
+-    private void correctEnergyPerTick(CallbackInfoReturnable<Double> cir) {
+-        if (Temp.isInjecting.get()) cir.setReturnValue(0.);
+-    }
+-
+@@ -67 +120 @@
+-        return Temp.limitTicksRequired(getDelay(), MekanismTweaks.maxOperationsDigitalMiner);
++        return Temp.limitTicksRequired(delayLength, MekanismTweaks.maxOperationsDigitalMiner); // CEu's getDelay() is at least 0.
+@@ -85,23 +138 @@
+-    @Unique
+-    private int nin$items() {
+-        return ((TileEntityDigitalMiner) (Object) this).inventory.stream().mapToInt(ItemStack::getCount).sum();
+-    }
+-
+-    /** A kind of item, as Mekanism ejects every 10 ticks. */
+-    @Override
+-    public boolean nin$ejectOutputs() {
+-        TileEntityDigitalMiner miner = (TileEntityDigitalMiner) (Object) this;
+-        TransitRequest ejectMap = miner.getEjectItemMap();
+-        TileEntity ejectInv = miner.getEjectInv(), ejectTile = miner.getEjectTile();
+-        if (!miner.doEject || ejectMap.isEmpty() || ejectInv == null || ejectTile == null) return false;
+-
+-        EnumFacing side = miner.facing.getOpposite();
+-        ILogisticalTransporter capability = CapabilityUtils.getCapability(ejectInv, Capabilities.LOGISTICAL_TRANSPORTER_CAPABILITY, side);
+-        TransitResponse response = capability == null ? InventoryUtils.putStackInInventory(ejectInv, ejectMap, side, false) : TransporterUtils.insert(ejectTile, capability, ejectMap, null, true, 0);
+-        if (response.isEmpty()) return false;
+-        int held = nin$items();
+-        response.getInvStack(ejectTile, side).use(); // Takes them through the bounding block there, which may not.
+-        return nin$items() < held;
+-    }
+-
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityDigitalMiner;delay:I", opcode = Opcodes.GETFIELD, ordinal = 2))
++    @Redirect(method = "onUpdateServer", at = @At(value = "FIELD", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;delay:I", opcode = Opcodes.GETFIELD, ordinal = 2))
+@@ -117 +148 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(ILnet/minecraft/util/math/BlockPos;I)V", remap = true))
++    @Redirect(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(ILnet/minecraft/util/math/BlockPos;I)V", remap = true))
+@@ -120 +151 @@
+-        if (muffling < Upgrade.MUFFLING.getMax())
++        if (muffling < Upgrade.MUFFLING.getMaxInstalled())

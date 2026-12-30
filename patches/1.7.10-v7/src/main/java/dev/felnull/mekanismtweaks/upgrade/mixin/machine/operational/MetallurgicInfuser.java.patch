@@ -1,0 +1,40 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
+@@ -10,2 +10,4 @@
+-import mekanism.common.InfuseStorage;
+-import mekanism.common.recipe.machines.MetallurgicInfuserRecipe;
++import mekanism.api.infuse.InfusionInput;
++import mekanism.api.infuse.InfusionOutput;
++import mekanism.common.IUpgradeManagement;
++import mekanism.common.recipe.RecipeHandler;
+@@ -12,2 +14,3 @@
+ import mekanism.common.tile.TileEntityMetallurgicInfuser;
++import mekanism.common.util.MekanismUtils;
+ import org.objectweb.asm.Opcodes;
+@@ -25,2 +27,0 @@
+-    @Shadow public InfuseStorage infuseStored;
+-
+@@ -29 +30 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;operate(Lmekanism/common/recipe/machines/MetallurgicInfuserRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;operate()V"))
+@@ -44 +45 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityMetallurgicInfuser;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
+@@ -50,6 +51,5 @@
+-    private boolean infuseFromSlot(MetallurgicInfuserRecipe recipe, Operation<Boolean> original) {
+-        if (recipe != null) {
+-            TileEntityMetallurgicInfuser infuser = (TileEntityMetallurgicInfuser) (Object) this;
+-            infuser.inventory[1] = UseUnconvertedSecondaryFuel.use(infuser.inventory[1], infuseStored, recipe.getInput().infuse, recipe.getInput().infuse.amount);
+-        }
+-        return original.call(recipe);
++    private boolean infuseFromSlot(Operation<Boolean> original) {
++        TileEntityMetallurgicInfuser infuser = (TileEntityMetallurgicInfuser) (Object) this;
++        InfusionOutput output = infuser.inventory[2] == null ? null : RecipeHandler.getMetallurgicInfuserOutput(InfusionInput.getInfusion(infuser.type, infuser.infuseStored, infuser.inventory[2]), false);
++        if (output != null) infuser.inventory[1] = UseUnconvertedSecondaryFuel.use(infuser.inventory[1], infuser, output, output.getInfuseRequired());
++        return original.call();
+@@ -58 +58 @@
+-    @Shadow public int ticksRequired;
++    @Shadow public int TICKS_REQUIRED;
+@@ -64 +64 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(MekanismUtils.getTicks((IUpgradeManagement) this, TICKS_REQUIRED), MekanismTweaks.maxOperationsOther);

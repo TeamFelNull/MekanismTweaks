@@ -1,0 +1,84 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
+@@ -17 +17 @@
+-import mekanism.api.IEvaporationSolar;
++import mekanism.api.ISalinationSolar;
+@@ -19,4 +19,4 @@
+-import mekanism.client.render.tileentity.RenderThermalEvaporationController;
+-import mekanism.client.render.tileentity.RenderThermalEvaporationController.SalinationRenderData;
+-import mekanism.common.tile.TileEntityThermalEvaporationBlock;
+-import mekanism.common.tile.TileEntityThermalEvaporationController;
++import mekanism.client.render.tileentity.RenderSalinationController;
++import mekanism.client.render.tileentity.RenderSalinationController.SalinationRenderData;
++import mekanism.common.tile.TileEntitySolarEvaporationBlock;
++import mekanism.common.tile.TileEntitySolarEvaporationController;
+@@ -46,2 +46,2 @@
+-@Mixin(value = TileEntityThermalEvaporationController.class, remap = false)
+-public abstract class UnlimitedThermalEvaporationPlant extends TileEntityThermalEvaporationBlock implements OpenTower.Plant {
++@Mixin(value = TileEntitySolarEvaporationController.class, remap = false)
++public abstract class UnlimitedThermalEvaporationPlant extends TileEntitySolarEvaporationBlock implements OpenTower.Plant {
+@@ -49 +49 @@
+-    @Shadow public int height, renderY;
++    @Shadow public int height;
+@@ -51 +51 @@
+-    @Shadow public IEvaporationSolar[] solars;
++    @Shadow public ISalinationSolar[] solars;
+@@ -53 +53 @@
+-    @Unique private int nin$minX, nin$minZ;
++    @Unique private int nin$minX, nin$floorY, nin$minZ;
+@@ -70 +70 @@
+-        OpenTower tower = OpenTower.find(new EvaporationBlocks((TileEntityThermalEvaporationController) (Object) this), xCoord, yCoord, zCoord, back.offsetX, back.offsetZ);
++        OpenTower tower = OpenTower.find(new EvaporationBlocks((TileEntitySolarEvaporationController) (Object) this), xCoord, yCoord, zCoord, back.offsetX, back.offsetZ);
+@@ -74 +74 @@
+-        renderY = tower.floor + 1;
++        nin$floorY = tower.floor + 1;
+@@ -78 +78 @@
+-        solars = tower.solars.stream().map(panel -> (IEvaporationSolar) worldObj.getTileEntity(panel[0], panel[1], panel[2])).toArray(IEvaporationSolar[]::new);
++        solars = tower.solars.stream().map(panel -> (ISalinationSolar) worldObj.getTileEntity(panel[0], panel[1], panel[2])).toArray(ISalinationSolar[]::new);
+@@ -112 +112 @@
+-    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
++    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
+@@ -114,2 +114,3 @@
+         data.add(nin$minX);
++        data.add(nin$floorY);
+         data.add(nin$minZ);
+@@ -119 +120 @@
+-    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
++    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
+@@ -122,2 +123,3 @@
+         nin$minX = dataStream.readInt();
++        nin$floorY = dataStream.readInt();
+         nin$minZ = dataStream.readInt();
+@@ -129 +131 @@
+-        return location == null || !MekanismTweaks.unlimitThermalEvaporationPlant ? location : new Coord4D(nin$minX, renderY, nin$minZ, location.dimensionId);
++        return location == null || !MekanismTweaks.unlimitThermalEvaporationPlant ? location : new Coord4D(nin$minX, nin$floorY, nin$minZ, location.dimensionId);
+@@ -135 +137 @@
+-@Mixin(value = TileEntityThermalEvaporationBlock.ControllerFinder.class, remap = false)
++@Mixin(value = TileEntitySolarEvaporationBlock.ControllerFinder.class, remap = false)
+@@ -138 +140 @@
+-    @Shadow public TileEntityThermalEvaporationController found;
++    @Shadow public TileEntitySolarEvaporationController found;
+@@ -144 +146 @@
+-    @WrapWithCondition(method = "loop", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V"))
++    @WrapWithCondition(method = "loop", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V"))
+@@ -150,2 +152,2 @@
+-    @Inject(method = "find", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityThermalEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V", shift = At.Shift.AFTER))
+-    private void lookFurther(CallbackInfoReturnable<TileEntityThermalEvaporationController> cir) {
++    @Inject(method = "find", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V", shift = At.Shift.AFTER))
++    private void lookFurther(CallbackInfoReturnable<TileEntitySolarEvaporationController> cir) {
+@@ -163 +165 @@
+-@Mixin(value = RenderThermalEvaporationController.class, remap = false)
++@Mixin(value = RenderSalinationController.class, remap = false)
+@@ -168,2 +170,2 @@
+-    @ModifyExpressionValue(method = "renderAModelAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityThermalEvaporationController;height:I"))
+-    private int raiseWater(int height, @Local(argsOnly = true) TileEntityThermalEvaporationController tileEntity) {
++    @ModifyExpressionValue(method = "renderAModelAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntitySolarEvaporationController;height:I"))
++    private int raiseWater(int height, @Local(argsOnly = true) TileEntitySolarEvaporationController tileEntity) {
+@@ -173,2 +175,2 @@
+-    @WrapOperation(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/tileentity/RenderThermalEvaporationController;getListAndRender(Lmekanism/client/render/tileentity/RenderThermalEvaporationController$SalinationRenderData;Lnet/minecraftforge/fluids/Fluid;)[Lmekanism/client/render/MekanismRenderer$DisplayInteger;"))
+-    private DisplayInteger[] listNone(RenderThermalEvaporationController renderer, SalinationRenderData data, Fluid fluid, Operation<DisplayInteger[]> original) {
++    @WrapOperation(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/tileentity/RenderSalinationController;getListAndRender(Lmekanism/client/render/tileentity/RenderSalinationController$SalinationRenderData;Lnet/minecraftforge/fluids/Fluid;)[Lmekanism/client/render/MekanismRenderer$DisplayInteger;"))
++    private DisplayInteger[] listNone(RenderSalinationController renderer, SalinationRenderData data, Fluid fluid, Operation<DisplayInteger[]> original) {
+@@ -180 +182 @@
+-    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntityThermalEvaporationController tileEntity, @Local SalinationRenderData data) {
++    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntitySolarEvaporationController tileEntity, @Local SalinationRenderData data) {

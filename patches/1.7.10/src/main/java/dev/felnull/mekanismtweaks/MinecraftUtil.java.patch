@@ -1,0 +1,123 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MinecraftUtil.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MinecraftUtil.java
+@@ -2,2 +2,3 @@
+ 
++import cpw.mods.fml.relauncher.ReflectionHelper;
+ import net.minecraft.enchantment.Enchantment;
+@@ -8 +8,0 @@
+-import net.minecraft.init.MobEffects;
+@@ -10,2 +10,3 @@
+ import net.minecraft.nbt.NBTTagList;
++import net.minecraft.potion.Potion;
+ import net.minecraft.potion.PotionEffect;
+@@ -12 +13 @@
+-import net.minecraft.util.CombatRules;
++import net.minecraft.util.AxisAlignedBB;
+@@ -14,4 +15,2 @@
+-import net.minecraft.util.EnumFacing;
+-import net.minecraft.util.math.AxisAlignedBB;
+-import net.minecraft.util.math.MathHelper;
+-import net.minecraft.util.math.Vec3d;
++import net.minecraft.util.MathHelper;
++import net.minecraft.util.Vec3;
+@@ -20 +18,0 @@
+-import net.minecraftforge.fml.relauncher.ReflectionHelper;
+@@ -21,2 +19,3 @@
+ 
++import java.util.ArrayList;
+ import java.util.List;
+@@ -27 +26 @@
+-    public static final float PLAYER_STEP_HEIGHT = 0.6F; // As EntityLivingBase sets it.
++    public static final float PLAYER_STEP_HEIGHT = 0.5F; // As EntityLivingBase sets it.
+@@ -30 +29 @@
+-    private static final double MIN_MOVEMENT_DISTANCE = 0.003D; // EntityLivingBase.onLivingUpdate zeros smaller velocity components.
++    private static final double MIN_MOVEMENT_DISTANCE = 0.005D; // EntityLivingBase.onLivingUpdate zeros smaller velocity components.
+@@ -35 +34 @@
+-            String touch = ReflectionHelper.findMethod(Entity.class, "onCollideWithPlayer", "func_70100_b_", EntityPlayer.class).getName();
++            String touch = ReflectionHelper.findMethod(Entity.class, null, new String[]{"onCollideWithPlayer", "func_70100_b_"}, EntityPlayer.class).getName();
+@@ -45 +44 @@
+-        return MathHelper.clamp(num, min, max);
++        return MathHelper.clamp_double(num, min, max);
+@@ -49,2 +48,10 @@
+-        Vec3d look = Vec3d.fromPitchYaw(player.rotationPitch, player.rotationYaw);
+-        return EnumFacing.getFacingFromVector((float) look.x, (float) look.y, (float) look.z).getYOffset();
++        Vec3 look = lookVector(player);
++        return Math.abs(look.yCoord) >= Math.max(Math.abs(look.xCoord), Math.abs(look.zCoord))
++                ? (look.yCoord < 0 ? -1 : 1) : 0;
++    }
++
++    public static Vec3 lookVector(EntityPlayer player) {
++        float yaw = -player.rotationYaw * (float) Math.PI / 180F - (float) Math.PI;
++        float pitch = -player.rotationPitch * (float) Math.PI / 180F;
++        float horizontal = -MathHelper.cos(pitch);
++        return Vec3.createVectorHelper(MathHelper.sin(yaw) * horizontal, MathHelper.sin(pitch), MathHelper.cos(yaw) * horizontal);
+@@ -60 +67 @@
+-        PotionEffect effect = entity.getActivePotionEffect(MobEffects.JUMP_BOOST);
++        PotionEffect effect = entity.getActivePotionEffect(Potion.jump);
+@@ -66 +73 @@
+-    private static double jumpHeight(double motion) {
++    public static double jumpHeight(double motion) {
+@@ -74,2 +81,2 @@
+-        AxisAlignedBB sweep = box.expand(x, step, z);
+-        if (!highest) sweep = sweep.expand(0, Math.nextDown(box.minY) - box.minY, 0); // Include floors flush with the feet.
++        AxisAlignedBB sweep = box.addCoord(x, step, z);
++        if (!highest) sweep = sweep.addCoord(0, Math.nextDown(box.minY) - box.minY, 0); // Include floors flush with the feet.
+@@ -83 +90 @@
+-            AxisAlignedBB raised = box.offset(0, floor, 0);
++            AxisAlignedBB raised = box.getOffsetBoundingBox(0, floor, 0);
+@@ -85 +92 @@
+-            raised = raised.offset(dx, 0, 0);
++            raised = raised.getOffsetBoundingBox(dx, 0, 0);
+@@ -87 +94,2 @@
+-            raised = raised.offset(0, 0, dz); // Sliding along what it hits, as vanilla moves it up there: into a wall, the sideways part goes on.
++            raised = raised.getOffsetBoundingBox(0, 0, dz); // Sliding along what it hits, as vanilla moves it up there: into a wall, the sideways part goes on.
++            if (block.intersectsWith(AxisAlignedBB.getBoundingBox(raised.minX, box.minY, raised.minZ, raised.maxX, raised.minY, raised.maxZ))) rise = floor; // It ends up on this floor.
+@@ -100 +108 @@
+-    /** The collision boxes in area, as vanilla gathers them for a move. */
++    /** Gathers the collision boxes separately from the list used by Entity.moveEntity. */
+@@ -102,2 +110,9 @@
+-        int top = collisionTop(entity.world, area);
+-        return entity.world.getCollisionBoxes(entity, area.setMaxY(Math.max(area.minY, Math.min(area.maxY, top))));
++        List<AxisAlignedBB> boxes = new ArrayList<>();
++        int top = Math.min((int) Math.ceil(area.maxY), collisionTop(entity.worldObj, area));
++        for (int i = (int) Math.floor(area.minX); i < area.maxX; i++)
++            for (int k = (int) Math.floor(area.minZ); k < area.maxZ; k++) {
++                if (!entity.worldObj.blockExists(i, 0, k)) continue;
++                for (int y = (int) Math.floor(area.minY) - 1; y < top; y++) // From the one below, as fences stand higher than a block.
++                    entity.worldObj.getBlock(i, y, k).addCollisionBoxesToList(entity.worldObj, i, y, k, area, boxes, entity);
++            }
++        return boxes;
+@@ -113 +128,2 @@
+-                Chunk chunk = world.getChunkProvider().getLoadedChunk(x, z);
++                if (!world.getChunkProvider().chunkExists(x, z)) continue;
++                Chunk chunk = world.getChunkFromChunkCoords(x, z);
+@@ -121,2 +137,2 @@
+-        PotionEffect jumpBoost = entity.getActivePotionEffect(MobEffects.JUMP_BOOST);
+-        return Math.max(0, MathHelper.ceil(entity.fallDistance - 3 - (jumpBoost == null ? 0 : jumpBoost.getAmplifier() + 1)));
++        PotionEffect jumpBoost = entity.getActivePotionEffect(Potion.jump);
++        return Math.max(0, MathHelper.ceiling_float_int(entity.fallDistance - 3 - (jumpBoost == null ? 0 : jumpBoost.getAmplifier() + 1)));
+@@ -125 +141 @@
+-    /** The share of fall damage left after Resistance and the armor's enchantments, as EntityLivingBase.applyPotionDamageCalculations takes them off. */
++    /** The share of fall damage left after Resistance and the armor's enchantments, as EntityLivingBase.applyPotionDamageCalculations takes them off on average. */
+@@ -128 +144 @@
+-        PotionEffect resistance = entity.getActivePotionEffect(MobEffects.RESISTANCE);
++        PotionEffect resistance = entity.getActivePotionEffect(Potion.resistance);
+@@ -130,6 +146,6 @@
+-        int modifier = 0; // Summed here, since EnchantmentHelper.getEnchantmentModifierDamage keeps the source in an object the integrated server's thread also uses and clears.
+-        for (ItemStack stack : entity.getArmorInventoryList()) {
+-            NBTTagList enchantments = stack.getEnchantmentTagList();
+-            for (int i = 0; i < enchantments.tagCount(); i++) {
+-                Enchantment enchantment = Enchantment.getEnchantmentByID(enchantments.getCompoundTagAt(i).getShort("id"));
+-                if (enchantment != null) modifier += enchantment.calcModifierDamage(enchantments.getCompoundTagAt(i).getShort("lvl"), DamageSource.FALL);
++        int sum = 0;
++        for (ItemStack stack : entity.getLastActiveItems()) {
++            NBTTagList enchantments = stack == null ? null : stack.getEnchantmentTagList();
++            for (int i = 0; enchantments != null && i < enchantments.tagCount(); i++) {
++                Enchantment enchantment = Enchantment.enchantmentsList[enchantments.getCompoundTagAt(i).getShort("id")];
++                if (enchantment != null) sum += enchantment.calcModifierDamage(enchantments.getCompoundTagAt(i).getShort("lvl"), DamageSource.fall);
+@@ -138 +154,4 @@
+-        return modifier > 0 ? CombatRules.getDamageAfterMagicAbsorb(factor, modifier) : factor;
++        sum = Math.min(sum, 25);
++        float modifier = 0; // EnchantmentHelper.getEnchantmentModifierDamage picks it at random from about half the sum up to the sum, and vanilla uses at most 20.
++        for (int i = 0; i <= sum >> 1; i++) modifier += Math.min((sum + 1 >> 1) + i, 20);
++        return factor * (1 - modifier / ((sum >> 1) + 1) / 25);

@@ -1,0 +1,69 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FusionPlasma.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/mixin/FusionPlasma.java
+@@ -2,2 +2,5 @@
+ 
++import com.llamalad7.mixinextras.expression.Definition;
++import com.llamalad7.mixinextras.expression.Expression;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.llamalad7.mixinextras.sugar.Local;
+@@ -5 +8 @@
+-import com.llamalad7.mixinextras.sugar.ref.LocalFloatRef;
++import com.llamalad7.mixinextras.sugar.ref.LocalBooleanRef;
+@@ -10,2 +13,3 @@
+ import mekanism.generators.client.render.RenderReactor;
++import org.lwjgl.opengl.GL11;
+ import org.spongepowered.asm.mixin.Mixin;
+@@ -13 +17 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.Inject;
+@@ -14,2 +18,3 @@
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ 
+@@ -20,7 +25,5 @@
+-    /** Mekanism pulses and turns by ticks × scaledTemp, which this splits into the ticks for each, with scaledTemp 1. */
+-    @ModifyVariable(method = "render", at = @At("STORE"), ordinal = 2) // After partialTick and alpha.
+-    private float plasmaPulse(float ticks, @Local LocalLongRef scaledTemp, @Share("turn") LocalFloatRef turn) {
+-        turn.set(FusionPlasmaEffect.turn(ticks, scaledTemp.get()));
+-        float pulse = FusionPlasmaEffect.pulse(ticks, scaledTemp.get());
+-        scaledTemp.set(1);
+-        return pulse;
++    /** Mekanism pulses and turns by (ticksPassed + partialTick) × scaledTemp, which this replaces with the ticks for each, with scaledTemp 1. */
++    @ModifyVariable(method = "renderAModelAt", at = @At("STORE"))
++    private long plasmaTemperature(long scaledTemp, @Share("scaledTemp") LocalLongRef temperature) {
++        temperature.set(scaledTemp);
++        return 1;
+@@ -29,3 +32,5 @@
+-    @ModifyArg(method = "render", at = @At(value = "INVOKE", target = "Lmekanism/generators/client/render/RenderReactor;renderPart(Lmekanism/api/EnumColor;DFJIIII)V"), index = 2)
+-    private float plasmaTurn(float ticks, @Share("turn") LocalFloatRef turn) {
+-        return turn.get();
++    @Definition(id = "partialTick", local = @Local(type = float.class, argsOnly = true))
++    @Expression("? + partialTick") // MekanismClient.ticksPassed + partialTick.
++    @ModifyExpressionValue(method = "renderAModelAt", at = {@At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 3), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 6)}) // Each part's pulsing, before its two turnings.
++    private float plasmaPulse(float ticks, @Share("scaledTemp") LocalLongRef temperature) {
++        return FusionPlasmaEffect.pulse(ticks, temperature.get());
+@@ -34 +39,8 @@
+-    @ModifyVariable(method = "render", at = @At("STORE"), ordinal = 3) // Each part's pulsing size, after x, y and z.
++    @Definition(id = "partialTick", local = @Local(type = float.class, argsOnly = true))
++    @Expression("? + partialTick")
++    @ModifyExpressionValue(method = "renderAModelAt", at = {@At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 2), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 4), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 5), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 7), @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 8)})
++    private float plasmaTurn(float ticks, @Share("scaledTemp") LocalLongRef temperature) {
++        return FusionPlasmaEffect.turn(ticks, temperature.get());
++    }
++
++    @ModifyVariable(method = "renderAModelAt", at = @At("STORE"), ordinal = 3) // Each part's pulsing size, after x, y and z.
+@@ -38,2 +50,14 @@
+ 
++    /** The plasma is translucent, and on 1.12.2 its back faces show through its front; 1.7.10 culls them, which leaves it fainter. */
++    @Inject(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;glowOn()V"))
++    private void drawBackFaces(CallbackInfo ci, @Share("cull") LocalBooleanRef cull) {
++        cull.set(GL11.glIsEnabled(GL11.GL_CULL_FACE));
++        GL11.glDisable(GL11.GL_CULL_FACE);
++    }
++
++    @Inject(method = "renderAModelAt", at = @At(value = "INVOKE", target = "Lmekanism/client/render/MekanismRenderer;glowOff()V", shift = At.Shift.AFTER))
++    private void restoreCulling(CallbackInfo ci, @Share("cull") LocalBooleanRef cull) {
++        if (cull.get()) GL11.glEnable(GL11.GL_CULL_FACE);
++    }
++
+ }

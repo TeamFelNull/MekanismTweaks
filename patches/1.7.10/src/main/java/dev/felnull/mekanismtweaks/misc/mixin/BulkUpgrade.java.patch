@@ -1,0 +1,72 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/BulkUpgrade.java
+@@ -6,2 +6,3 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import cpw.mods.fml.common.network.simpleimpl.IMessage;
+ import dev.felnull.mekanismtweaks.misc.Bulk;
+@@ -10,2 +11,3 @@
+ import mekanism.common.Upgrade;
++import mekanism.common.tile.TileEntityContainerBlock;
+ import mekanism.common.tile.component.TileComponentUpgrade;
+@@ -12 +13,0 @@
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
+@@ -14 +14,0 @@
+-import net.minecraft.client.entity.EntityPlayerSP;
+@@ -17 +17,2 @@
+-import net.minecraft.client.multiplayer.WorldClient;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.item.ItemStack;
+@@ -19,6 +20,2 @@
+-import net.minecraft.util.EnumActionResult;
+-import net.minecraft.util.EnumFacing;
+-import net.minecraft.util.EnumHand;
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.util.math.Vec3d;
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
++import net.minecraft.util.Vec3;
++import net.minecraft.world.World;
+@@ -28,3 +25,5 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.Constant;
+ import org.spongepowered.asm.mixin.injection.ModifyArg;
++import org.spongepowered.asm.mixin.injection.ModifyConstant;
+ import org.spongepowered.asm.mixin.injection.Slice;
+@@ -40 +39 @@
+-    private int injected(int maxStackSize) {
++    private int injected(int p_77625_1_) {
+@@ -53,2 +52,2 @@
+-    private boolean removeByClick(BlockPos loc, EnumFacing face, Operation<Boolean> original) {
+-        return Bulk.click(mc.player, loc, mc.player.getHeldItemMainhand(), false, true) || original.call(loc, face);
++    private void removeByClick(int x, int y, int z, int side, Operation<Void> original) {
++        if (!Bulk.click(mc.thePlayer, x, y, z, mc.thePlayer.getCurrentEquippedItem(), false, true)) original.call(x, y, z, side);
+@@ -59,2 +58,2 @@
+-    private boolean keepRemovingByClick(BlockPos posBlock, EnumFacing directionFacing, Operation<Boolean> original) {
+-        return Bulk.click(mc.player, posBlock, mc.player.getHeldItemMainhand(), false, false) || original.call(posBlock, directionFacing);
++    private void keepRemovingByClick(int x, int y, int z, int side, Operation<Void> original) {
++        if (!Bulk.click(mc.thePlayer, x, y, z, mc.thePlayer.getCurrentEquippedItem(), false, false)) original.call(x, y, z, side);
+@@ -64,3 +63,3 @@
+-    @WrapMethod(method = "processRightClickBlock")
+-    private EnumActionResult installByClick(EntityPlayerSP player, WorldClient worldIn, BlockPos pos, EnumFacing direction, Vec3d vec, EnumHand hand, Operation<EnumActionResult> original) {
+-        return Bulk.click(player, pos, player.getHeldItem(hand), true, Bulk.pressing) ? EnumActionResult.SUCCESS : original.call(player, worldIn, pos, direction, vec, hand);
++    @WrapMethod(method = "onPlayerRightClick")
++    private boolean installByClick(EntityPlayer player, World worldIn, ItemStack itemStackIn, int x, int y, int z, int side, Vec3 hitVector, Operation<Boolean> original) {
++        return Bulk.click(player, x, y, z, itemStackIn, true, Bulk.pressing) || original.call(player, worldIn, itemStackIn, x, y, z, side, hitVector);
+@@ -75 +74 @@
+-    @WrapOperation(method = "processKeyBinds", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;rightClickMouse()V", ordinal = 0))
++    @WrapOperation(method = "runTick", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Minecraft;rightClickMouse()V", ordinal = 0))
+@@ -98 +97,2 @@
+-    @ModifyArg(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/item/ItemStack;shrink(I)V", remap = true))
++    // The 1 of stackSize-- after the upgrade is added, which Mekanism takes from the slot.
++    @ModifyConstant(method = "tick", constant = @Constant(intValue = 1, ordinal = 0), slice = @Slice(from = @At(value = "INVOKE", target = "Lmekanism/common/tile/component/TileComponentUpgrade;addUpgrade(Lmekanism/common/Upgrade;)V")))
+@@ -100 +100 @@
+-        int amount = Math.min(tileEntity.inventory.get(upgradeSlot).getCount(), quantity + type.getMax() - getUpgrades(type));
++        int amount = Math.min(tileEntity.inventory[upgradeSlot].stackSize, quantity + type.getMax() - getUpgrades(type));
+@@ -110 +110 @@
+-    @Shadow @Nullable private Upgrade selectedType;
++    @Shadow @Nullable public Upgrade selectedType;
+@@ -118 +118 @@
+-    @WrapOperation(method = "actionPerformed", at = @At(value = "INVOKE", target = "Lmekanism/common/PacketHandler;sendToServer(Lnet/minecraftforge/fml/common/network/simpleimpl/IMessage;)V", remap = false), slice = @Slice(from = @At(value = "NEW", target = "Lmekanism/common/network/PacketRemoveUpgrade$RemoveUpgradeMessage;", remap = false)), remap = true)
++    @WrapOperation(method = "mouseClicked", at = @At(value = "INVOKE", target = "Lmekanism/common/PacketHandler;sendToServer(Lcpw/mods/fml/common/network/simpleimpl/IMessage;)V", remap = false), slice = @Slice(from = @At(value = "NEW", target = "Lmekanism/common/network/PacketRemoveUpgrade$RemoveUpgradeMessage;", remap = false)), remap = true)
+@@ -120 +120 @@
+-        Bulk.send(tile.getPos(), selectedType, GuiScreen.isShiftKeyDown() ? -Integer.MAX_VALUE : -1);
++        Bulk.send(tile.xCoord, tile.yCoord, tile.zCoord, selectedType, GuiScreen.isShiftKeyDown() ? -Integer.MAX_VALUE : -1);

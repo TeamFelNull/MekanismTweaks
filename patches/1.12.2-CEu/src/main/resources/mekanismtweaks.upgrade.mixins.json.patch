@@ -1,0 +1,56 @@
+--- a/src/main/resources/mekanismtweaks.upgrade.mixins.json
++++ b/src/main/resources/mekanismtweaks.upgrade.mixins.json
+@@ -10,2 +10,3 @@
+   "mixins": [
++    "DimensionalStabilizerEnergy",
+     "EnumUpgrade",
+@@ -14,2 +15 @@
+-    "machine.ChemicalDissolutionChamber",
+-    "machine.EjectAtOnce",
++    "machine.AdvancedElectricPump",
+@@ -19 +19,18 @@
+-    "machine.ExpScaledUsage",
++    "machine.ExcessOperations",
++    "machine.ExcessOperationsFarmFuel",
++    "machine.ExcessOperationsGas",
++    "machine.ExcessOperationsLaps",
++    "machine.ExcessOperationsLapsEjector",
++    "machine.ExcessOperationsLapsExtraFactory",
++    "machine.ExcessOperationsLapsFactory",
++    "machine.ExcessOperationsLapsMachine",
++    "machine.ExcessOperationsLapsSync",
++    "machine.ExcessOperationsMonitor",
++    "machine.ExpScaledMachine",
++    "machine.ExpScaledMachineExtra",
++    "machine.ExpScaledMachineTier",
++    "machine.ExpScaledOperations",
++    "machine.ExpScaledOperationsTier",
++    "machine.ExtraFactory",
++    "machine.ExtraOrganicFarmFuelSlot",
++    "machine.ExtraTierMachine",
+@@ -25 +42,12 @@
+-    "machine.MixinChargeUtils",
++    "machine.OrganicFarmFuelSlot",
++    "machine.QIOCraftingProcessor",
++    "machine.QIOCraftingProcessorDefinition",
++    "machine.QIOCraftingProcessorRuntime",
++    "machine.QIOCraftingProcessorTile",
++    "machine.QIOProcessingExecutionService",
++    "machine.TierElectricPump",
++    "machine.TierMachine",
++    "machine.UnconvertedFarmFuel",
++    "machine.UnconvertedGas",
++    "machine.UnconvertedInfuse",
++    "machine.VoidMineralExcavator",
+@@ -27,5 +54,0 @@
+-    "machine.operational.ChanceMachine",
+-    "machine.operational.ChemicalCrystallizer",
+-    "machine.operational.ChemicalOxidizer",
+-    "machine.operational.DoubleElectricMachine",
+-    "machine.operational.ElectricMachine",
+@@ -33,2 +56 @@
+-    "machine.operational.OperationalMachine",
+-    "machine.operational.PRC"
++    "machine.operational.OperationalMachine"
+@@ -37 +58,0 @@
+-    "EnergyWarning",

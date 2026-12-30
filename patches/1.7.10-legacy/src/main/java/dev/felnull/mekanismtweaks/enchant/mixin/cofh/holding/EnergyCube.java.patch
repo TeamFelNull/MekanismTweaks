@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -5,2 +3,0 @@
+-import cpw.mods.fml.relauncher.Side;
+-import cpw.mods.fml.relauncher.SideOnly;
+@@ -8 +4,0 @@
+-import mekanism.api.energy.IEnergizedItem;
+@@ -17,2 +13,3 @@
+ 
++/** Mekanism 8's tooltip shows no capacity. */
+ @Mixin(value = ItemBlockEnergyCube.class, remap = false)
+@@ -26,6 +22,0 @@
+-    @SideOnly(Side.CLIENT)
+-    @ModifyExpressionValue(method = "addInformation", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;maxEnergy:D", remap = false), remap = true)
+-    private double showHoldingCapacity(double maxEnergy, @Local(argsOnly = true) ItemStack itemstack) {
+-        return ((IEnergizedItem) this).getMaxEnergy(itemstack);
+-    }
+-

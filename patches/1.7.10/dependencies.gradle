@@ -1,0 +1,36 @@
+dependencies {
+    // Mekanism 9.1.1.1031 (CurseForge)
+    devOnlyNonPublishable(rfg.deobf("curse.maven:Mekanism-268560:2475797"))
+    // Mekanism Generators 9.1.1.1031 (CurseForge)
+    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-generators-268566:2475792"))
+    // Mekanism Tools 9.1.1.1031 (CurseForge)
+    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-tools-268567:2475793"))
+    // CoFH Core 3.1.4 (CurseForge), for its Holding and Multishot
+    devOnlyNonPublishable(rfg.deobf("curse.maven:cofh-core-69162:2388750"))
+    // Empty interfaces of the optional APIs that Mekanism's classes implement (IC2, CoFH, ComputerCraft), only to resolve supertypes at compile time
+    compileOnly(project.files("libs/compile-api-stubs.jar"))
+    // GTNH's dev jars are built with MCP 12's names and refer to the members it leaves unnamed by SRG id; deobfuscated, they
+    // refer to them by the names in ../../../mappings/1.7.10 too. Each comes once, deobfuscated, so the others exclude it.
+    // Mekanism needs ForgeMultipart (and CodeChicken libraries) at runtime; also at compile time for CodeChickenLib types
+    devOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:ForgeMultipart:1.7.15:dev")) { exclude module: 'CodeChickenCore' }
+    devOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:CodeChickenCore:1.4.22:dev"))
+    // Mods to play with in the development client, as 1.12.2 has (NEI for JEI, Extra Utilities' Trash Can for Trash Cans).
+    runtimeOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:GTNHLib:0.11.48:dev"))
+    runtimeOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:NotEnoughItems:2.9.14-GTNH:dev")) { exclude module: 'GTNHLib'; exclude module: 'CodeChickenCore' }
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:nei-integration-225251:2282522")) // Ore Dictionary names in tooltips.
+    runtimeOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:waila:1.20.3:dev")) { exclude module: 'GTNHLib'; exclude module: 'NotEnoughItems'; exclude group: 'curse.maven' } // Its CoFH Core is another file of the same version.
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:extra-utilities-225561:2264383"))
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:thermal-foundation-222880:2388752"))
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:thermal-expansion-69163:2388758"))
+    runtimeOnlyNonPublishable(rfg.deobf("maven.modrinth:archaicfix:0.8.2")) // Fixes of Forge and vanilla, as the pause menu's mod options opening the mod list.
+    runtimeOnlyNonPublishable(rfg.deobf("com.github.GTNewHorizons:twilightforest:2.8.3:dev")) { exclude module: 'GTNHLib' } // Built against GTNHLib 0.11.48; its protected structures try the Digital Miner's and the Flamethrower's permission.
+    // Mods whose own enchanting tries the equipment's enchantments: Thaumcraft's infusion, Thaumic Tinkerer's Osmotic Enchanter and Botania's Mana Enchanter (with Baubles, which the armor's checks need too).
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:baubles-227083:2224857")) // 1.0.1.10
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:thaumcraft-223628:2227552")) // 4.2.3.5
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:thaumic-tinkerer-75598:2232793")) // 2.5-164
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:botania-225643:2283837")) // r1.8-249
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:industrial-craft-242638:2353971")) // IC2 Experimental 2.2.827, whose energy Mekanism takes.
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:storage-drawers-223852:2469586")) // 1.10.9
+    runtimeOnlyNonPublishable(rfg.deobf("curse.maven:dense-ores-224942:2234692")) // 1.6.2, whose ores are denseoreIron and the like, for the Atomic Disassembler's veins.
+    devOnlyNonPublishable(rfg.deobf("curse.maven:et-futurum-requiem-441392:5873837")) // 2.6.2, which adds Mending and Frost Walker to 1.7.10.
+}

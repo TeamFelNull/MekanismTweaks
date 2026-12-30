@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/ElectricBow.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/ElectricBow.java
+@@ -5 +5 @@
+-import mekanism.api.energy.IEnergizedItem;
++import mekanism.api.Action;
+@@ -6,2 +6,3 @@
+ import mekanism.common.item.ItemElectricBow;
++import mekanism.common.util.StorageUtils;
+ import net.minecraft.entity.EntityLivingBase;
+@@ -29,3 +30 @@
+-        if (player.capabilities.isCreativeMode) return;
+-        IEnergizedItem energized = (IEnergizedItem) this;
+-        energized.setEnergy(stack, energized.getEnergy(stack) - (getFireState(stack) ? 1200 : 120));
++        if (!player.capabilities.isCreativeMode) StorageUtils.extractFromContainer(stack, getFireState(stack) ? 1200 : 120, Action.EXECUTE); // Manually, as its own use.

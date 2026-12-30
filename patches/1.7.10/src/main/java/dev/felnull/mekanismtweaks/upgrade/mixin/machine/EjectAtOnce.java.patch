@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/EjectAtOnce.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/EjectAtOnce.java
+@@
++import mekanism.common.tile.TileEntityContainerBlock;
+ import mekanism.common.tile.component.TileComponentEjector;
+@@
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
+@@
+-    @Shadow private TileEntityContainerBlock tileEntity;
++    @Shadow public TileEntityContainerBlock tileEntity;
+@@
+-    @Shadow private int tickDelay;
++    @Shadow public int tickDelay;
+@@
+-    @Shadow private Map<TransmissionType, SideData> sideData;
++    @Shadow public Map<TransmissionType, SideData> sideData;
+@@
+-                for (int slot : slots) held += tileEntity.getStackInSlot(slot).getCount();
++                for (int slot : slots) if (tileEntity.getStackInSlot(slot) != null) held += tileEntity.getStackInSlot(slot).stackSize;

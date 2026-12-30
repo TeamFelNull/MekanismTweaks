@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalCrystallizer.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalCrystallizer.java
+@@ -6,3 +6,5 @@
+ import dev.felnull.mekanismtweaks.upgrade.Temp;
++import mekanism.common.IUpgradeManagement;
+ import mekanism.common.tile.TileEntityChemicalCrystallizer;
++import mekanism.common.util.MekanismUtils;
+ import org.objectweb.asm.Opcodes;
+@@ -22 +24 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityChemicalCrystallizer;operate(Lmekanism/common/recipe/machines/CrystallizerRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityChemicalCrystallizer;operate()V"))
+@@ -37 +39 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalCrystallizer;energyUsage:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
+@@ -42 +44 @@
+-    @Shadow public int ticksRequired;
++    @Shadow public int TICKS_REQUIRED;
+@@ -48 +50 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(MekanismUtils.getTicks((IUpgradeManagement) this, TICKS_REQUIRED), MekanismTweaks.maxOperationsOther);

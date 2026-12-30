@@ -1,0 +1,98 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/Robit.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/Robit.java
+@@ -3,2 +3,4 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.MixinPlugin;
++import ganymedes01.etfuturum.ModEnchantments;
+ import net.minecraft.enchantment.Enchantment;
+@@ -11,2 +12,0 @@
+-import net.minecraft.init.Enchantments;
+-import net.minecraft.inventory.EntityEquipmentSlot;
+@@ -15 +14,0 @@
+-import java.util.EnumMap;
+@@ -16,3 +15,5 @@
+ import java.util.LinkedHashMap;
++import java.util.List;
+ import java.util.Map;
++import java.util.TreeMap;
+ import java.util.UUID;
+@@ -23,2 +24,2 @@
+- * mob's armor (Protection in the damage before Robit turns it into energy, Thorns, Frost Walker, Depth Strider), and the rest on a stack in the main hand, which Robit
+- * neither uses nor shows: Holding, Unbreaking, Efficiency (the furnace and the walking speed) and Mending, which act here.
++ * mob's armor (Protection in the damage before Robit turns it into energy, Thorns), and the rest on a stack in the held slot, which Robit neither uses nor shows:
++ * Holding, Unbreaking, Efficiency (the furnace and the walking speed) and Mending, which act here.
+@@ -36 +37 @@
+-        return MekanismTweaks.allowSuitableEnchantRobit && (slot(enchantment) != EntityEquipmentSlot.MAINHAND || enchantment == Enchantments.EFFICIENCY);
++        return MekanismTweaks.allowSuitableEnchantRobit && (slot(enchantment) != 0 || enchantment == Enchantment.efficiency);
+@@ -39,2 +40,3 @@
+-    private static EntityEquipmentSlot slot(Enchantment enchantment) {
+-        if (enchantment.type == null) return EntityEquipmentSlot.MAINHAND;
++    /** The equipment slot: 0 the held item, 1 to 4 the armor from the feet up. */
++    private static int slot(Enchantment enchantment) {
++        if (enchantment == null || enchantment.type == null) return 0;
+@@ -42,6 +44,6 @@
+-            case ARMOR: return EntityEquipmentSlot.CHEST; // As Protection, which applies to all armor, counted once.
+-            case ARMOR_HEAD: return EntityEquipmentSlot.HEAD;
+-            case ARMOR_CHEST: return EntityEquipmentSlot.CHEST;
+-            case ARMOR_LEGS: return EntityEquipmentSlot.LEGS;
+-            case ARMOR_FEET: return EntityEquipmentSlot.FEET;
+-            default: return EntityEquipmentSlot.MAINHAND;
++            case armor: return 3; // As Protection, which applies to all armor, counted once.
++            case armor_head: return 4;
++            case armor_torso: return 3;
++            case armor_legs: return 2;
++            case armor_feet: return 1;
++            default: return 0;
+@@ -51,2 +53,3 @@
+     /** Puts the item's enchantments on the placed Robit. */
++    @SuppressWarnings("unchecked")
+     public static void equip(EntityLiving robit, ItemStack item) {
+@@ -53,2 +56,2 @@
+-        Map<EntityEquipmentSlot, Map<Enchantment, Integer>> bySlot = new EnumMap<>(EntityEquipmentSlot.class);
+-        EnchantmentHelper.getEnchantments(item).forEach((enchantment, level) -> bySlot.computeIfAbsent(slot(enchantment), slot -> new LinkedHashMap<>()).put(enchantment, level));
++        Map<Integer, Map<Integer, Integer>> bySlot = new TreeMap<>();
++        ((Map<Integer, Integer>) EnchantmentHelper.getEnchantments(item)).forEach((id, level) -> bySlot.computeIfAbsent(slot(Enchantment.enchantmentsList[id]), slot -> new LinkedHashMap<>()).put(id, level));
+@@ -58,2 +61,2 @@
+-            robit.setItemStackToSlot(slot, carrier);
+-            robit.setDropChance(slot, 0);
++            robit.setCurrentItemOrArmor(slot, carrier);
++            robit.setEquipmentDropChance(slot, 0);
+@@ -61,2 +64,2 @@
+-        int efficiency = EnchantmentHelper.getEnchantmentLevel(Enchantments.EFFICIENCY, item);
+-        if (efficiency > 0) robit.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED).applyModifier(new AttributeModifier(EFFICIENCY_SPEED, "Robit Efficiency", 0.2 * efficiency, 2));
++        int efficiency = EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, item);
++        if (efficiency > 0) robit.getEntityAttribute(SharedMonsterAttributes.movementSpeed).applyModifier(new AttributeModifier(EFFICIENCY_SPEED, "Robit Efficiency", 0.2 * efficiency, 2));
+@@ -65,2 +68,3 @@
+     /** Gives the Robit's enchantments back to its item. */
++    @SuppressWarnings("unchecked")
+     public static void unequip(EntityLiving robit, ItemStack item) {
+@@ -67,2 +71,5 @@
+-        Map<Enchantment, Integer> enchantments = new LinkedHashMap<>();
+-        for (EntityEquipmentSlot slot : EntityEquipmentSlot.values()) enchantments.putAll(EnchantmentHelper.getEnchantments(robit.getItemStackFromSlot(slot)));
++        Map<Integer, Integer> enchantments = new LinkedHashMap<>();
++        for (int slot = 0; slot <= 4; slot++) {
++            ItemStack carrier = robit.getEquipmentInSlot(slot);
++            if (carrier != null) enchantments.putAll(EnchantmentHelper.getEnchantments(carrier));
++        }
+@@ -72 +79 @@
+-    /** The stack of Robit's own enchantments, as Holding's. */
++    /** The stack of Robit's own enchantments, as Holding's, or null. */
+@@ -74 +81 @@
+-        return robit.getHeldItemMainhand();
++        return robit.getHeldItem();
+@@ -79 +86 @@
+-        return EnchantmentEffect.negateDamage(enchantments(robit));
++        return enchantments(robit) != null && EnchantmentEffect.negateDamage(enchantments(robit));
+@@ -106 +113 @@
+-        return EnchantmentEffect.efficiencyMultiplier(EnchantmentHelper.getEnchantmentLevel(Enchantments.EFFICIENCY, enchantments(robit)));
++        return EnchantmentEffect.efficiencyMultiplier(EnchantmentHelper.getEnchantmentLevel(Enchantment.efficiency.effectId, enchantments(robit)));
+@@ -132,2 +139,3 @@
+     /** Takes the experience orbs within reach into energy, as much as there is room for. */
++    @SuppressWarnings("unchecked")
+     public static void collectExperience(EntityLivingBase robit, double room, DoubleConsumer charge) {
+@@ -134,2 +142,3 @@
+-        if (!MekanismTweaks.enableMending || EnchantmentHelper.getEnchantmentLevel(Enchantments.MENDING, enchantments(robit)) == 0) return;
+-        for (EntityXPOrb orb : robit.world.getEntitiesWithinAABB(EntityXPOrb.class, robit.getEntityBoundingBox().grow(1.5))) {
++        if (!MekanismTweaks.enableMending || !MixinPlugin.etfuturum || ModEnchantments.mending == null) return; // Et Futurum Requiem's, also off in its config.
++        if (EnchantmentHelper.getEnchantmentLevel(ModEnchantments.mending.effectId, enchantments(robit)) == 0) return;
++        for (EntityXPOrb orb : (List<EntityXPOrb>) robit.worldObj.getEntitiesWithinAABB(EntityXPOrb.class, robit.boundingBox.expand(1.5, 1.5, 1.5))) {

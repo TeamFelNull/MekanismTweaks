@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PersonalChest.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PersonalChest.java
+@@ -5,2 +5,3 @@
+ import mekanism.common.item.ItemBlockMachine;
++import mekanism.common.tile.TileEntityBasicBlock;
+ import mekanism.common.tile.TileEntityPersonalChest;
+@@ -7 +7,0 @@
+-import mekanism.common.tile.prefab.TileEntityBasicBlock;

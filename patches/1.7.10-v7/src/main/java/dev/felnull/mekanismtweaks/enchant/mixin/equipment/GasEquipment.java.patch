@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/GasEquipment.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/GasEquipment.java
+@@ -4 +3,0 @@
+-import mekanism.common.item.ItemFlamethrower;
+@@ -13 +12 @@
+-@Mixin(value = {ItemFlamethrower.class, ItemJetpack.class, ItemScubaTank.class}, remap = false)
++@Mixin(value = {ItemJetpack.class, ItemScubaTank.class}, remap = false)

@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotNumbers.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotNumbers.java
+@@ -9 +9 @@
+-import mekanism.common.inventory.InventoryPersonalChest;
++import mekanism.common.inventory.InventoryElectricChest;
+@@ -32 +32 @@
+-@Mixin(value = InventoryPersonalChest.class, remap = false)
++@Mixin(value = InventoryElectricChest.class, remap = false)

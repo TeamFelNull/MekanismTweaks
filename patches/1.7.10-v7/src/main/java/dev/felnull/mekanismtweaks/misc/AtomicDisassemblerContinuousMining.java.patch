@@ -1,0 +1,7 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
+@@ -12 +11,0 @@
+-import mekanism.api.MekanismConfig.general;
+@@ -111 +110 @@
+-        return general.DISASSEMBLER_USAGE;
++        return tool.ENERGY_USAGE;

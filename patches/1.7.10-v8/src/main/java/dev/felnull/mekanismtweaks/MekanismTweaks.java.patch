@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -309 +309 @@
+-                "Relieve Solar Evaporation Plant of the 4x4 base and the 3-18 height limit (down to 3x3x2), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +
++                "Relieve Solar Evaporation Plant of the 4x4 base and the 3-18 height limit (down to 3x3x3), scaling input tank and heat capacity with internal volume, and output tank with internal floor area.\n" +

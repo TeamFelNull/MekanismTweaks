@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/BlockInfo.java
+@@ -96,2 +96,6 @@
+         return pick;
++    }
++
++    public boolean canSharePick(IBlockState state) {
++        return state(state).sharedPick;
+     }

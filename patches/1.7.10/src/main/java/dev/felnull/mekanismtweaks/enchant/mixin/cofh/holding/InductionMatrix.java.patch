@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/InductionMatrix.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/InductionMatrix.java
+@@ -4,2 +4,4 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -9 +10,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -11,2 +11,0 @@
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+@@ -23,4 +22,5 @@
+-    @Inject(method = "placeBlockAt", at = {@At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityInductionCell;tier:Lmekanism/common/tier/InductionCellTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER),
+-            @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityInductionProvider;tier:Lmekanism/common/tier/InductionProviderTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER)})
+-    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) World world, @Local(argsOnly = true) BlockPos pos) {
+-        ((Holding.Tile) world.getTileEntity(pos)).nin$setHoldingLevel(stack);
++    @Inject(method = "placeBlockAt", at = {@At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityInductionCell;tier:Lmekanism/common/Tier$InductionCellTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER),
++            @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityInductionProvider;tier:Lmekanism/common/Tier$InductionProviderTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER)})
++    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) World world,
++                              @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
++        ((Holding.Tile) world.getTileEntity(x, y, z)).nin$setHoldingLevel(stack);
+@@ -30,2 +30,2 @@
+-    @ModifyExpressionValue(method = "addInformation", at = {@At(value = "INVOKE", target = "Lmekanism/common/tier/InductionCellTier;getMaxEnergy()D", remap = false),
+-            @At(value = "INVOKE", target = "Lmekanism/common/tier/InductionProviderTier;getOutput()D", remap = false)}, remap = true)
++    @ModifyExpressionValue(method = "addInformation", at = {@At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D", remap = false),
++            @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionProviderTier;output:D", remap = false)}, remap = true)
+@@ -33 +33 @@
+-        return EnchantmentEffect.holdingCapacity(original, itemstack);
++        return Holding.isPlacedTile(itemstack) ? EnchantmentEffect.holdingCapacity(original, itemstack) : original;

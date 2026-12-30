@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
+@@ -5,2 +4,0 @@
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+-import mekanism.common.item.ItemBlockBasic;
+@@ -8 +5,0 @@
+-import mekanism.common.item.ItemBlockMachine;
+@@ -25,11 +21,0 @@
+-
+-/** Of these, only some kinds of blocks keep Holding. */
+-@Mixin(value = {ItemBlockBasic.class, ItemBlockMachine.class}, remap = false)
+-class PlacedEnergyItem {
+-
+-    @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
+-    private double holdingCapacity(double original, ItemStack itemStack) {
+-        return Holding.isPlacedTile(itemStack) ? EnchantmentEffect.holdingCapacity(original, itemStack) : original;
+-    }
+-
+-}

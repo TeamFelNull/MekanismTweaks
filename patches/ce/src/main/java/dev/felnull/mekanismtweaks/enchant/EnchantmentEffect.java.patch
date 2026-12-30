@@ -1,0 +1,27 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/EnchantmentEffect.java
+@@ -17,3 +17,5 @@
+ import mekanism.generators.common.GeneratorsItems;
++import mekanism.nuclear.common.item.ItemHazmatSuitArmor;
+ import mekanism.tools.item.ItemMekanismPaxel;
++import mekanism.ultimate.common.item.ItemCanteen;
+ import net.minecraft.enchantment.Enchantment;
+@@ -63 +65 @@
+-        return (item instanceof IEnergizedItem || item instanceof IGasItem) && !(item instanceof ItemBlock) || item instanceof ItemGasMask;
++        return (item instanceof IEnergizedItem || item instanceof IGasItem) && !(item instanceof ItemBlock) || item instanceof ItemGasMask || isHazmat(item) || isCanteen(item);
+@@ -115,2 +117,12 @@
+ 
++    /** Mekanism CE Nuclear's Hazmat Suit, plain armor without anything of Mekanism to tell it by. */
++    private static boolean isHazmat(Item item) {
++        return MixinPlugin.nuclear && item instanceof ItemHazmatSuitArmor; // Mekanism Nuclear's class only once it is there.
++    }
++
++    /** Mekanism CE Ultimate's Canteen, which holds its paste as a liquid, as Fluid Tank, but drinks it. */
++    private static boolean isCanteen(Item item) {
++        return MixinPlugin.ultimate && item instanceof ItemCanteen; // Mekanism Ultimate's class only once it is there.
++    }
++
+     /** Modular gear, as the Meka-Tool and the MekaSuit, while enchanting it is allowed. */
+@@ -128 +140 @@
+-                || item instanceof IGasItem && !givesFluid(stack); // For its own use.
++                || item instanceof IGasItem && !givesFluid(stack) || isCanteen(item); // For its own use.

@@ -1,0 +1,45 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/MixinMekanismUtils.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/MixinMekanismUtils.java
+@@ -4,2 +4,3 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import dev.felnull.mekanismtweaks.upgrade.IExcessOperations;
+ import dev.felnull.mekanismtweaks.upgrade.UpgradeEffect;
+@@ -7,2 +8,4 @@
+ import mekanism.common.base.IUpgradeTile;
++import mekanism.common.tile.machine.TileEntityDimensionalStabilizer;
++import mekanism.common.tile.prefab.TileEntityOperationalMachine;
+ import mekanism.common.util.MekanismUtils;
+@@ -9,2 +12,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
+ 
+@@ -21 +25 @@
+-        return UpgradeEffect.speed(mgmt, def);
++        return nin$operatesEveryTick(mgmt) ? def : UpgradeEffect.speed(mgmt, def);
+@@ -26 +30,7 @@
+-        return UpgradeEffect.energy(mgmt, def);
++        return nin$operatesEveryTick(mgmt) ? UpgradeEffect.energyExpScaled(mgmt, def) : UpgradeEffect.energy(mgmt, def);
++    }
++
++    /** Those doing 2^Speed operations each tick from the first have no ticks to take fewer of, nor the energy that costs. */
++    @Unique
++    private static boolean nin$operatesEveryTick(IUpgradeTile tile) {
++        return tile instanceof IExcessOperations.ExpScaled && tile instanceof TileEntityOperationalMachine && ((TileEntityOperationalMachine) tile).BASE_TICKS_REQUIRED == 1;
+@@ -43,2 +53,17 @@
+ 
++    @WrapMethod(method = "getGasPerTickMeanMultiplier")
++    private static double gasMultiplier(IUpgradeTile tile, Operation<Double> original) {
++        return tile.supportsUpgrades() ? UpgradeEffect.gas(tile, 1) : 1;
++    }
++
++    /** Gas of an operation, by the ticks it takes; excess operations take none, as in Temp.injectProgress. */
++    @WrapMethod(method = "getBaseUsage")
++    private static long gasPerOperation(IUpgradeTile tile, int def, Operation<Long> original) {
++        return tile.supportsUpgrades() ? Math.round(UpgradeEffect.gas(tile, 1) * Math.max(1, UpgradeEffect.speed(tile, def))) : def;
++    }
++
+ }
++
++@Mixin(value = TileEntityDimensionalStabilizer.class, remap = false)
++abstract class DimensionalStabilizerEnergy implements UpgradeEffect.EnergyUpgradeDoesNotReduceUsage {
++}

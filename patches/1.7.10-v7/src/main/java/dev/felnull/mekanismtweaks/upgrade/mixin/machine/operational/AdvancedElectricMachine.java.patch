@@ -1,0 +1,38 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/AdvancedElectricMachine.java
+@@ -8,3 +8,5 @@
+ import mekanism.api.gas.GasTank;
++import mekanism.common.IUpgradeManagement;
+ import mekanism.common.tile.TileEntityAdvancedElectricMachine;
++import mekanism.common.util.MekanismUtils;
+ import net.minecraft.item.ItemStack;
+@@ -24,3 +26 @@
+-    @Shadow public double secondaryEnergyPerTick;
+-
+-    @Shadow public int secondaryEnergyThisTick;
++    @Shadow public int SECONDARY_ENERGY_PER_TICK;
+@@ -30 +30 @@
+-    @Shadow public abstract GasStack getItemGas(ItemStack itemStack);
++    @Shadow public abstract GasStack getItemGas(ItemStack itemstack);
+@@ -32 +32 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;operate(Lmekanism/common/recipe/machines/AdvancedMachineRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;operate()V"))
+@@ -47 +47 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
+@@ -52,2 +52,2 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;secondaryEnergyPerTick:D", opcode = Opcodes.GETFIELD))
+-    private double correctGasPerTick(TileEntityAdvancedElectricMachine instance) {
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getSecondaryEnergyPerTick(Lmekanism/common/IUpgradeManagement;I)I"))
++    private int correctGasNeeded(int secondaryEnergyPerTick) {
+@@ -57 +57,6 @@
+-    @Inject(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;secondaryEnergyThisTick:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getSecondaryEnergyPerTickMean(Lmekanism/common/IUpgradeManagement;I)D"))
++    private double correctGasPerTick(double secondaryEnergyPerTick) {
++        return Temp.isInjecting.get() ? 0 : secondaryEnergyPerTick;
++    }
++
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityAdvancedElectricMachine;handleSecondaryFuel()V", shift = At.Shift.AFTER))
+@@ -60 +65 @@
+-        if (inventory[1] != null) inventory[1] = UseUnconvertedSecondaryFuel.use(inventory[1], gasTank, getItemGas(inventory[1]), 2 * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing.
++        if (inventory[1] != null && !Temp.isInjecting.get()) inventory[1] = UseUnconvertedSecondaryFuel.use(inventory[1], gasTank, getItemGas(inventory[1]), MekanismUtils.getSecondaryEnergyPerTick((IUpgradeManagement) this, SECONDARY_ENERGY_PER_TICK));

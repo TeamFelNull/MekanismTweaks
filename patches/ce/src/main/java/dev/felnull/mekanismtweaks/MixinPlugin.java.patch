@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MixinPlugin.java
+@@ -28,3 +28,6 @@
+     public static final boolean generators = ModPresence.exists("mekanismgenerators");
++    public static final boolean modules = ModPresence.exists("mekanismmekasuit"); // CE's modules came with MekaSuit, from 9.12.17 (1.7.10: 9.10.52).
++    public static final boolean nuclear = ModPresence.exists("mekanismnuclear");
+     public static final boolean tools = ModPresence.exists("mekanismtools");
++    public static final boolean ultimate = ModPresence.exists("mekanismultimate");
+ 

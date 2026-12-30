@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
+@@ -4,2 +4,4 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.enchant.Holding;
+@@ -10,2 +11,0 @@
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+@@ -21 +21 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityEnergyCube;tier:Lmekanism/common/tier/EnergyCubeTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
++    @Inject(method = "placeBlockAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityEnergyCube;tier:Lmekanism/common/Tier$EnergyCubeTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+@@ -27,2 +27,2 @@
+-    @ModifyExpressionValue(method = "addInformation", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/EnergyCubeTier;getMaxEnergy()D", remap = false), remap = true)
+-    private double showHoldingCapacity(double original, @Local(argsOnly = true) ItemStack itemstack) {
++    @ModifyExpressionValue(method = "addInformation", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$EnergyCubeTier;maxEnergy:D", remap = false), remap = true)
++    private double showHoldingCapacity(double maxEnergy, @Local(argsOnly = true) ItemStack itemstack) {

@@ -1,0 +1,72 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/PlayerActionDigitalMiner.java
+@@ -2,2 +2,3 @@
+ 
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -4,2 +5,3 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
++import com.llamalad7.mixinextras.sugar.Local;
+ import com.mojang.authlib.GameProfile;
+@@ -6,2 +8,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import mekanism.api.Coord4D;
+ import mekanism.common.CommonProxy;
+@@ -10 +12,0 @@
+-import mekanism.common.util.MekanismUtils;
+@@ -12 +13,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -13,2 +14,3 @@
+ import net.minecraft.world.WorldServer;
++import net.minecraftforge.common.UsernameCache;
+ import net.minecraftforge.common.util.FakePlayer;
+@@ -20,2 +22,4 @@
+ import java.lang.ref.WeakReference;
++import java.util.BitSet;
++import java.util.Map;
+ import java.util.UUID;
+@@ -26,2 +30,3 @@
+     @Unique private FakePlayer nin$owner; // Made once a miner, not for each block.
++    @Unique private boolean nin$denied; // Whether the last block to break was not to be broken.
+ 
+@@ -30,7 +35,7 @@
+-    /** Breaks and places as a fake player of its owner, not Mekanism's, so it may break where the owner may, as protection mods and Twilight Forest decide by the player. */
+-    @WrapOperation(method = {"setReplace", "canMine"}, at = @At(value = "INVOKE", target = "Lmekanism/common/CommonProxy;getDummyPlayer(Lnet/minecraft/world/WorldServer;Lnet/minecraft/util/math/BlockPos;)Ljava/lang/ref/WeakReference;"))
+-    private WeakReference<EntityPlayer> breakAsOwner(CommonProxy instance, WorldServer world, BlockPos pos, Operation<WeakReference<EntityPlayer>> original) {
+-        UUID owner = getSecurity().getOwnerUUID();
+-        if (!MekanismTweaks.playerActionDigitalMiner || owner == null) return original.call(instance, world, pos);
+-        if (nin$owner == null || !owner.equals(nin$owner.getUniqueID())) nin$owner = new FakePlayer(world, new GameProfile(owner, MekanismUtils.getLastKnownUsername(owner)));
+-        nin$owner.setPosition(pos.getX(), pos.getY(), pos.getZ());
++    /** Breaks as a fake player of its owner, not Mekanism's, so it may break where the owner may, as protection mods and Twilight Forest decide by the player. */
++    @WrapOperation(method = "setReplace", at = @At(value = "INVOKE", target = "Lmekanism/common/CommonProxy;getDummyPlayer(Lnet/minecraft/world/WorldServer;DDD)Ljava/lang/ref/WeakReference;"))
++    private WeakReference<EntityPlayer> breakAsOwner(CommonProxy instance, WorldServer world, double x, double y, double z, Operation<WeakReference<EntityPlayer>> original) {
++        String owner = getSecurity().getOwner();
++        if (!MekanismTweaks.playerActionDigitalMiner || owner == null) return original.call(instance, world, x, y, z);
++        if (nin$owner == null || !owner.equalsIgnoreCase(nin$owner.getGameProfile().getName())) nin$owner = new FakePlayer(world, nin$profile(owner));
++        nin$owner.setPosition(x, y, z);
+@@ -39,2 +44,25 @@
+ 
++    @ModifyExpressionValue(method = "setReplace", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/event/world/BlockEvent$BreakEvent;isCanceled()Z"))
++    private boolean recordDenied(boolean canceled) {
++        nin$denied = canceled;
++        return canceled;
++    }
++
++    /** Leaves a block it may not break, as Mekanism 1.12.2 does, not trying it again each operation with protection mods telling the players each time. */
++    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;setReplace(Lmekanism/api/Coord4D;I)Z"))
++    private boolean leaveDenied(TileEntityDigitalMiner instance, Coord4D obj, int index, Operation<Boolean> original, @Local BitSet set) {
++        boolean replaced = original.call(instance, obj, index);
++        if (nin$denied) set.clear(index);
++        return replaced;
++    }
++
++    /** Mekanism 9 for 1.7.10 keeps the owner by name; the UUID is Forge's record of who joined, else the offline one. */
++    @Unique
++    private static GameProfile nin$profile(String name) {
++        for (Map.Entry<UUID, String> entry : UsernameCache.getMap().entrySet())
++            if (entry.getValue().equalsIgnoreCase(name)) return new GameProfile(entry.getKey(), entry.getValue());
++        GameProfile offline = new GameProfile(null, name);
++        return new GameProfile(EntityPlayer.getUUID(offline), name);
++    }
++
+ }

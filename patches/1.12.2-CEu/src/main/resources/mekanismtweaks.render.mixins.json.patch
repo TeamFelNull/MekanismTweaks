@@ -1,0 +1,7 @@
+--- a/src/main/resources/mekanismtweaks.render.mixins.json
++++ b/src/main/resources/mekanismtweaks.render.mixins.json
+@@ -24 +24,3 @@
+-    "LightingReactor"
++    "LightingNaquadahReactor",
++    "LightingReactor",
++    "NaquadahPlasma"

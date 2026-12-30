@@ -1,0 +1,17 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/FluidTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/FluidTankTile.java
+@@ -8 +8 @@
+-import mekanism.common.tier.FluidTankTier;
++import mekanism.common.Tier.FluidTankTier;
+@@ -35 +35 @@
+-        fluidTank.setCapacity(nin$capacity(tier.getStorage()));
++        fluidTank.setCapacity(nin$capacity(tier.storage));
+@@ -53 +53 @@
+-    @ModifyExpressionValue(method = "activeEmit", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/FluidTankTier;getOutput()I"))
++    @ModifyExpressionValue(method = "activeEmit", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$FluidTankTier;output:I"))
+@@ -62 +62 @@
+-            ItemStack input = instance.getStackInSlot(0).copy();
++            ItemStack input = ItemStack.copyItemStack(instance.getStackInSlot(0));
+@@ -65 +65 @@
+-            if (instance.getStackInSlot(0).isEmpty() || ItemStack.areItemStacksEqual(input, instance.getStackInSlot(0)) && stored == fluidTank.getFluidAmount()) break;
++            if (instance.getStackInSlot(0) == null || ItemStack.areItemStacksEqual(input, instance.getStackInSlot(0)) && stored == fluidTank.getFluidAmount()) break;

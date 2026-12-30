@@ -1,0 +1,44 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
+@@ -4,2 +4,4 @@
+ import io.netty.buffer.ByteBuf;
++import mekanism.api.Action;
++import mekanism.common.PacketHandler;
+ import mekanism.common.Upgrade;
+@@ -7 +8,0 @@
+-import mekanism.common.item.ItemUpgrade;
+@@ -47 +48 @@
+-        Upgrade type = held.getItem() instanceof ItemUpgrade ? ((ItemUpgrade) held.getItem()).getUpgradeType(held) : null;
++        Upgrade type = Upgrade.byStack(held);
+@@ -74 +75 @@
+-        if (type == null) for (Upgrade upgrade : Upgrade.values()) if (component.getUpgrades(upgrade) > (type == null ? 0 : component.getUpgrades(type))) type = upgrade; // The server's count: the client's is updated only with the GUI.
++        if (type == null) for (Upgrade upgrade : component.getInstalledTypes()) if (component.getUpgrades(upgrade) > (type == null ? 0 : component.getUpgrades(type))) type = upgrade; // The server's count: the client's is updated only with the GUI.
+@@ -80,4 +81,4 @@
+-                if (!(held.getItem() instanceof ItemUpgrade) || ((ItemUpgrade) held.getItem()).getUpgradeType(held) != type) continue;
+-                int amount = Math.min(count, Math.min(held.getCount(), type.getMax() - component.getUpgrades(type)));
+-                for (int i = 0; i < amount; i++) component.addUpgrade(type);
+-                held.shrink(amount);
++                if (Upgrade.byStack(held) != type) continue;
++                ItemStack installing = held.splitStack(Math.min(count, held.getCount()));
++                component.installUpgrade(installing, Action.EXECUTE); // With the item's checks on installing, as from the upgrade slot.
++                held.grow(installing.getCount());
+@@ -90 +91 @@
+-        for (int i = 0; i < amount; i++) component.removeUpgrade(type);
++        component.setUpgrades(type, component.getUpgrades(type) - amount);
+@@ -117 +118 @@
+-        private int type;
++        private String type;
+@@ -125 +126 @@
+-            this.type = type == null ? -1 : type.ordinal();
++            this.type = type == null ? "" : type.getRegistryNameString();
+@@ -132 +133 @@
+-            type = buf.readInt();
++            type = PacketHandler.readString(buf);
+@@ -139 +140 @@
+-            buf.writeInt(type);
++            PacketHandler.writeString(buf, type);
+@@ -146,2 +147,2 @@
+-            if (message.type >= -1 && message.type < Upgrade.values().length)
+-                player.getServerWorld().addScheduledTask(() -> move(player, message.pos, message.type < 0 ? null : Upgrade.values()[message.type], message.count));
++            Upgrade type = Upgrade.byName(message.type);
++            if (type != null || message.type.isEmpty()) player.getServerWorld().addScheduledTask(() -> move(player, message.pos, type, message.count));

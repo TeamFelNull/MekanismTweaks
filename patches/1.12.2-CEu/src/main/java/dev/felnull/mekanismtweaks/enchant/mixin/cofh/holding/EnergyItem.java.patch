@@ -1,0 +1,37 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
+@@ -5 +5 @@
+-import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.common.item.ItemAtomicDisassembler;
+@@ -8 +7,0 @@
+-import mekanism.common.item.ItemBlockMachine;
+@@ -10,2 +9,5 @@
+ import mekanism.common.item.ItemFreeRunners;
++import mekanism.common.item.ItemMekaFishingRod;
++import mekanism.common.item.ItemMekaTool;
++import mekanism.common.item.armor.ItemMekaSuitArmor;
+ import net.minecraft.item.ItemStack;
+@@ -15 +17 @@
+-@Mixin(value = {ItemEnergized.class, ItemFreeRunners.class, ItemBlockEnergyCube.class}, remap = false)
++@Mixin(value = {ItemEnergized.class, ItemFreeRunners.class, ItemBlockEnergyCube.class, ItemBlockBasic.class, ItemMekaTool.class, ItemMekaSuitArmor.class, ItemMekaFishingRod.class}, remap = false)
+@@ -16,5 +18,5 @@
+ public class EnergyItem {
+ 
+-    @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
++    @ModifyReturnValue(method = "getEnergyCapacity", at = @At("RETURN"))
+     private double holdingCapacity(double original, ItemStack itemStack) {
+         return EnchantmentEffect.holdingCapacity(original, itemStack);
+@@ -25,3 +27,3 @@
+-/** Of these, only some kinds of blocks keep Holding. */
+-@Mixin(value = {ItemBlockBasic.class, ItemBlockMachine.class}, remap = false)
+-class PlacedEnergyItem {
++/** The charge rate of these items is set separately from their capacity. */
++@Mixin(value = {ItemAtomicDisassembler.class, ItemMekaTool.class, ItemMekaSuitArmor.class, ItemMekaFishingRod.class}, remap = false)
++class EnergyItemRate {
+@@ -29,3 +31,3 @@
+-    @ModifyReturnValue(method = "getMaxEnergy", at = @At("RETURN"))
+-    private double holdingCapacity(double original, ItemStack itemStack) {
+-        return Holding.isPlacedTile(itemStack) ? EnchantmentEffect.holdingCapacity(original, itemStack) : original;
++    @ModifyReturnValue(method = "getEnergyTransfer", at = @At("RETURN"))
++    private double holdingRate(double original, ItemStack stack) {
++        return EnchantmentEffect.holdingCapacity(original, stack);

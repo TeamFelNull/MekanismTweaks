@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/GasTankTile.java
+@@ -7,2 +7,4 @@
+ import dev.felnull.mekanismtweaks.enchant.Holding;
++import mekanism.api.gas.Gas;
++import mekanism.api.gas.GasStack;
+ import mekanism.api.gas.GasTank;
+@@ -9 +11 @@
+-import mekanism.common.tier.GasTankTier;
++import mekanism.common.Tier.GasTankTier;
+@@ -35 +37 @@
+-        gasTank.setMaxGas(nin$capacity(tier.getStorage()));
++        gasTank.setMaxGas(nin$capacity(tier.storage));
+@@ -48 +50 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/GasTankTier;getOutput()I"))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$GasTankTier;output:I"))
+@@ -53,3 +55,3 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/TileUtils;drawGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/GasTank;Z)V"))
+-    private void holdingFill(ItemStack stack, GasTank tank, boolean doDraw, Operation<Void> original) {
+-        Holding.atSlotSpeed(nin$holding, () -> original.call(stack, tank, doDraw));
++    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTransmission;addGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/GasStack;)I"))
++    private int holdingFill(ItemStack itemStack, GasStack stack, Operation<Integer> original) {
++        return Holding.atSlotSpeed(nin$holding, () -> original.call(itemStack, stack));
+@@ -58,3 +60,3 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/TileUtils;receiveGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/GasTank;)Z"))
+-    private boolean holdingEmpty(ItemStack stack, GasTank tank, Operation<Boolean> original) {
+-        return Holding.atSlotSpeed(nin$holding, () -> original.call(stack, tank));
++    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/api/gas/GasTransmission;removeGas(Lnet/minecraft/item/ItemStack;Lmekanism/api/gas/Gas;I)Lmekanism/api/gas/GasStack;"))
++    private GasStack holdingEmpty(ItemStack itemStack, Gas type, int amount, Operation<GasStack> original) {
++        return Holding.atSlotSpeed(nin$holding, () -> original.call(itemStack, type, amount));

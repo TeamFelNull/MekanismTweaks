@@ -1,0 +1,34 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerEnergy.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerEnergy.java
+@@ -6,2 +6,2 @@
+-import mekanism.common.config.MekanismConfig;
+-import net.minecraft.block.state.IBlockState;
++import mekanism.common.item.ItemAtomicDisassembler;
++import net.minecraft.block.Block;
+@@ -13 +12,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -28,3 +27 @@
+-        int unpowered = MekanismConfig.current().general.disassemblerDamageMin.val();
+-        return EnchantmentEffect.meleeHit(stack, creature, unpowered, MekanismConfig.current().general.disassemblerDamageMax.val() - unpowered,
+-                MekanismConfig.current().general.disassemblerEnergyUsageWeapon.val(), stored);
++        return EnchantmentEffect.meleeHit(stack, creature, 4, 16, 2000, stored); // Mekanism 1.7.10's fixed hit, 4 unpowered to 20 for 2000 J.
+@@ -79,6 +76,6 @@
+-    public static double breakEnergy(double cost, IBlockState state, EntityPlayer player, World world, BlockPos pos) {
+-        ItemStack stack = player.getHeldItemMainhand();
+-        double stored = stack.getItem() instanceof IEnergizedItem ? ((IEnergizedItem) stack.getItem()).getEnergy(stack) : cost;
+-        double rate = MekanismConfig.current().general.disassemblerEnergyUsage.val();
+-        return breakEnergy(cost, rate, stored, state, player, world, pos, MekanismTweaks.atomicDisassemblerAdaptive)
+-                * GabaAna.Harvest.costMultiplier(player, pos.getX(), pos.getY(), pos.getZ());
++    public static double breakEnergy(double cost, Block block, EntityPlayer player, World world, int x, int y, int z) {
++        ItemStack stack = player.getHeldItem();
++        if (stack == null || !(stack.getItem() instanceof ItemAtomicDisassembler)) return cost;
++        ItemAtomicDisassembler tool = (ItemAtomicDisassembler) stack.getItem();
++        return breakEnergy(cost, AtomicDisassemblerContinuousMining.energyPerEfficiency(tool), tool.getEnergy(stack), block, player, world, x, y, z, MekanismTweaks.atomicDisassemblerAdaptive)
++                * GabaAna.Harvest.costMultiplier(player, x, y, z);
+@@ -87,3 +84,3 @@
+-    public static double breakEnergy(double cost, double rate, double stored, IBlockState state, EntityPlayer player, World world, BlockPos pos, boolean adaptive) {
+-        boolean instant = state.getBlockHardness(world, pos) == 0;
+-        float strength = adaptive && !instant ? ForgeHooks.blockStrength(state, player, world, pos) : 1;
++    public static double breakEnergy(double cost, double rate, double stored, Block block, EntityPlayer player, World world, int x, int y, int z, boolean adaptive) {
++        boolean instant = block.getBlockHardness(world, x, y, z) == 0;
++        float strength = adaptive && !instant ? ForgeHooks.blockStrength(block, player, world, x, y, z) : 1;

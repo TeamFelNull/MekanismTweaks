@@ -1,0 +1,138 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/render/GlintEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/render/GlintEffect.java
+@@ -2,2 +2,4 @@
+ 
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -13,2 +15 @@
+-import net.minecraft.client.renderer.BufferBuilder;
+-import net.minecraft.client.renderer.GlStateManager;
++import net.minecraft.client.renderer.OpenGlHelper;
+@@ -16,2 +16,0 @@
+-import net.minecraft.client.renderer.block.model.BakedQuad;
+-import net.minecraft.client.renderer.block.model.IBakedModel;
+@@ -22 +20,0 @@
+-import net.minecraft.client.renderer.vertex.DefaultVertexFormats;
+@@ -25 +23 @@
+-import net.minecraft.util.EnumFacing;
++import net.minecraft.util.IIcon;
+@@ -27,2 +24,0 @@
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+@@ -41 +36,0 @@
+-import java.util.ArrayList;
+@@ -44 +38,0 @@
+-import java.util.List;
+@@ -63,3 +57 @@
+-    private static ResourceLocation texture = TextureMap.LOCATION_BLOCKS_TEXTURE; // The texture last bound besides the glint's, the model's own.
+-    private static final List<BakedQuad> QUADS = new ArrayList<>();
+-    public static ItemStack vanillaItem; // The item vanilla draws the glint of (GlintVanilla), for its colors.
++    private static ResourceLocation texture = TextureMap.locationBlocksTexture; // The texture last bound besides the glint's, the model's own.
+@@ -179,2 +171,3 @@
+-     * Called after each of vanilla's two passes of the glint on an item it draws (GlintVanilla), for that of its own icons
+-     * too: the faces drawn again in runs by icon and color, read from 0 to 1 over the icon (startIcon).
++     * Called after each of vanilla's two passes of the glint on an item it draws as an icon, held or dropped (GlintVanilla,
++     * GlintVanillaHeld), for that of the icon too, drawn again by [render], which reads it from 0 to 1 (startIcon), [tint] the
++     * color vanilla draws the icon in. Vanilla's own glint there is in the blend of 1.12.2's.
+@@ -182,2 +175,2 @@
+-    public static void renderVanillaItem(IBakedModel model) {
+-        if (!MekanismTweaks.glintVanillaOwnTexture) return;
++    public static void renderVanillaItem(IIcon icon, int tint, Runnable render) {
++        if (!MekanismTweaks.glintVanillaOwnTexture || !(icon instanceof TextureAtlasSprite)) return;
+@@ -186,21 +179,3 @@
+-        QUADS.clear();
+-        QUADS.addAll(model.getQuads(null, null, 0));
+-        for (EnumFacing face : EnumFacing.VALUES) QUADS.addAll(model.getQuads(null, face, 0));
+-        BufferBuilder buffer = Tessellator.getInstance().getBuffer();
+-        for (int from = 0, to = 0; from < QUADS.size(); from = to) {
+-            TextureAtlasSprite icon = QUADS.get(from).getSprite();
+-            int tint = quadColor(QUADS.get(from));
+-            startIcon(icon, pass, pass == 1, icon.getMaxU() - icon.getMinU(), icon.getMaxV() - icon.getMinV(), tint, false); // As much of what vanilla's glint reads as the icon spans.
+-            buffer.begin(GL11.GL_QUADS, DefaultVertexFormats.POSITION_TEX);
+-            for (; to < QUADS.size() && QUADS.get(to).getSprite() == icon && quadColor(QUADS.get(to)) == tint; to++) {
+-                BakedQuad quad = QUADS.get(to);
+-                int[] data = quad.getVertexData();
+-                int size = quad.getFormat().getIntegerSize(), uv = quad.getFormat().getUvOffsetById(0) / 4; // The position comes first.
+-                for (int at = 0; at < data.length; at += size)
+-                    buffer.pos(Float.intBitsToFloat(data[at]), Float.intBitsToFloat(data[at + 1]), Float.intBitsToFloat(data[at + 2]))
+-                            .tex(icon.getUnInterpolatedU(Float.intBitsToFloat(data[at + uv])) / 16, icon.getUnInterpolatedV(Float.intBitsToFloat(data[at + uv + 1])) / 16)
+-                            .endVertex();
+-            }
+-            Tessellator.getInstance().draw();
+-            endIcon();
+-        }
++        startIcon((TextureAtlasSprite) icon, pass, pass == 1, 1, 1, tint, false);
++        render.run();
++        endIcon();
+@@ -210,3 +185,34 @@
+-    /** The color the item vanilla draws the glint of colors [quad] in, as renderQuads has it. */
+-    private static int quadColor(BakedQuad quad) {
+-        return quad.hasTintIndex() && vanillaItem != null ? Minecraft.getMinecraft().getItemColors().colorMultiplier(vanillaItem, quad.getTintIndex()) : 0xFFFFFF;
++    /**
++     * Called before vanilla's glint on an item's icon in the GUI (GlintVanilla), for that of the icon in two passes of its own,
++     * in the color vanilla has drawn the icon in. Vanilla's maps the screen to the glint texture itself, slanted and both passes
++     * forward; FLOW is that map over the icon. It adds the color times the alpha drawn, the icon's shape (renderGlint:
++     * DST_ALPHA), and its first pass sets the alpha to 0, so this draws before it in the same way, keeping the alpha, with the
++     * color and the icon squared as 1.12.2's blend adds them: items drawn in passes lay depth over their whole square.
++     */
++    public static void renderVanillaGuiIcon(IIcon icon, int x, int y, float z) {
++        if (!MekanismTweaks.glintVanillaOwnTexture || !(icon instanceof TextureAtlasSprite)) return;
++        GL11.glGetFloat(GL11.GL_CURRENT_COLOR, CURRENT_COLOR);
++        int tint = (int) (CURRENT_COLOR.get(0) * 255) << 16 | (int) (CURRENT_COLOR.get(1) * 255) << 8 | (int) (CURRENT_COLOR.get(2) * 255);
++        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT);
++        GL11.glDepthFunc(GL11.GL_EQUAL);
++        GL11.glDepthMask(false);
++        GL11.glDisable(GL11.GL_LIGHTING);
++        GL11.glEnable(GL11.GL_BLEND);
++        OpenGlHelper.glBlendFunc(GL11.GL_DST_ALPHA, GL11.GL_ONE, GL11.GL_ZERO, GL11.GL_ONE);
++        GL11.glMatrixMode(GL11.GL_TEXTURE);
++        Tessellator tessellator = Tessellator.instance;
++        for (int pass = 0; pass < 2; pass++) {
++            float scale = 16 / 256F * MekanismTweaks.glintVanillaItemScale, slant = pass == 0 ? 4 : -1; // Vanilla's reads u = x + slant * y over 256 pixels.
++            for (int i = 0; i < 16; i++) FLOW.put(i, i % 5 == 0 ? 1 : 0);
++            FLOW.put(0, scale).put(4, slant * scale).put(5, scale);
++            startIcon((TextureAtlasSprite) icon, pass, false, 1, 1, tint, true);
++            tessellator.startDrawingQuads();
++            tessellator.addVertexWithUV(x, y + 16, z, 0, 1);
++            tessellator.addVertexWithUV(x + 16, y + 16, z, 1, 1);
++            tessellator.addVertexWithUV(x + 16, y, z, 1, 0);
++            tessellator.addVertexWithUV(x, y, z, 0, 0);
++            tessellator.draw();
++            endIcon();
++        }
++        GL11.glMatrixMode(GL11.GL_MODELVIEW);
++        GL11.glPopAttrib();
+@@ -215 +221 @@
+-    /** Sets up the glint over a Mekanism item as vanilla's renderEffect does. */
++    /** Sets up the glint over a Mekanism item as vanilla's glint is drawn, until endItemGlint sets back all it changes. */
+@@ -217,5 +223,6 @@
+-        GlStateManager.depthMask(false);
+-        GlStateManager.depthFunc(GL11.GL_EQUAL);
+-        GlStateManager.disableLighting();
+-        GlStateManager.enableBlend();
+-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_COLOR, GlStateManager.DestFactor.ONE);
++        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_COLOR_BUFFER_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_TEXTURE_BIT);
++        GL11.glDepthMask(false);
++        GL11.glDepthFunc(GL11.GL_EQUAL);
++        GL11.glDisable(GL11.GL_LIGHTING);
++        GL11.glEnable(GL11.GL_BLEND);
++        GL11.glBlendFunc(GL11.GL_SRC_COLOR, GL11.GL_ONE);
+@@ -224 +230,0 @@
+-    /** Sets back what startItemGlint set, as renderEffect does, which the item renderer expects. */
+@@ -226,5 +232 @@
+-        GlStateManager.blendFunc(GlStateManager.SourceFactor.SRC_ALPHA, GlStateManager.DestFactor.ONE_MINUS_SRC_ALPHA);
+-        GlStateManager.enableLighting();
+-        GlStateManager.depthFunc(GL11.GL_LEQUAL);
+-        GlStateManager.depthMask(true);
+-        Minecraft.getMinecraft().getTextureManager().bindTexture(TextureMap.LOCATION_BLOCKS_TEXTURE);
++        GL11.glPopAttrib();
+@@ -234 +236 @@
+-        GlStateManager.bindTexture(id);
++        GL11.glBindTexture(GL11.GL_TEXTURE_2D, id);
+@@ -237 +238,0 @@
+-    /** Sets the color, also in GL when GlStateManager keeps it already, which vertex colors drawn since may have changed. */
+@@ -239,2 +240 @@
+-        GlStateManager.resetColor();
+-        GlStateManager.color(red, green, blue, alpha);
++        GL11.glColor4f(red, green, blue, alpha);

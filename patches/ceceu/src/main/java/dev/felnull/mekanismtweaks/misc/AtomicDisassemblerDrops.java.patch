@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
+@@ -2,2 +2,4 @@
+ 
++import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
++import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest.Part;
+ import dev.felnull.mekanismtweaks.misc.mixin.ItemDropMerge;
+@@ -88,3 +90,5 @@
+         }
++        long started = Harvest.startPart();
+         if (entity.getClass() != EntityItem.class || !batch.merge((EntityItem) entity)) batch.entities.add(entity);
++        Harvest.finishPart(Part.DROP_GATHER, started);
+         return true;

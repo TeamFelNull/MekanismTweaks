@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerMidair.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerMidair.java
+@@ -7 +7 @@
+-import net.minecraft.block.state.IBlockState;
++import net.minecraft.block.Block;
+@@ -9 +9 @@
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.item.ItemStack;
+@@ -19,2 +19,2 @@
+-    @WrapMethod(method = "getDigSpeed(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/util/math/BlockPos;)F", remap = false)
+-    private float mineAsOnGround(IBlockState state, BlockPos pos, Operation<Float> original) {
++    @WrapMethod(method = "getBreakSpeed(Lnet/minecraft/block/Block;ZIIII)F", remap = false)
++    private float mineAsOnGround(Block p_146096_1_, boolean p_146096_2_, int meta, int x, int y, int z, Operation<Float> original) {
+@@ -23 +23,2 @@
+-        if (MekanismTweaks.atomicDisassemblerMidair && player.getHeldItemMainhand().getItem() instanceof MiningTool) player.onGround = true;
++        ItemStack held = player.getCurrentEquippedItem();
++        if (MekanismTweaks.atomicDisassemblerMidair && held != null && held.getItem() instanceof MiningTool) player.onGround = true;
+@@ -25 +26 @@
+-            return original.call(state, pos);
++            return original.call(p_146096_1_, p_146096_2_, meta, x, y, z);

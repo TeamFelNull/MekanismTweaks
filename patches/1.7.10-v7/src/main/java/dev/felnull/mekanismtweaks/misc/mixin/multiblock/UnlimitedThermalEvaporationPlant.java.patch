@@ -1,0 +1,85 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
+@@ -2,2 +2,3 @@
+ 
++import com.llamalad7.mixinextras.expression.Definition;
+ import com.llamalad7.mixinextras.expression.Expression;
+@@ -6 +6,0 @@
+-import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+@@ -21,2 +21,2 @@
+-import mekanism.common.tile.TileEntitySolarEvaporationBlock;
+-import mekanism.common.tile.TileEntitySolarEvaporationController;
++import mekanism.common.tile.TileEntitySalinationController;
++import mekanism.common.tile.TileEntitySalinationTank;
+@@ -32 +31,0 @@
+-import org.spongepowered.asm.mixin.injection.Coerce;
+@@ -39 +37,0 @@
+-import java.util.ArrayDeque;
+@@ -41,2 +38,0 @@
+-import java.util.Queue;
+-import java.util.Set;
+@@ -45,2 +41,2 @@
+-@Mixin(value = TileEntitySolarEvaporationController.class, remap = false)
+-public abstract class UnlimitedThermalEvaporationPlant extends TileEntitySolarEvaporationBlock implements OpenTower.Plant {
++@Mixin(value = TileEntitySalinationController.class, remap = false)
++public abstract class UnlimitedThermalEvaporationPlant extends TileEntitySalinationTank implements OpenTower.Plant {
+@@ -67 +63 @@
+-        OpenTower tower = OpenTower.find(new EvaporationBlocks((TileEntitySolarEvaporationController) (Object) this), xCoord, yCoord, zCoord, back.offsetX, back.offsetZ);
++        OpenTower tower = OpenTower.find(new EvaporationBlocks((TileEntitySalinationController) (Object) this), xCoord, yCoord, zCoord, back.offsetX, back.offsetZ);
+@@ -98 +94 @@
+-    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
++    @Inject(method = "getNetworkedData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySalinationTank;getNetworkedData(Ljava/util/ArrayList;)Ljava/util/ArrayList;", shift = At.Shift.AFTER))
+@@ -105 +101 @@
+-    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
++    @Inject(method = "handlePacketData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySalinationTank;handlePacketData(Lio/netty/buffer/ByteBuf;)V", shift = At.Shift.AFTER))
+@@ -120,28 +115,0 @@
+-/** Those Mekanism finds the controller from call each other as deep as the plant has blocks. */
+-@Mixin(value = TileEntitySolarEvaporationBlock.ControllerFinder.class, remap = false)
+-abstract class UnlimitedControllerFinder {
+-
+-    @Shadow public TileEntitySolarEvaporationController found;
+-    @Shadow public Set<Coord4D> iterated;
+-    @Unique private final Queue<Coord4D> nin$next = new ArrayDeque<>();
+-
+-    @Shadow public abstract void loop(Coord4D pos);
+-
+-    @WrapWithCondition(method = "loop", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V"))
+-    private boolean lookLater(@Coerce Object finder, Coord4D pos) {
+-        if (iterated.add(pos)) nin$next.add(pos);
+-        return false;
+-    }
+-
+-    @Inject(method = "find", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntitySolarEvaporationBlock$ControllerFinder;loop(Lmekanism/api/Coord4D;)V", shift = At.Shift.AFTER))
+-    private void lookFurther(CallbackInfoReturnable<TileEntitySolarEvaporationController> cir) {
+-        while (found == null && !nin$next.isEmpty()) loop(nin$next.remove());
+-    }
+-
+-    @ModifyConstant(method = "loop", constant = @Constant(intValue = 512))
+-    private int lookAnywhere(int most) {
+-        return MekanismTweaks.unlimitThermalEvaporationPlant ? Integer.MAX_VALUE : most;
+-    }
+-
+-}
+-
+@@ -154,2 +122,2 @@
+-    @ModifyExpressionValue(method = "renderAModelAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntitySolarEvaporationController;height:I"))
+-    private int raiseWater(int height, @Local(argsOnly = true) TileEntitySolarEvaporationController tileEntity) {
++    @ModifyExpressionValue(method = "renderAModelAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntitySalinationController;height:I"))
++    private int raiseWater(int height, @Local(argsOnly = true) TileEntitySalinationController tileEntity) {
+@@ -156,2 +124,10 @@
+         return ((OpenTower.Plant) tileEntity).nin$getWaterHeight() + 2;
++    }
++
++    /** Mekanism draws none in a plant of 3 layers. */
++    @Definition(id = "height", field = "Lmekanism/client/render/tileentity/RenderSalinationController$SalinationRenderData;height:I")
++    @Expression("?.height >= 2")
++    @ModifyExpressionValue(method = "renderAModelAt", at = @At("MIXINEXTRAS:EXPRESSION"))
++    private boolean drawShallow(boolean isDeep, @Local SalinationRenderData data) {
++        return data.height > 0;
+     }
+@@ -166 +142 @@
+-    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntitySolarEvaporationController tileEntity, @Local SalinationRenderData data) {
++    private DisplayInteger listLevel(DisplayInteger[] lists, int stage, Operation<DisplayInteger> original, @Local(argsOnly = true) TileEntitySalinationController tileEntity, @Local SalinationRenderData data) {
+@@ -172 +148 @@
+-        return FluidBox.get(tileEntity.inputTank.getFluid().getFluid(), plant.nin$getLength(), data.height, plant.nin$getWidth(), stage, getStages(data.height));
++        return FluidBox.get(tileEntity.waterTank.getFluid().getFluid(), plant.nin$getLength(), data.height, plant.nin$getWidth(), stage, getStages(data.height));

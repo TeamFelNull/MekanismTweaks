@@ -1,0 +1,62 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Homoo.java
+@@ -8,4 +8,2 @@
+-import mekanism.common.base.ILogisticalTransporter;
+-import mekanism.common.capabilities.Capabilities;
+-import mekanism.common.content.transporter.TransitRequest;
+-import mekanism.common.content.transporter.TransitRequest.TransitResponse;
++import mekanism.common.base.ITransporterTile;
++import mekanism.common.content.transporter.TransporterManager;
+@@ -14 +11,0 @@
+-import mekanism.common.util.CapabilityUtils;
+@@ -16,2 +13,4 @@
+ import mekanism.common.util.TransporterUtils;
++import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.inventory.IInventory;
+ import net.minecraft.item.ItemStack;
+@@ -19,2 +17,0 @@
+-import net.minecraft.util.EnumFacing;
+-import net.minecraft.util.math.BlockPos;
+@@ -21,2 +18,3 @@
+ import net.minecraft.world.World;
++import net.minecraftforge.common.util.ForgeDirection;
+ import org.objectweb.asm.Opcodes;
+@@ -25 +22,0 @@
+-import org.spongepowered.asm.mixin.Unique;
+@@ -85,6 +82 @@
+-    @Unique
+-    private int nin$items() {
+-        return ((TileEntityDigitalMiner) (Object) this).inventory.stream().mapToInt(ItemStack::getCount).sum();
+-    }
+-
+-    /** A kind of item, as Mekanism ejects every 10 ticks. */
++    /** A stack, as Mekanism ejects every 10 ticks. */
+@@ -94 +86 @@
+-        TransitRequest ejectMap = miner.getEjectItemMap();
++        ItemStack top = miner.getTopEject(false, null);
+@@ -96 +88 @@
+-        if (!miner.doEject || ejectMap.isEmpty() || ejectInv == null || ejectTile == null) return false;
++        if (!miner.doEject || top == null || ejectTile == null) return false;
+@@ -98,7 +90,7 @@
+-        EnumFacing side = miner.facing.getOpposite();
+-        ILogisticalTransporter capability = CapabilityUtils.getCapability(ejectInv, Capabilities.LOGISTICAL_TRANSPORTER_CAPABILITY, side);
+-        TransitResponse response = capability == null ? InventoryUtils.putStackInInventory(ejectInv, ejectMap, side, false) : TransporterUtils.insert(ejectTile, capability, ejectMap, null, true, 0);
+-        if (response.isEmpty()) return false;
+-        int held = nin$items();
+-        response.getInvStack(ejectTile, side).use(); // Takes them through the bounding block there, which may not.
+-        return nin$items() < held;
++        ItemStack remains;
++        if (ejectInv instanceof IInventory) remains = InventoryUtils.putStackInInventory((IInventory) ejectInv, top, ForgeDirection.getOrientation(miner.facing).getOpposite().ordinal(), false);
++        else if (ejectInv instanceof ITransporterTile) remains = TransporterUtils.insert(ejectTile, ((ITransporterTile) ejectInv).getTransmitter(), top, null, true, 0);
++        else return false;
++        if (!TransporterManager.didEmit(top, remains)) return false;
++        miner.getTopEject(true, remains);
++        return true;
+@@ -117,2 +109,2 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(ILnet/minecraft/util/math/BlockPos;I)V", remap = true))
+-    private void mufflerBreakBlockEffects(World instance, int type, BlockPos pos, int data) {
++    @Redirect(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playAuxSFXAtEntity(Lnet/minecraft/entity/player/EntityPlayer;IIIII)V", remap = true))
++    private void mufflerBreakBlockEffects(World instance, EntityPlayer player, int type, int x, int y, int z, int data) {
+@@ -121 +113 @@
+-            instance.playEvent(type, pos, MufflerEffect.encode(data, muffling));
++            instance.playAuxSFXAtEntity(player, type, x, y, z, MufflerEffect.encode(data, muffling));

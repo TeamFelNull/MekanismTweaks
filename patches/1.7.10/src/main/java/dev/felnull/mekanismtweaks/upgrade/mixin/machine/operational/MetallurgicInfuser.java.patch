@@ -1,0 +1,46 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/MetallurgicInfuser.java
+@@ -5,2 +5,3 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
++import dev.felnull.mekanismtweaks.MekanismTweaks;
+ import dev.felnull.mekanismtweaks.upgrade.IProgressData;
+@@ -18,2 +19,3 @@
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+ 
+@@ -21 +23 @@
+-public abstract class MetallurgicInfuser {
++public abstract class MetallurgicInfuser implements IProgressData {
+@@ -34 +36 @@
+-        Temp.injectProgress((IProgressData) this, this::onUpdate);
++        Temp.injectProgress(this, this::onUpdate);
+@@ -51 +53 @@
+-            infuser.inventory.set(1, UseUnconvertedSecondaryFuel.use(infuser.inventory.get(1), infuseStored, recipe.getInput().infuse, recipe.getInput().infuse.getAmount()));
++            infuser.inventory[1] = UseUnconvertedSecondaryFuel.use(infuser.inventory[1], infuseStored, recipe.getInput().infuse, recipe.getInput().infuse.amount);
+@@ -55,2 +57,26 @@
+ 
++    @Shadow public int ticksRequired;
++
++    @Shadow public int operatingTicks;
++
++    @Override
++    public int nin$ticksRequired() {
++        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++    }
++
++    @Override
++    public int nin$progress() {
++        return operatingTicks;
++    }
++
++    @Override
++    public void nin$setProgress(int operatingTicks) {
++        this.operatingTicks = operatingTicks;
++    }
++
++    @Inject(method = "getScaledProgress", at = @At("HEAD"), cancellable = true)
++    public void getScaledProgress(CallbackInfoReturnable<Double> cir) {
++        cir.setReturnValue(nin$scaledProgress());
++    }
++
+ }

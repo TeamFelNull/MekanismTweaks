@@ -1,0 +1,15 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
+@@ -32 +32,2 @@
+-            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getPullAmount()I", remap = false)}, remap = true)
++            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getPullAmount()I", remap = false),
++            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getSpeed()I", remap = false)}, remap = true)
+@@ -36,2 +37,8 @@
+ 
++    @SideOnly(Side.CLIENT)
++    @ModifyExpressionValue(method = "addInformation", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/ConductorTier;getInverseHeatCapacity()D", remap = false), remap = true)
++    private double showHoldingHeatCapacity(double original, @Local(argsOnly = true) ItemStack itemstack) {
++        return original / EnchantmentEffect.holdingCapacity(1d, itemstack);
++    }
++
+ }

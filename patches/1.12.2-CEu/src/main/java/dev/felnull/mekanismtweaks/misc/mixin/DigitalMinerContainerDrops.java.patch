@@ -1,0 +1,36 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerContainerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerContainerDrops.java
+@@ -9 +8,0 @@
+-import dev.felnull.mekanismtweaks.misc.DigitalMinerOverflow;
+@@ -11 +10 @@
+-import mekanism.common.tile.TileEntityDigitalMiner;
++import mekanism.common.tile.machine.TileEntityDigitalMiner;
+@@ -20,2 +19,3 @@
+ 
++import java.util.Collections;
+ import java.util.List;
+@@ -26,2 +26,2 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;setReplace(Lmekanism/api/Coord4D;I)Z"))
+-    private boolean captureContainerDrops(TileEntityDigitalMiner miner, Coord4D coord, int index, Operation<Boolean> original,
++    @WrapOperation(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;setReplace(Lmekanism/api/Coord4D;IZ)Z"))
++    private boolean captureContainerDrops(TileEntityDigitalMiner miner, Coord4D obj, int index, boolean inverseMatch, Operation<Boolean> original,
+@@ -29,4 +29,4 @@
+-        if (!state.getBlock().hasTileEntity(state)) return original.call(miner, coord, index);
+-        DigitalMinerDrops drops = DigitalMinerDrops.forContainer(miner.getWorld(), coord.x, coord.y, coord.z, coord.getTileEntity(miner.getWorld()));
+-        if (drops == null) return original.call(miner, coord, index);
+-        boolean replaced = drops.replace(() -> original.call(miner, coord, index));
++        if (!state.getBlock().hasTileEntity(state)) return original.call(miner, obj, index, inverseMatch);
++        DigitalMinerDrops drops = DigitalMinerDrops.forContainer(miner.getWorld(), obj.x, obj.y, obj.z, obj.getTileEntity(miner.getWorld()));
++        if (drops == null) return original.call(miner, obj, index, inverseMatch);
++        boolean replaced = drops.replace(() -> original.call(miner, obj, index, inverseMatch));
+@@ -37 +37 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityDigitalMiner;add(Ljava/util/List;)V"))
++    @WrapOperation(method = "tryMineBlock", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/machine/TileEntityDigitalMiner;add(Ljava/util/List;)V"))
+@@ -47 +47 @@
+-            drops.store(stack -> ((DigitalMinerOverflow.Holder) miner).nin$getOverflow().store(miner, stack));
++            drops.store(stack -> miner.add(Collections.singletonList(stack)));
+@@ -60,2 +60,2 @@
+-    private void interceptContainerDrop(Entity entity, CallbackInfoReturnable<Boolean> cir) {
+-        if (DigitalMinerDrops.capture((World) (Object) this, entity)) cir.setReturnValue(true);
++    private void interceptContainerDrop(Entity entityIn, CallbackInfoReturnable<Boolean> cir) {
++        if (DigitalMinerDrops.capture((World) (Object) this, entityIn)) cir.setReturnValue(true);

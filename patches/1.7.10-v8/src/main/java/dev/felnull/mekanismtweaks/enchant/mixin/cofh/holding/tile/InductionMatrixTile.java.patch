@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
+@@ -59 +59 @@
+-    @ModifyExpressionValue(method = "canForm", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D"))
++    @ModifyExpressionValue(method = "onFormed", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionCellTier;maxEnergy:D"))
+@@ -64 +64 @@
+-    @ModifyExpressionValue(method = "canForm", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionProviderTier;output:D"))
++    @ModifyExpressionValue(method = "onFormed", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$InductionProviderTier;output:D"))

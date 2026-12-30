@@ -1,0 +1,56 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/Transmitter.java
+@@ -2,2 +2,3 @@
+ 
++import com.jerry.mekextras.common.item.ItemBlockExtraTransmitter;
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -4,2 +5,3 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -15 +17 @@
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -21,2 +23,2 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/transmitter/TileEntitySidedPipe;setBaseTier(Lmekanism/common/tier/BaseTier;)V"))
+-    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local TileEntitySidedPipe tileEntity) {
++    @Inject(method = "restorePlacementData", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/transmitter/TileEntitySidedPipe;setBaseTier(Lmekanism/common/tier/BaseTier;)V"))
++    private void placeHolding(CallbackInfo ci, @Local(argsOnly = true) ItemStack stack, @Local TileEntitySidedPipe tileEntity) {
+@@ -32 +34,2 @@
+-            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getPullAmount()I", remap = false)}, remap = true)
++            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getPullAmount()I", remap = false),
++            @At(value = "INVOKE", target = "Lmekanism/common/tier/TransporterTier;getSpeed()I", remap = false)}, remap = true)
+@@ -36,2 +39,33 @@
+ 
++    @SideOnly(Side.CLIENT)
++    @ModifyExpressionValue(method = "addInformation", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/ConductorTier;getHeatCapacity()D", remap = false), remap = true)
++    private double showHoldingHeatCapacity(double original, @Local(argsOnly = true) ItemStack itemstack) {
++        return EnchantmentEffect.holdingCapacity(original, itemstack);
++    }
++
+ }
++
++/** Mekanism Extras' transmitters show their own tiers. */
++@RequiresMod("mekanism_extras")
++@Mixin(value = ItemBlockExtraTransmitter.class, remap = false)
++class ExtraTransmitter {
++
++    @SideOnly(Side.CLIENT)
++    @ModifyExpressionValue(method = "addInformation", at = {@At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraPipeTier;getPipeCapacity()I", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraPipeTier;getPipePullAmount()I", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraTubeTier;getTubeCapacity()I", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraTubeTier;getTubePullAmount()I", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraTransporterTier;getPullAmount()I", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraTransporterTier;getSpeed()I", remap = false)}, remap = true)
++    private int showHoldingRate(int original, @Local(argsOnly = true) ItemStack stack) {
++        return EnchantmentEffect.holdingCapacity(original, stack);
++    }
++
++    @SideOnly(Side.CLIENT)
++    @ModifyExpressionValue(method = "addInformation", at = {@At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraCableTier;getCableCapacityAsDouble()D", remap = false),
++            @At(value = "INVOKE", target = "Lcom/jerry/mekextras/common/tier/ExtraConductorTier;getHeatCapacity()D", remap = false)}, remap = true)
++    private double showHoldingCapacity(double original, @Local(argsOnly = true) ItemStack stack) {
++        return EnchantmentEffect.holdingCapacity(original, stack);
++    }
++
++}

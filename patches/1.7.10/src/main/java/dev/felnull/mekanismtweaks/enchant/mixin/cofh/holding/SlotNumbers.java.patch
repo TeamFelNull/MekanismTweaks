@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotNumbers.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/SlotNumbers.java
+@@ -10 +10 @@
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
++import mekanism.common.tile.TileEntityContainerBlock;

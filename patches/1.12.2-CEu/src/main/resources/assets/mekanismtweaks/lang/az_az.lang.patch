@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/az_az.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/az_az.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Görüntüləmə parametrləri
++mekanismtweaks.module.fortune_level=Sərvət səviyyəsi
++mekanismtweaks.module.luck_level=Balıq şansı səviyyəsi
++mekanismtweaks.module.frosting_radius=Dondurma radiusu
++mekanismtweaks.module.counter_damage=Əks hücum xəsarəti
++mekanismtweaks.module.attack_players=Oyunçulara hücum et
++mekanismtweaks.module.attack_hostile=Düşmən canlılara hücum et
++mekanismtweaks.module.attack_neutral=Neytral canlılara hücum et
++mekanismtweaks.module.attack_friendly=Dost canlılara hücum et
++mekanismtweaks.module.attack_other=Digər canlılara hücum et
++mekanismtweaks.module.attack_nonliving=Digər varlıqlara hücum et
++mekanismtweaks.module.attack_delay=Hücum aralığı

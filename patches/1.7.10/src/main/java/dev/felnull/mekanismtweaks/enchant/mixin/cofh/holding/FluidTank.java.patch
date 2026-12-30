@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/FluidTank.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/FluidTank.java
+@@ -5,2 +5,4 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -8 +9,0 @@
+-import mekanism.common.base.IFluidItemWrapper;
+@@ -12,2 +13 @@
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
++import net.minecraftforge.fluids.IFluidContainerItem;
+@@ -33,3 +33,3 @@
+-    @ModifyExpressionValue(method = "addInformation", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/FluidTankTier;getStorage()I", remap = false), remap = true)
+-    private int showHoldingCapacity(int original, @Local(argsOnly = true) ItemStack itemstack) {
+-        return ((IFluidItemWrapper) this).getCapacity(itemstack);
++    @ModifyExpressionValue(method = "addInformation", at = @At(value = "FIELD", target = "Lmekanism/common/Tier$FluidTankTier;storage:I", remap = false), remap = true)
++    private int showHoldingCapacity(int storage, @Local(argsOnly = true) ItemStack itemstack) {
++        return ((IFluidContainerItem) this).getCapacity(itemstack);

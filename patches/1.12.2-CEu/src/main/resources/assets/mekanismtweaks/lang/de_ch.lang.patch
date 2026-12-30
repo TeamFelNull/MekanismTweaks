@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/de_ch.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/de_ch.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Render-Einstellungen
++mekanismtweaks.module.fortune_level=Glückslevel
++mekanismtweaks.module.luck_level=Angelglückslevel
++mekanismtweaks.module.frosting_radius=Gfrierradius
++mekanismtweaks.module.counter_damage=Gägeagriffsschadä
++mekanismtweaks.module.attack_players=Spieler agriife
++mekanismtweaks.module.attack_hostile=Findlichi Kreature agriife
++mekanismtweaks.module.attack_neutral=Neutrali Kreature agriife
++mekanismtweaks.module.attack_friendly=Fründlichi Kreature agriife
++mekanismtweaks.module.attack_other=Anderi Kreature agriife
++mekanismtweaks.module.attack_nonliving=Anderi Objekt agriife
++mekanismtweaks.module.attack_delay=Agriffsintervall

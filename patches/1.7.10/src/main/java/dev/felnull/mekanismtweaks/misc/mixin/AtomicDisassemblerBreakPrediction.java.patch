@@ -1,0 +1,13 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerBreakPrediction.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerBreakPrediction.java
+@@ -8 +7,0 @@
+-import net.minecraft.util.math.BlockPos;
+@@ -17 +16 @@
+-    @Expression("?.?(?) == null")
++    @Expression("?.?(?, ?, ?) == null")
+@@ -19,2 +18,3 @@
+-    private static boolean predictBreak(boolean noTileEntity, @Local(argsOnly = true) EntityPlayerMP player, @Local(argsOnly = true) BlockPos pos) {
+-        return noTileEntity && !Harvest.breaking(player, pos.getX(), pos.getY(), pos.getZ());
++    private static boolean predictBreak(boolean noTileEntity, @Local(argsOnly = true) EntityPlayerMP player,
++                                        @Local(argsOnly = true, ordinal = 0) int x, @Local(argsOnly = true, ordinal = 1) int y, @Local(argsOnly = true, ordinal = 2) int z) {
++        return noTileEntity && !Harvest.breaking(player, x, y, z);

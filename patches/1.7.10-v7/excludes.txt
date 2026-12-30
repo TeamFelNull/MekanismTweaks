@@ -1,0 +1,16 @@
+src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/InductionMatrix.java
+src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/InductionMatrixTile.java
+src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/LaserTile.java
+src/main/java/dev/felnull/mekanismtweaks/misc/mixin/InductionMatrixSlotRate.java
+src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/AnyShapeFusionReactor.java
+src/main/java/dev/felnull/mekanismtweaks/misc/FusionBlocks.java
+src/main/java/dev/felnull/mekanismtweaks/misc/FusionReactorState.java
+src/main/java/dev/felnull/mekanismtweaks/misc/ReactorBlocks.java
+src/main/java/dev/felnull/mekanismtweaks/misc/ReactorController.java
+src/main/java/dev/felnull/mekanismtweaks/misc/ReactorShape.java
+src/main/java/dev/felnull/mekanismtweaks/misc/PlasmaHeat.java
+src/main/java/dev/felnull/mekanismtweaks/misc/InductionMatrixSlots.java
+src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/LargeTankGauges.java
+src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/ReplacedMultiblockWall.java
+src/main/java/dev/felnull/mekanismtweaks/misc/RoomBlocks.java
+src/main/java/dev/felnull/mekanismtweaks/bugfix/mixin/multiblock/FusionReactorRoom.java

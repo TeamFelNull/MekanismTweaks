@@ -1,0 +1,10 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -24,2 +24,3 @@
+     "AtomicDisassemblerMidair",
++    "BlockDropProfile",
+     "BlockSilkTouchDrop",
+@@ -41,2 +42,3 @@
+     "FreeRunnersMitigatedFallDamage",
++    "HarvestDropEventProfile",
+     "InductionMatrixSlotRate",

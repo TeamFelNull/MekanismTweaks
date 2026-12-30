@@ -1,0 +1,22 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/EvaporationBlocks.java
+@@ -4,2 +4,2 @@
+-import mekanism.common.tile.TileEntitySolarEvaporationBlock;
+-import mekanism.common.tile.TileEntitySolarEvaporationController;
++import mekanism.common.tile.TileEntitySalinationTank;
++import mekanism.common.tile.TileEntitySalinationController;
+@@ -8 +8 @@
+-/** What Mekanism takes for a Solar Evaporation Plant's blocks. */
++/** What Mekanism takes for a Salination Plant's blocks. */
+@@ -11 +11 @@
+-    private final TileEntitySolarEvaporationController controller;
++    private final TileEntitySalinationController controller;
+@@ -13 +13 @@
+-    public EvaporationBlocks(TileEntitySolarEvaporationController controller) {
++    public EvaporationBlocks(TileEntitySalinationController controller) {
+@@ -20 +20 @@
+-        if (tile instanceof TileEntitySolarEvaporationController && tile != controller) {
++        if (tile instanceof TileEntitySalinationController && tile != controller) {
+@@ -24 +24 @@
+-        return tile instanceof TileEntitySolarEvaporationBlock;
++        return tile instanceof TileEntitySalinationTank;

@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MultiblockRooms.java
+@@ -9 +9 @@
+-import mekanism.common.tile.TileEntityMultiblock;
++import mekanism.common.tile.multiblock.TileEntityMultiblock;
+@@ -118 +118 @@
+-        new Update(tile).run(wall, again);
++        if (!RoomBlocks.isRefused(tile)) new Update(tile).run(wall, again);
+@@ -144,5 +143,0 @@
+-    }
+-
+-    /** Those of the structure's box, whosever they are. */
+-    public static int countWalls(SynchronizedData<?> structure) {
+-        return structure.volume - (structure.volLength - 2) * (structure.volHeight - 2) * (structure.volWidth - 2);

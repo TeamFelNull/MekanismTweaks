@@ -1,0 +1,7 @@
+--- /dev/null
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cyclic/package-info.java
+@@ -0,0 +1,4 @@
++@RequiresMod("cyclicmagic")
++package dev.felnull.mekanismtweaks.enchant.mixin.cyclic;
++
++import dev.felnull.mekanismtweaks.RequiresMod;

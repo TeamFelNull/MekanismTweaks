@@ -1,0 +1,30 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/UnlimitedBox.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/UnlimitedBox.java
+@@ -4 +3,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -6 +4,0 @@
+-import mekanism.common.content.boiler.BoilerUpdateProtocol;
+@@ -9 +6,0 @@
+-import mekanism.generators.common.content.turbine.TurbineUpdateProtocol;
+@@ -31,21 +27,0 @@
+-
+-@Mixin(value = BoilerUpdateProtocol.class, remap = false)
+-class UnlimitedThermoelectricBoiler implements UnlimitedSize {
+-
+-    @Override
+-    public boolean nin$isUnlimited() {
+-        return MekanismTweaks.unlimitThermoelectricBoiler;
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TurbineUpdateProtocol.class, remap = false)
+-class UnlimitedIndustrialTurbine implements UnlimitedSize {
+-
+-    @Override
+-    public boolean nin$isUnlimited() {
+-        return MekanismTweaks.unlimitIndustrialTurbine;
+-    }
+-
+-}

@@ -1,0 +1,8 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportHoeEnchantment.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/SupportHoeEnchantment.java
+@@ -13 +13 @@
+-/** Apotheosis' enchantments of a hoe, for what tills as one: Atomic Disassembler and Meka-Tool. */
++/** Apotheosis' enchantments of a hoe, for Meka-Tool, which tills as one. Atomic Disassembler does not here. */
+@@ -30 +30 @@
+-        return EnchantmentEffect.takesDisassemblerEnchant(stack.getItem());
++        return EnchantmentEffect.isModularGear(stack.getItem()) && EnchantmentEffect.takesDisassemblerEnchant(stack.getItem());

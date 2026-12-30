@@ -1,0 +1,9 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/WorldBlocks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/WorldBlocks.java
+@@ -4 +3,0 @@
+-import mekanism.common.multiblock.IMultiblock;
+@@ -51,4 +49,0 @@
+-    public static void update(IMultiblock<?> multiblock) {
+-        multiblock.update();
+-    }
+-

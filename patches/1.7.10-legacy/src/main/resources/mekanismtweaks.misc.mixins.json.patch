@@ -1,0 +1,22 @@
+--- a/src/main/resources/mekanismtweaks.misc.mixins.json
++++ b/src/main/resources/mekanismtweaks.misc.mixins.json
+@@ -43,2 +43,3 @@
+     "PlayerActionDigitalMiner",
++    "PlayerActionDigitalMinerPlace",
+     "PlayerActionFlamethrower",
+@@ -54,2 +54,0 @@
+-    "UnlimitedIndustrialTurbine",
+-    "UnlimitedThermoelectricBoiler",
+@@ -61,4 +59,0 @@
+-    "multiblock.TurbineBladeSweep",
+-    "multiblock.TurbineBladesData",
+-    "multiblock.TurbineBladesRotor",
+-    "multiblock.TurbineBladesTile",
+@@ -80 +74,0 @@
+-    "multiblock.AnyRateFusionTanks",
+@@ -82,5 +75,0 @@
+-    "multiblock.TurbineBladesInfo",
+-    "multiblock.TurbineBladesScreen",
+-    "multiblock.TurbineBladesSpin",
+-    "multiblock.TurbineStatsInfo",
+-    "multiblock.TurbineStatsScreen",

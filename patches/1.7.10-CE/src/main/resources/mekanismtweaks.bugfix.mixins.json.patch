@@ -1,0 +1,22 @@
+--- a/src/main/resources/mekanismtweaks.bugfix.mixins.json
++++ b/src/main/resources/mekanismtweaks.bugfix.mixins.json
+@@ -26,2 +26,5 @@
+     "multiblock.EvaporationPlantContents",
++    "multiblock.FissionReactorPortShare",
++    "multiblock.FissionReactorPorts",
++    "multiblock.FissionReactorRooms",
+     "multiblock.FusionReactorContents",
+@@ -28,2 +31,3 @@
+     "multiblock.FusionReactorRoom",
++    "multiblock.FusionReactorWall",
+     "multiblock.InductionPortOutput",
+@@ -33,2 +37,9 @@
+     "multiblock.MultiblockWall",
++    "multiblock.SPSContents",
++    "multiblock.SPSPortHolding",
++    "multiblock.SPSPortShare",
++    "multiblock.SPSPorts",
++    "multiblock.SPSResult",
++    "multiblock.SPSResultShape",
++    "multiblock.SPSRoom",
+     "multiblock.TurbineValveOutput"

@@ -1,0 +1,147 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/Bulk.java
+@@ -2,2 +2,7 @@
+ 
++import cpw.mods.fml.common.network.simpleimpl.IMessage;
++import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
++import cpw.mods.fml.common.network.simpleimpl.MessageContext;
++import cpw.mods.fml.relauncher.Side;
++import cpw.mods.fml.relauncher.SideOnly;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
+@@ -14,2 +18,0 @@
+-import net.minecraft.util.EnumHand;
+-import net.minecraft.util.math.BlockPos;
+@@ -17,6 +19,0 @@
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+-import net.minecraftforge.items.ItemHandlerHelper;
+@@ -29 +26 @@
+-    private static BlockPos lastPos;
++    private static int lastX, lastY, lastZ;
+@@ -33,4 +30,7 @@
+-    /** The upgrades of the machine at pos, through its bounding blocks, or null. */
+-    public static TileComponentUpgrade component(World world, BlockPos pos) {
+-        TileEntity tile = world.getTileEntity(pos);
+-        if (tile instanceof TileEntityBoundingBlock) tile = ((TileEntityBoundingBlock) tile).getMainTile();
++    /** The upgrades of the machine at x, y, z, through its bounding blocks, or null. */
++    public static TileComponentUpgrade component(World world, int x, int y, int z) {
++        TileEntity tile = world.getTileEntity(x, y, z);
++        if (tile instanceof TileEntityBoundingBlock) {
++            TileEntityBoundingBlock bounding = (TileEntityBoundingBlock) tile;
++            tile = world.getTileEntity(bounding.mainX, bounding.mainY, bounding.mainZ);
++        }
+@@ -41 +41 @@
+-     * On the client, whether sneak-clicking pos with held installs (right) or removes (left) its upgrade there, or bare-handed removes the most installed,
++     * On the client, whether sneak-clicking x, y, z with held installs (right) or removes (left) its upgrade there, or bare-handed removes the most installed,
+@@ -45 +45 @@
+-    public static boolean click(EntityPlayer player, BlockPos pos, ItemStack held, boolean install, boolean pressed) {
++    public static boolean click(EntityPlayer player, int x, int y, int z, ItemStack held, boolean install, boolean pressed) {
+@@ -47,3 +47,3 @@
+-        Upgrade type = held.getItem() instanceof ItemUpgrade ? ((ItemUpgrade) held.getItem()).getUpgradeType(held) : null;
+-        if (type == null && (install || !held.isEmpty())) return false;
+-        TileComponentUpgrade component = component(player.world, pos);
++        Upgrade type = held != null && held.getItem() instanceof ItemUpgrade ? ((ItemUpgrade) held.getItem()).getUpgradeType(held) : null;
++        if (type == null && (install || held != null)) return false;
++        TileComponentUpgrade component = component(player.worldObj, x, y, z);
+@@ -52 +52 @@
+-        long now = player.world.getTotalWorldTime();
++        long now = player.worldObj.getTotalWorldTime();
+@@ -59 +59 @@
+-        boolean again = pressed && now - lastPress <= 4 && pos.equals(lastPos) && install == lastInstall;
++        boolean again = pressed && now - lastPress <= 4 && x == lastX && y == lastY && z == lastZ && install == lastInstall;
+@@ -62 +62,3 @@
+-            lastPos = pos;
++            lastX = x;
++            lastY = y;
++            lastZ = z;
+@@ -66 +68 @@
+-        send(pos, type, install ? count : -count);
++        send(x, y, z, type, install ? count : -count);
+@@ -70,4 +72,4 @@
+-    /** Installs up to count of type from the player's hands into the machine at pos, or removes up to -count of them, or of its most installed if type is null, to the player. */
+-    private static void move(EntityPlayerMP player, BlockPos pos, Upgrade type, int count) {
+-        TileComponentUpgrade component = component(player.world, pos);
+-        if (component == null || player.getDistanceSq(pos) > 64) return;
++    /** Installs up to count of type from the player's hand into the machine at x, y, z, or removes up to -count of them, or of its most installed if type is null, to the player. */
++    private static void move(EntityPlayerMP player, int x, int y, int z, Upgrade type, int count) {
++        TileComponentUpgrade component = component(player.worldObj, x, y, z);
++        if (component == null || player.getDistanceSq(x + 0.5, y + 0.5, z + 0.5) > 64) return;
+@@ -78,8 +80,6 @@
+-            for (EnumHand hand : EnumHand.values()) {
+-                ItemStack held = player.getHeldItem(hand);
+-                if (!(held.getItem() instanceof ItemUpgrade) || ((ItemUpgrade) held.getItem()).getUpgradeType(held) != type) continue;
+-                int amount = Math.min(count, Math.min(held.getCount(), type.getMax() - component.getUpgrades(type)));
+-                for (int i = 0; i < amount; i++) component.addUpgrade(type);
+-                held.shrink(amount);
+-                return;
+-            }
++            ItemStack held = player.getCurrentEquippedItem();
++            if (held == null || !(held.getItem() instanceof ItemUpgrade) || ((ItemUpgrade) held.getItem()).getUpgradeType(held) != type) return;
++            int amount = Math.min(count, Math.min(held.stackSize, type.getMax() - component.getUpgrades(type)));
++            for (int i = 0; i < amount; i++) component.addUpgrade(type);
++            held.stackSize -= amount;
++            if (held.stackSize <= 0) player.destroyCurrentEquippedItem();
+@@ -93,2 +93,2 @@
+-            stack.setCount(Math.min(left, stack.getMaxStackSize()));
+-            left -= stack.getCount();
++            stack.stackSize = Math.min(left, stack.getMaxStackSize());
++            left -= stack.stackSize;
+@@ -96,5 +96,5 @@
+-                if (stack.isEmpty()) break;
+-                if (!ItemHandlerHelper.canItemStacksStack(slot, stack)) continue;
+-                int moved = Math.max(0, Math.min(stack.getCount(), slot.getMaxStackSize() - slot.getCount()));
+-                slot.grow(moved);
+-                stack.shrink(moved);
++                if (stack.stackSize <= 0) break;
++                if (slot == null || !slot.isItemEqual(stack) || !ItemStack.areItemStackTagsEqual(slot, stack)) continue;
++                int moved = Math.max(0, Math.min(stack.stackSize, slot.getMaxStackSize() - slot.stackSize));
++                slot.stackSize += moved;
++                stack.stackSize -= moved;
+@@ -102,3 +102,3 @@
+-            if (stack.isEmpty()) continue;
+-            if (player.getHeldItemMainhand().isEmpty()) player.setHeldItem(EnumHand.MAIN_HAND, stack); // Then the empty hand.
+-            else ItemHandlerHelper.giveItemToPlayer(player, stack); // Then anywhere, dropping what does not fit.
++            if (stack.stackSize <= 0) continue;
++            if (player.getCurrentEquippedItem() == null) player.inventory.setInventorySlotContents(player.inventory.currentItem, stack); // Then the empty hand.
++            else if (!player.inventory.addItemStackToInventory(stack)) player.dropPlayerItemWithRandomChoice(stack, false); // Then anywhere, dropping what does not fit.
+@@ -105,2 +105,3 @@
+         }
++        player.inventoryContainer.detectAndSendChanges();
+     }
+@@ -110,2 +111,2 @@
+-    public static void send(BlockPos pos, Upgrade type, int count) {
+-        MekanismTweaks.network.sendToServer(new Message(pos, type, count));
++    public static void send(int x, int y, int z, Upgrade type, int count) {
++        MekanismTweaks.network.sendToServer(new Message(x, y, z, type, count));
+@@ -116 +117 @@
+-        private BlockPos pos;
++        private int x, y, z;
+@@ -123,2 +124,4 @@
+-        public Message(BlockPos pos, Upgrade type, int count) {
+-            this.pos = pos;
++        public Message(int x, int y, int z, Upgrade type, int count) {
++            this.x = x;
++            this.y = y;
++            this.z = z;
+@@ -131 +134,3 @@
+-            pos = BlockPos.fromLong(buf.readLong());
++            x = buf.readInt();
++            y = buf.readInt();
++            z = buf.readInt();
+@@ -138 +143,3 @@
+-            buf.writeLong(pos.toLong());
++            buf.writeInt(x);
++            buf.writeInt(y);
++            buf.writeInt(z);
+@@ -142,2 +149,3 @@
+ 
++        /** FML 1.7.10 handles messages on the server thread. */
+         @Override
+@@ -145 +152,0 @@
+-            EntityPlayerMP player = context.getServerHandler().player;
+@@ -147 +154 @@
+-                player.getServerWorld().addScheduledTask(() -> move(player, message.pos, message.type < 0 ? null : Upgrade.values()[message.type], message.count));
++                move(context.getServerHandler().playerEntity, message.x, message.y, message.z, message.type < 0 ? null : Upgrade.values()[message.type], message.count);

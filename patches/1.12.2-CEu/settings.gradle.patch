@@ -1,0 +1,7 @@
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -18,3 +18,4 @@
+     id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
++rootProject.name = 'MekanismTweaks-1.12.2-CEu'

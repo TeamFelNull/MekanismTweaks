@@ -1,0 +1,43 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AdditionalBlockTags.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AdditionalBlockTags.java
+@@ -2,2 +2,4 @@
+ 
++import mekanism.api.AdvancedInput;
++import mekanism.api.gas.Gas;
+ import mekanism.api.gas.GasRegistry;
+@@ -5,2 +6,0 @@
+-import mekanism.common.recipe.inputs.AdvancedMachineInput;
+-import mekanism.common.recipe.machines.InjectionRecipe;
+@@ -8 +7,0 @@
+-import net.minecraft.item.Item;
+@@ -11,2 +10,4 @@
+ 
++import java.util.ArrayList;
++import java.util.List;
+ import java.util.Map;
+@@ -47,5 +48,4 @@
+-        Map<AdvancedMachineInput, InjectionRecipe> recipes = RecipeHandler.Recipe.CHEMICAL_INJECTION_CHAMBER.get();
+-        AdvancedMachineInput plain = new AdvancedMachineInput(new ItemStack(vanillaBlock("hardened_clay")), GasRegistry.getGas("water"));
+-        InjectionRecipe original = RecipeHandler.getRecipe(plain, recipes);
+-        if (original == null || original.getOutput().output.getItem() != Item.getItemFromBlock(vanillaBlock("clay"))) return;
+-
++        Map<AdvancedInput, ItemStack> recipes = RecipeHandler.Recipe.CHEMICAL_INJECTION_CHAMBER.get();
++        Gas water = GasRegistry.getGas("water");
++        ItemStack clay = new ItemStack(vanillaBlock("clay"));
++        // Mekanism 7 only injects dirt into clay. Its recipe scan also has no exact-before-wildcard ordering.
+@@ -53,5 +53,10 @@
+-            ItemStack stack = entry.copy();
+-            stack.stackSize = original.getInput().itemStack.stackSize;
+-            AdvancedMachineInput input = new AdvancedMachineInput(stack, original.getInput().gasType);
+-            if (RecipeHandler.getRecipe(input, recipes) == null)
+-                recipes.put(input, new InjectionRecipe(input, original.getOutput().copy()));
++            List<ItemStack> variants = new ArrayList<>();
++            if (entry.getItemDamage() == OreDictionary.WILDCARD_VALUE)
++                entry.getItem().getSubItems(entry.getItem(), null, variants);
++            else variants.add(entry);
++            for (ItemStack variant : variants) {
++                ItemStack stack = variant.copy();
++                stack.stackSize = 1;
++                AdvancedInput input = new AdvancedInput(stack, water);
++                if (RecipeHandler.getOutput(input, false, recipes) == null) recipes.put(input, clay.copy());
++            }

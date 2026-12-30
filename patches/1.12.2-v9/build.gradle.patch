@@ -1,0 +1,17 @@
+--- a/build.gradle
++++ b/build.gradle
+@@ -75,2 +75,3 @@
+ 
++    api(rfg.deobf('curse.maven:Mekanism-268560:2835175'))
+     compileOnly files('libs/compile-api-stubs.jar')
+@@ -77,2 +78,6 @@
+     compileOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
++    compileOnly(rfg.deobf('curse.maven:mekanism-generators-268566:2835177'))
++    runtimeOnly(rfg.deobf('curse.maven:mekanism-generators-268566:2835177'))
++    compileOnly(rfg.deobf('curse.maven:mekanism-tools-268567:2835178'))
++    runtimeOnly(rfg.deobf('curse.maven:mekanism-tools-268567:2835178'))
+     compileOnly(rfg.deobf('curse.maven:apotheosis-313970:2906487')) // Optional Mixin target.
+@@ -144,2 +149,3 @@
+ // Mekanism's own source (not decompiled) for reading, resolved as a dependency and unpacked into build/rfg/mekanism-src.
++ext.mekanismSourceRevision = '321afd497c19e0051143035cfdc7de999aef8c3d'
+ apply from: 'mekanism-source.gradle'

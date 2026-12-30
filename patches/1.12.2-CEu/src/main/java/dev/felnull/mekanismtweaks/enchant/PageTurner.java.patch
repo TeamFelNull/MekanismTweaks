@@ -1,0 +1,61 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/PageTurner.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/PageTurner.java
+@@ -3,5 +3,4 @@
+-import net.minecraft.client.gui.FontRenderer;
+-import net.minecraft.client.gui.GuiButton;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.GlStateManager;
+-import net.minecraftforge.fml.client.config.GuiUtils;
++import mekanism.client.gui.IGuiWrapper;
++import mekanism.client.gui.element.GuiElement;
++import mekanism.client.gui.element.button.MekanismImageButton;
++import net.minecraft.util.text.TextComponentString;
+@@ -13,3 +12 @@
+-public final class PageTurner extends GuiButton {
+-
+-    private static final int ARROW = 12;
++public final class PageTurner extends GuiElement {
+@@ -19,2 +16,2 @@
+-    public PageTurner(Holding.Pages pages, int x, int y) {
+-        super(-1, x, y, 54, ARROW, "");
++    public PageTurner(IGuiWrapper gui, Holding.Pages pages, int x, int y) {
++        super(gui, x, y, 54, 12);
+@@ -21,2 +18,3 @@
+         this.pages = pages;
++        active = false; // Only the arrows take clicks.
+         visible = pages.nin$getPages() > 1;
+@@ -23,6 +21,3 @@
+-    }
+-
+-    /** -1 at the left arrow, 1 at the right one and 0 elsewhere. */
+-    private int arrowAt(int mouseX, int mouseY) {
+-        if (mouseY < y || mouseY >= y + height || mouseX < x || mouseX >= x + width) return 0;
+-        return mouseX < x + ARROW ? -1 : mouseX >= x + width - ARROW ? 1 : 0;
++        if (!visible) return;
++        addChild(new MekanismImageButton(gui, x, y, 12, getButtonLocation("left"), () -> pages.nin$turnPage(-1)));
++        addChild(new MekanismImageButton(gui, x + 42, y, 12, getButtonLocation("right"), () -> pages.nin$turnPage(1)));
+@@ -32,6 +27,2 @@
+-    public void drawButton(Minecraft mc, int mouseX, int mouseY, float partialTicks) {
+-        if (!visible) return;
+-        int pointed = arrowAt(mouseX, mouseY);
+-        drawArrow(mc, x, "<", pointed < 0);
+-        drawArrow(mc, x + width - ARROW, ">", pointed > 0);
+-        FontRenderer font = mc.fontRenderer;
++    public void renderForeground(int mouseX, int mouseY) {
++        super.renderForeground(mouseX, mouseY);
+@@ -39,14 +30 @@
+-        font.drawString(page, x + (width - font.getStringWidth(page) + 1) / 2, y + 2, 0x404040);
+-    }
+-
+-    private void drawArrow(Minecraft mc, int x, String arrow, boolean pointed) {
+-        GlStateManager.color(1, 1, 1, 1);
+-        GuiUtils.drawContinuousTexturedBox(BUTTON_TEXTURES, x, y, 0, pointed ? 86 : 66, ARROW, ARROW, 200, 20, 2, 3, 2, 2, zLevel);
+-        drawCenteredString(mc.fontRenderer, arrow, x + ARROW / 2, y + 2, pointed ? 0xFFFFA0 : 0xE0E0E0);
+-    }
+-
+-    @Override
+-    public boolean mousePressed(Minecraft mc, int mouseX, int mouseY) {
+-        int by = visible ? arrowAt(mouseX, mouseY) : 0;
+-        if (by != 0) pages.nin$turnPage(by);
+-        return by != 0;
++        drawCenteredText(new TextComponentString(page), relativeX + 27.6F, relativeY + 2.4F, titleTextColor()); // The middle of the arrows, less the space after and below the digits.

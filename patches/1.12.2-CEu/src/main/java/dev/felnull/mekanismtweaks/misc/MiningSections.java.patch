@@ -1,0 +1,18 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MiningSections.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MiningSections.java
+@@ -68,2 +68,9 @@
+ 
++    /** Null where the chunk may keep its blocks otherwise. */
++    static ExtendedBlockStorage storage(World world, Chunk chunk, int layer) {
++        if (chunk.getClass() != Chunk.class || !canReadStorage(world)) return null;
++        ExtendedBlockStorage storage = chunk.getBlockStorageArray()[layer];
++        return storage == null || storage.getClass() != ExtendedBlockStorage.class ? null : storage;
++    }
++
+     public static Chunk getLoadedChunk(World world, int chunkX, int chunkZ) {
+@@ -75,3 +82,2 @@
+-        if (chunk == null || chunk.getClass() != Chunk.class || !canReadStorage(world)) return false;
+-        ExtendedBlockStorage storage = chunk.getBlockStorageArray()[layer];
+-        if (storage == null || storage.getClass() != ExtendedBlockStorage.class || !(storage.getData() instanceof MiningSectionPalette)) return false;
++        ExtendedBlockStorage storage = chunk == null ? null : storage(world, chunk, layer);
++        if (storage == null || !(storage.getData() instanceof MiningSectionPalette)) return false;

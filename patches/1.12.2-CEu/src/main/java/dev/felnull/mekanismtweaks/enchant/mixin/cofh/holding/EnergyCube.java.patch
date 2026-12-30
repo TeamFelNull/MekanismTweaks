@@ -1,0 +1,40 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyCube.java
+@@ -3 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+@@ -6,7 +5 @@
+-import mekanism.api.energy.IEnergizedItem;
+-import mekanism.common.item.ItemBlockEnergyCube;
+-import mekanism.common.tile.TileEntityEnergyCube;
+-import net.minecraft.item.ItemStack;
+-import net.minecraftforge.fml.relauncher.Side;
+-import net.minecraftforge.fml.relauncher.SideOnly;
+-import org.objectweb.asm.Opcodes;
++import mekanism.api.IContentsListener;
+@@ -15,2 +8 @@
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -18,2 +10 @@
+-@Mixin(value = ItemBlockEnergyCube.class, remap = false)
+-public class EnergyCube {
++import java.util.function.DoubleSupplier;
+@@ -21,3 +12,7 @@
+-    @Inject(method = "placeBlockAt", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityEnergyCube;tier:Lmekanism/common/tier/EnergyCubeTier;", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+-    private void placeHolding(CallbackInfoReturnable<Boolean> cir, @Local(argsOnly = true) ItemStack stack, @Local TileEntityEnergyCube tileEntity) {
+-        ((Holding.Tile) tileEntity).nin$setHoldingLevel(stack);
++@Mixin(targets = "mekanism.common.capabilities.energy.item.RateLimitEnergyHandler$EnergyCubeRateLimitEnergyContainer", remap = false)
++abstract class EnergyCubeItemStorage {
++
++    /** The cube's item container reads the tier directly, including its independent transfer rate. */
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/energy/item/RateLimitEnergyHandler$RateLimitEnergyContainer;<init>(Ljava/util/function/DoubleSupplier;Ljava/util/function/DoubleSupplier;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Lmekanism/api/IContentsListener;)V"), index = 0)
++    private static DoubleSupplier holdingRate(DoubleSupplier rate, @Local(argsOnly = true) IContentsListener listener) {
++        return () -> Holding.holdingCapacity(rate.getAsDouble(), listener);
+@@ -26,4 +21,3 @@
+-    @SideOnly(Side.CLIENT)
+-    @ModifyExpressionValue(method = "addInformation", at = @At(value = "INVOKE", target = "Lmekanism/common/tier/EnergyCubeTier;getMaxEnergy()D", remap = false), remap = true)
+-    private double showHoldingCapacity(double original, @Local(argsOnly = true) ItemStack itemstack) {
+-        return ((IEnergizedItem) this).getMaxEnergy(itemstack);
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/capabilities/energy/item/RateLimitEnergyHandler$RateLimitEnergyContainer;<init>(Ljava/util/function/DoubleSupplier;Ljava/util/function/DoubleSupplier;Ljava/util/function/Predicate;Ljava/util/function/Predicate;Lmekanism/api/IContentsListener;)V"), index = 1)
++    private static DoubleSupplier holdingCapacity(DoubleSupplier capacity, @Local(argsOnly = true) IContentsListener listener) {
++        return () -> Holding.holdingCapacity(capacity.getAsDouble(), listener);

@@ -1,0 +1,15 @@
+--- a/dependencies.gradle
++++ b/dependencies.gradle
+@@ -2,6 +2,6 @@
+-    // Mekanism 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:Mekanism-268560:2475797"))
+-    // Mekanism Generators 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-generators-268566:2475792"))
+-    // Mekanism Tools 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-tools-268567:2475793"))
++    // Mekanism 7.1.2 (GitHub release v7.1.2)
++    devOnlyNonPublishable(rfg.deobf("mekanism.github:Mekanism:7.1.2"))
++    // Mekanism Generators 7.1.2 (GitHub release v7.1.2)
++    devOnlyNonPublishable(rfg.deobf("mekanism.github:MekanismGenerators:7.1.2"))
++    // Mekanism Tools 7.1.2 (GitHub release v7.1.2)
++    devOnlyNonPublishable(rfg.deobf("mekanism.github:MekanismTools:7.1.2"))

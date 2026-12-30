@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/Factory.java
+@@ -3,2 +2,0 @@
+-import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+-import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -9 +6,0 @@
+-import mekanism.common.InfuseStorage;
+@@ -96,2 +92,0 @@
+-    @Shadow public InfuseStorage infuseStored;
+-
+@@ -103,8 +98 @@
+-        inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], gasTank, inventory[4] == null ? null : recipeType.getItemGas(inventory[4]), 2 * progress.length * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing, in each process.
+-    }
+-
+-    @WrapMethod(method = "canOperate(II)Z")
+-    private boolean infuseFromSlot(int inputSlot, int outputSlot, Operation<Boolean> original) {
+-        ItemStack[] inventory = ((TileEntityFactory) (Object) this).inventory;
+-        inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], recipeType, infuseStored, inventory[inputSlot]);
+-        return original.call(inputSlot, outputSlot);
++        if (inventory[4] != null) inventory[4] = UseUnconvertedSecondaryFuel.use(inventory[4], gasTank, recipeType.getItemGas(inventory[4]), 2 * progress.length * secondaryEnergyThisTick); // Drawn each tick, and once more by the recipe on finishing, in each process.

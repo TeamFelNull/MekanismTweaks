@@ -1,0 +1,41 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerSearch.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/DigitalMinerSearch.java
+@@ -6 +5,0 @@
+-import mekanism.api.Chunk3D;
+@@ -15 +13,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -16,2 +14,3 @@
+ import org.spongepowered.asm.mixin.injection.ModifyVariable;
++import org.spongepowered.asm.mixin.injection.Redirect;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+@@ -20 +18,0 @@
+-import java.util.function.Function;
+@@ -25 +23 @@
+-    @Shadow private TileEntityDigitalMiner tileEntity;
++    @Shadow public TileEntityDigitalMiner tileEntity;
+@@ -33,3 +31,3 @@
+-            nin$startX = start.x;
+-            nin$startY = start.y;
+-            nin$startZ = start.z;
++            nin$startX = start.xCoord;
++            nin$startY = start.yCoord;
++            nin$startZ = start.zCoord;
+@@ -38 +36 @@
+-                nin$sections = MiningSections.capture(tileEntity.getWorld(), nin$startX, nin$startZ, nin$diameter);
++                nin$sections = MiningSections.capture(tileEntity.getWorldObj(), nin$startX, nin$startZ, nin$diameter);
+@@ -47 +45 @@
+-        if (index == 0 && (coord.x != nin$startX || coord.y != nin$startY || coord.z != nin$startZ || diameter != nin$diameter)) {
++        if (index == 0 && (coord.xCoord != nin$startX || coord.yCoord != nin$startY || coord.zCoord != nin$startZ || diameter != nin$diameter)) {
+@@ -52 +50 @@
+-        int next = nin$sections.nextIndex(index, coord.y, size);
++        int next = nin$sections.nextIndex(index, coord.yCoord, size);
+@@ -55 +53 @@
+-            nin$runEnd = next + Math.min(diameter - inRow, 16 - ((coord.x + inRow) & 15));
++            nin$runEnd = next + Math.min(diameter - inRow, 16 - ((coord.xCoord + inRow) & 15));
+@@ -70,3 +68,3 @@
+-    @ModifyArg(method = "set", at = @At(value = "INVOKE", target = "Ljava/util/Map;computeIfAbsent(Ljava/lang/Object;Ljava/util/function/Function;)Ljava/lang/Object;"), index = 1)
+-    private Function<Chunk3D, BitSet> countedCandidates(Function<Chunk3D, BitSet> factory) {
+-        return chunk -> new DigitalMinerBlockSet();
++    @Redirect(method = "set", at = @At(value = "NEW", target = "()Ljava/util/BitSet;"))
++    private BitSet countedCandidates() {
++        return new DigitalMinerBlockSet();

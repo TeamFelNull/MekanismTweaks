@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/FlameLevel.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/FlameLevel.java
+@@ -52 +52 @@
+-    @ModifyArg(method = "onHit", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;setFire(I)V"))
++    @ModifyArg(method = "onUpdate", at = @At(value = "INVOKE", target = "Lnet/minecraft/entity/Entity;setFire(I)V"))

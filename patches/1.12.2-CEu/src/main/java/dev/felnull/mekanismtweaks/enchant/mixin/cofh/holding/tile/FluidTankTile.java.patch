@@ -1,0 +1,64 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/FluidTankTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/FluidTankTile.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -8 +9 @@
+-import mekanism.common.tier.FluidTankTier;
++import mekanism.common.capabilities.fluid.FluidTankFluidTank;
+@@ -11 +12 @@
+-import net.minecraftforge.fluids.FluidTank;
++import org.spongepowered.asm.mixin.Final;
+@@ -16 +16,0 @@
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+@@ -21,3 +21 @@
+-    @Shadow public FluidTankTier tier;
+-
+-    @Shadow public FluidTank fluidTank;
++    @Shadow public FluidTankFluidTank fluidTank;
+@@ -35,16 +32,0 @@
+-        fluidTank.setCapacity(nin$capacity(tier.getStorage()));
+-    }
+-
+-    @Unique
+-    private int nin$capacity(int storage) {
+-        return EnchantmentEffect.holdingCapacity(storage, nin$holding);
+-    }
+-
+-    @ModifyArg(method = {"upgrade", "handlePacketData"}, at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V"))
+-    private int holdingCapacity(int capacity) {
+-        return nin$capacity(capacity);
+-    }
+-
+-    @ModifyArg(method = "readFromNBT", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V", remap = false), remap = true)
+-    private int holdingCapacityOnLoad(int capacity) {
+-        return nin$capacity(capacity);
+@@ -55 +37 @@
+-        return nin$capacity(output);
++        return EnchantmentEffect.holdingCapacity(output, nin$holding);
+@@ -59 +41 @@
+-    @WrapOperation(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityFluidTank;manageInventory()V"))
++    @WrapOperation(method = "onUpdateServer", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityFluidTank;manageInventory()V"))
+@@ -61 +43 @@
+-        for (int i = nin$capacity(1); i > 0; i--) {
++        for (int i = EnchantmentEffect.holdingCapacity(1, nin$holding); i > 0; i--) {
+@@ -69 +51,18 @@
+ }
++
++@Mixin(value = FluidTankFluidTank.class, remap = false)
++class FluidTankTileStorage {
++
++    @Shadow @Final private TileEntityFluidTank tile;
++
++    @ModifyReturnValue(method = "getCapacity", at = @At("RETURN"))
++    private int holdingCapacity(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) tile).nin$getHoldingLevel());
++    }
++
++    @ModifyExpressionValue(method = "getRate", at = @At(value = "INVOKE", target = "Ljava/util/function/IntSupplier;getAsInt()I"))
++    private int holdingRate(int original) {
++        return EnchantmentEffect.holdingCapacity(original, ((Holding.Tile) tile).nin$getHoldingLevel());
++    }
++
++}

@@ -1,0 +1,26 @@
+--- a/src/main/resources/mekanismtweaks.module.mixins.json
++++ b/src/main/resources/mekanismtweaks.module.mixins.json
+@@ -10,3 +10,17 @@
+   "mixins": [
++    "ModuleLimits",
++    "ModuleTypeStackLimit",
+     "TrackedEntities",
++    "TrackedPosition",
++    "mekasuit.BreathingLevels",
++    "mekasuit.ChargeDistribution",
++    "mekasuit.FrostingRadius",
++    "mekasuit.GeothermalGenerator",
++    "mekasuit.JetpackLevels",
++    "mekasuit.MagneticAttraction",
++    "mekasuit.MobilityLevels",
++    "mekasuit.SneakingStride",
++    "mekasuit.SoulSurfer",
++    "mekasuit.SoulSurferSand",
++    "mekasuit.SwimBoost",
+     "mekasuit.SwimBoostDepthStrider",
+@@ -13 +27,4 @@
+-    "TrackedPosition"
++    "mekasuit.SwimBoostFromFirst",
++    "mekasuit.Vision",
++    "mekatool.FortuneEnergy",
++    "mekatool.ModuleLevels"

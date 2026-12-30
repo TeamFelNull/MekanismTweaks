@@ -1,0 +1,15 @@
+--- a/dependencies.gradle
++++ b/dependencies.gradle
+@@ -2,6 +2,6 @@
+-    // Mekanism 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:Mekanism-268560:2475797"))
+-    // Mekanism Generators 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-generators-268566:2475792"))
+-    // Mekanism Tools 9.1.1.1031 (CurseForge)
+-    devOnlyNonPublishable(rfg.deobf("curse.maven:mekanism-tools-268567:2475793"))
++    // Mekanism 8.1.7.252, the recommended build of 8. It was only on aidancbrady.com, which is gone, so the jar is kept here.
++    devOnlyNonPublishable(rfg.deobf(project.files("libs/Mekanism-1.7.10-8.1.7.252.jar")))
++    // Mekanism Generators 8.1.7.252, from the same instance as Mekanism 8 (libs)
++    devOnlyNonPublishable(rfg.deobf(project.files("libs/MekanismGenerators-1.7.10-8.1.7.252.jar")))
++    // Mekanism Tools 8.1.7.252, from the same instance as Mekanism 8 (libs)
++    devOnlyNonPublishable(rfg.deobf(project.files("libs/MekanismTools-1.7.10-8.1.7.252.jar")))

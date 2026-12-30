@@ -1,0 +1,5 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -261 +261 @@
+-                "Joules per XP with Mending (half with Apotheosis's Life Mending) for energy equipment and storages, and with Damage Enchantment for Atomic Disassembler.\n" +
++                "Joules per XP with Mending (half with Apotheosis's Life Mending) for energy equipment and storages, with Damage Enchantment for Atomic Disassembler and Meka-Tool, and with enchanting modules for modular gear.\n" +

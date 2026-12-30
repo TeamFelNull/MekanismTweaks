@@ -1,0 +1,28 @@
+--- /dev/null
++++ b/src/main/resources/assets/mekanismtweaks/blockstates/naquadah_reactor_controller.json
+@@ -0,0 +1,25 @@
++{
++  "forge_marker": 1,
++  "defaults": {
++    "model": "mekanism:machine",
++    "textures": {
++      "sides": "mekanism_extras:blocks/naquadah_reactor_casing",
++      "front": "mekanism_extras:blocks/naquadah_reactor_casing",
++      "up": "mekanism_extras:blocks/naquadah_reactor_controller"
++    }
++  },
++  "variants": {
++    "active": {
++      "false": {},
++      "true": {"textures": {"up": "mekanism_extras:blocks/naquadah_reactor_controller_on"}}
++    },
++    "facing": {
++      "up": {},
++      "down": {"x": 180},
++      "north": {"x": 90},
++      "south": {"x": 90, "y": 180},
++      "west": {"x": 90, "y": 270},
++      "east": {"x": 90, "y": 90}
++    }
++  }
++}

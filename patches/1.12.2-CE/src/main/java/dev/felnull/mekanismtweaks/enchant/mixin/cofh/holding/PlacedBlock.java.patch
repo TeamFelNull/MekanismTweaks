@@ -1,0 +1,28 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/PlacedBlock.java
+@@ -9,2 +9,5 @@
+ import mekanism.generators.common.block.BlockReactor;
++import mekanism.nuclear.common.block.BlockFissionReactorLogicAdapter;
++import mekanism.nuclear.common.block.BlockFissionReactorPort;
++import mekanism.nuclear.common.block.BlockSPSPort;
+ import net.minecraft.block.Block;
+@@ -21,2 +24,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Pseudo;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -48,2 +52,7 @@
+ 
++@RequiresMod("mekanismnuclear")
++@Mixin(value = {BlockFissionReactorPort.class, BlockFissionReactorLogicAdapter.class, BlockSPSPort.class}, remap = false)
++class PlacedNuclearPort implements Holding.TileBlock {
++}
++
+ /** Drops as a flower pot does, still there while its drops are made, as Mekanism drops it without looking at it. */
+@@ -51 +60,6 @@
+-@Mixin(value = BlockReactor.class, remap = false)
++@Pseudo
++@Mixin(value = BlockReactor.class, targets = {
++        "mekanism.nuclear.common.block.BlockFissionReactorComponent",
++        "mekanism.nuclear.common.block.BlockSPSCasing",
++        "mekanism.nuclear.common.block.BlockSuperchargedCoil"
++}, remap = false)

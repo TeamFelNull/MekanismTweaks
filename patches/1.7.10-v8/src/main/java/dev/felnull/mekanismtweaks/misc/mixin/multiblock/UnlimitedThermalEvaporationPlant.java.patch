@@ -1,0 +1,11 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/multiblock/UnlimitedThermalEvaporationPlant.java
+@@ -68 +68 @@
+-        if (tower == null) return false;
++        if (tower == null || tower.height() < 3) return false; // As it evaporates nothing.
+@@ -91,5 +90,0 @@
+-    }
+-
+-    @ModifyConstant(method = "canOperate", constant = @Constant(intValue = 3))
+-    private int allowTwoLayers(int minHeight) {
+-        return MekanismTweaks.unlimitThermalEvaporationPlant ? 2 : minHeight;

@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerDrops.java
+@@ -77 +77 @@
+-            if (!orb.isDead && orb.delayBeforeCanPickup == 0 && orb.xpOrbAge == 0 && orb.getXpValue() > 0) {
++            if (!orb.isDead && orb.field_70532_c == 0 && orb.xpOrbAge == 0 && orb.getXpValue() > 0) {
+@@ -98 +98 @@
+-                if (world.spawnEntity(entity) && entity instanceof EntityItem) spawnedItems++;
++                if (world.spawnEntityInWorld(entity) && entity instanceof EntityItem) spawnedItems++;
+@@ -114 +114 @@
+-            world.spawnEntity(new EntityXPOrb(world, x, y, z, value));
++            world.spawnEntityInWorld(new EntityXPOrb(world, x, y, z, value));
+@@ -122,2 +122,2 @@
+-        ItemStack stack = item.getItem();
+-        if (stack.isEmpty() || !stack.isStackable() || stack.getItem().hasCustomEntity(stack)) return false;
++        ItemStack stack = item.getEntityItem();
++        if (stack == null || stack.stackSize <= 0 || stack.getItem() == null || !stack.isStackable() || stack.getItem().hasCustomEntity(stack)) return false;
+@@ -127 +127 @@
+-            if (stack.getItemDamage() != other.getItem().getItemDamage()) continue;
++            if (stack.getItemDamage() != other.getEntityItem().getItemDamage()) continue;

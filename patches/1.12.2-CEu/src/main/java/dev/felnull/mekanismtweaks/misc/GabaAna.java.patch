@@ -1,0 +1,273 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/GabaAna.java
+@@ -11,2 +11,3 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.util.math.BlockPos;
+ import net.minecraft.world.World;
+@@ -21,2 +22,3 @@
+ import java.util.Collections;
++import java.util.Comparator;
+ import java.util.Deque;
+@@ -25,2 +27,3 @@
+ import java.util.IdentityHashMap;
++import java.util.LinkedHashMap;
+ import java.util.List;
+@@ -31,2 +34,3 @@
+ import java.util.function.BiConsumer;
++import java.util.function.BooleanSupplier;
+ import java.util.function.BiFunction;
+@@ -200 +204,2 @@
+-            INTERACTION, BREAK_EVENT, REMOVE, CHUNK_WRITE, LIGHT, SKY_LIGHT, NOTIFY, CLIENT_UPDATE, NEIGHBOR_UPDATE, DROPS, EXPERIENCE, EFFECTS
++            INTERACTION, BREAK_EVENT, REMOVE, CHUNK_WRITE, LIGHT, SKY_LIGHT, NOTIFY, CLIENT_UPDATE, NEIGHBOR_UPDATE, DROPS, EXPERIENCE, EFFECTS,
++            ENERGY, TOOL_START, TOOL_COPY, CAN_HARVEST, TOOL_DESTROY
+@@ -440,2 +445,8 @@
+ 
++    private static final class BlastingOrder {
++
++        private static final Neighbors order = cachedNeighbors(16);
++
++    }
++
+     private static int axisMask(int x, int y, int z) {
+@@ -442,2 +453,24 @@
+         return (x != 0 ? 1 : 0) | (y != 0 ? 2 : 0) | (z != 0 ? 4 : 0);
++    }
++
++    /** Sorts the depth-zero targets by the same distance and facing order as the neighbors. */
++    public static <T> Map<BlockPos, T> orderedOrigins(EntityPlayer player, BlockPos origin, Map<BlockPos, T> blocks) {
++        if (blocks.size() < 2) return blocks;
++        int range = 2;
++        for (BlockPos pos : blocks.keySet()) range = Math.max(range,
++                Math.max(Math.abs(pos.getX() - origin.getX()), Math.max(Math.abs(pos.getY() - origin.getY()), Math.abs(pos.getZ() - origin.getZ()))));
++        List<BlockPos> positions = new ArrayList<>(blocks.keySet());
++        Neighbors neighbors = BlastingOrder.order;
++        if (range <= neighbors.step) {
++            FacingOrder facing = new FacingOrder(player, neighbors.step);
++            int center = neighbors.ranks.length / 2;
++            positions.sort(Comparator.comparingInt(pos -> neighbors.ranks[center
++                    + (pos.getX() - origin.getX()) * facing.xStride + (pos.getY() - origin.getY()) * facing.yStride
++                    + (pos.getZ() - origin.getZ()) * facing.zStride]));
++        } else {
++            positions.sort(Comparator.comparingDouble(origin::distanceSq));
++        }
++        Map<BlockPos, T> sorted = new LinkedHashMap<>(blocks.size());
++        for (BlockPos pos : positions) sorted.put(pos, blocks.get(pos));
++        return sorted;
+     }
+@@ -497,2 +530,13 @@
+ 
++    public boolean matchesVein(ItemStack pick) {
++        for (String name : OreDictCache.getOreDictName(pick)) {
++            if (vein ? veinKinds(name.toLowerCase(Locale.ROOT)) != 0 : veinKind(name) != null) return true;
++        }
++        return false;
++    }
++
++    private static int veinKinds(String lower) {
++        return (lower.contains("ore") ? 1 : 0) | (lower.contains("log") ? 2 : 0) | (lower.contains("block") ? 4 : 0);
++    }
++
+     /** A vein search with caches valid for one world and one vein. */
+@@ -523 +567,2 @@
+-        private int originRange = -1;
++        private boolean aimedOnly;
++        private boolean veinOresOnly;
+@@ -524,3 +569,6 @@
+         private boolean spreadDepthFirst;
++        private Set<Candidate<T>> veinOrigins;
+         private Consumer<List<Candidate<T>>> onStarts;
++        private Consumer<List<Candidate<T>>> onSeeds;
++        private BooleanSupplier remaining;
+ 
+@@ -580,3 +628,4 @@
+-        public void prepareOrigins(int originRange, boolean spreadDepthFirst, Consumer<List<Candidate<T>>> onStarts) {
+-            this.originRange = originRange;
+-            this.spreadDepthFirst = spreadDepthFirst;
++        public void prepareOrigins(boolean aimedOnly, boolean veinOresOnly, Consumer<List<Candidate<T>>> onStarts) {
++            this.aimedOnly = aimedOnly;
++            this.veinOresOnly = veinOresOnly;
++            spreadDepthFirst = true;
+@@ -583,2 +632,6 @@
+             this.onStarts = onStarts;
++        }
++
++        public void recordSeeds(Consumer<List<Candidate<T>>> onSeeds) {
++            this.onSeeds = onSeeds;
+         }
+@@ -587,2 +640,14 @@
+             window.deadline = System.nanoTime() + nanos;
++        }
++
++        public boolean resume(long nanos) {
++            if (remaining == null) return true;
++            limitTime(nanos);
++            if (!remaining.getAsBoolean()) return false;
++            remaining = null;
++            return true;
++        }
++
++        public boolean hasRemaining() {
++            return remaining != null;
+         }
+@@ -608,4 +673,21 @@
+-            int extra = 0;
+-            if (extraBlocks != null) {
+-                int groups = groupOrigins(starts, matches, classify);
+-                extra = extraBlocks.applyAsInt(groups, starts.size());
++            if (aimedOnly) starts = aimedSeries(starts, matches, classify);
++            else if (onStarts != null) onStarts.accept(starts);
++            if (!aimedOnly && harvest != null && extraBlocks != null && starts.size() > 1) {
++                List<Candidate<T>> mined = new ArrayList<>(starts.size());
++                mined.add(starts.get(0));
++                boolean stopped = false;
++                for (int i = 1; i < starts.size(); i++) {
++                    Candidate<T> start = starts.get(i);
++                    if (!start.isCurrent(start.position)) continue;
++                    Harvest.Result result = harvest.breakBlock(start.position, window, 1, -1);
++                    if (result == Harvest.Result.STOP) {
++                        stopped = true;
++                        break;
++                    }
++                    if (result == Harvest.Result.MINED) mined.add(start);
++                }
++                starts = mined;
++                if (stopped) {
++                    groupOrigins(starts, matches, classify);
++                    return;
++                }
+@@ -613,2 +695,3 @@
+-            if (onStarts != null) onStarts.accept(starts);
+-            boolean spread = spreadDepthFirst && depthFirst && starts.size() > 1;
++            int extra = extraBlocks == null ? 0 : extraBlocks.applyAsInt(aimedOnly ? 1 : groupOrigins(starts, matches, classify), starts.size());
++            boolean spread = spreadDepthFirst && depthFirst && (veinOrigins == null ? starts.size() : veinOrigins.size()) > 1;
++            List<Candidate<T>> seeds = onSeeds == null ? null : new ArrayList<>(starts.size());
+@@ -620 +703 @@
+-                if (harvest != null && !start.position.equals(starts.get(0).position)) {
++                if (harvest != null && extraBlocks == null && !start.position.equals(starts.get(0).position)) {
+@@ -626 +709,2 @@
+-                if (found.add(start.position)) {
++                if (found.add(start.position) && (veinOrigins == null || veinOrigins.contains(start))) {
++                    if (seeds != null) seeds.add(start);
+@@ -636,2 +720,3 @@
+             if (frontiers.isEmpty() || !spread && pending.isEmpty()) return;
++            if (seeds != null) onSeeds.accept(seeds);
+             if (extraBlocks != null) {
+@@ -645,2 +730,8 @@
+             if (profile != null) profile.peakFrames = spread ? frontiers.size() : pending.size();
++            if (!followRemaining(frontiers, spread, inspect, matches, classify))
++                remaining = () -> followRemaining(frontiers, spread, inspect, matches, classify);
++        }
++
++        private boolean followRemaining(Deque<Deque<Frame<T>>> frontiers, boolean spread, BiFunction<Search<T>, Coord4D, Candidate<T>> inspect,
++                                        Link<T> matches, Function<T, ?> classify) {
+             int iterations = 0;
+@@ -648,2 +739,2 @@
+-                if (window.deadline != 0 && (iterations++ & 63) == 0 && window.outOfTime()) return;
+-                pending = frontiers.getFirst();
++                if (window.deadline != 0 && (iterations++ & 63) == 0 && window.outOfTime()) return false;
++                Deque<Frame<T>> pending = frontiers.getFirst();
+@@ -653,2 +744,3 @@
+                 if (i < 0) {
++                    if (window.outOfTime()) return false;
+                     window.release(frame);
+@@ -729 +821 @@
+-                        if (result == Harvest.Result.STOP) return;
++                        if (result == Harvest.Result.STOP) return true;
+@@ -753,2 +845,3 @@
+             }
++            return true;
+         }
+@@ -760,9 +853,21 @@
+-        public int groupOrigins(List<Candidate<T>> starts, Link<T> matches, Function<T, ?> classify) {
+-            List<Candidate<T>> nearby = starts;
+-            if (originRange >= 0 && starts.size() > 1) {
+-                Coord4D origin = starts.get(0).position;
+-                nearby = new ArrayList<>();
+-                for (Candidate<T> start : starts) {
+-                    Coord4D pos = start.position;
+-                    if (Math.abs(pos.x - origin.x) <= originRange && Math.abs(pos.y - origin.y) <= originRange
+-                            && Math.abs(pos.z - origin.z) <= originRange) nearby.add(start);
++        private List<Candidate<T>> aimedSeries(List<Candidate<T>> starts, Link<T> matches, Function<T, ?> classify) {
++            List<Candidate<T>> connected = new ArrayList<>();
++            connected.add(starts.get(0));
++            if (onStarts != null) onStarts.accept(connected);
++            boolean[] visited = new boolean[starts.size()];
++            for (int head = 0; head < connected.size(); head++) {
++                Candidate<T> from = connected.get(head);
++                for (int i = 1; i < starts.size(); i++) {
++                    if (visited[i]) continue;
++                    Candidate<T> to = starts.get(i);
++                    if (!links(from, to, matches, classify)) continue; // Within the area the same kind chains at any distance, whatever the neighbor range.
++                    visited[i] = true;
++                    if (harvest != null && !to.isCurrent(to.position)) continue;
++                    if (onStarts != null) onStarts.accept(Collections.singletonList(to));
++                    if (harvest != null) {
++                        Harvest.Result result = harvest.breakBlock(to.position, window, 1, -1);
++                        if (result == Harvest.Result.STOP) return connected;
++                        if (result == Harvest.Result.SKIP) continue;
++                    }
++                    connected.add(to);
++                    if (onEdge != null) onEdge.accept(from.position, to.position);
+@@ -771,16 +876 @@
+-            int groups = groups(nearby, matches, classify);
+-            if (nearby != starts) {
+-                Set<Candidate<T>> roots = new HashSet<>(nearby);
+-                for (int source = 0; source < nearby.size(); source++) {
+-                    Candidate<T> root = nearby.get(source);
+-                    for (Candidate<T> start : starts) {
+-                        if (roots.contains(start) || !links(root, start, matches, classify)
+-                                && !links(start, root, matches, classify)) continue;
+-                        if (onEdge != null) onEdge.accept(root.position, start.position);
+-                        roots.add(start);
+-                        nearby.add(start);
+-                    }
+-                }
+-                starts.removeIf(start -> !roots.contains(start));
+-            }
+-            return groups;
++            return connected;
+@@ -789 +879,14 @@
+-        private int groups(List<Candidate<T>> starts, Link<T> matches, Function<T, ?> classify) {
++        public int groupOrigins(List<Candidate<T>> starts, Link<T> matches, Function<T, ?> classify) {
++            if (starts.isEmpty()) return 0;
++            Coord4D origin = starts.get(0).position;
++            if (!veinOresOnly) return groups(starts, matches, classify, origin);
++            List<Candidate<T>> seeds = new ArrayList<>();
++            for (Candidate<T> start : starts) {
++                if (start.ores.matchesVein()) seeds.add(start);
++                else if (onEdge != null && !origin.equals(start.position)) onEdge.accept(origin, start.position);
++            }
++            veinOrigins = new HashSet<>(seeds);
++            return groups(seeds, matches, classify, origin);
++        }
++
++        private int groups(List<Candidate<T>> starts, Link<T> matches, Function<T, ?> classify, Coord4D origin) {
+@@ -796 +899 @@
+-                if (onEdge != null && i != 0) onEdge.accept(starts.get(0).position, starts.get(i).position);
++                if (onEdge != null && !origin.equals(starts.get(i).position)) onEdge.accept(origin, starts.get(i).position);
+@@ -1234 +1337 @@
+-                    boolean useLoadedChunk = world.getChunkProvider() instanceof ChunkProviderServer;
++                    boolean useLoadedChunk = world.getChunkProvider() instanceof ChunkProviderServer || world instanceof MekaToolPreview.ClientWorld;
+@@ -1251,2 +1354,3 @@
+                 int layer = y >> 4;
++                if (world.isRemote) MekaToolPreview.observe(x >> 4, z >> 4, 1 << layer);
+                 Column column = column(x >> 4, z >> 4);
+@@ -1521,2 +1625,3 @@
+                     }
++                    if (world.isRemote) MekaToolPreview.observe(area.x, area.z, layers);
+                     if (area.column == null) area.column = column(area.x, area.z);
+@@ -1720,5 +1825,2 @@
+-                    if (veinPartial) {
+-                        if (lower.contains("ore")) veinKinds |= 1;
+-                        if (lower.contains("log")) veinKinds |= 2;
+-                        if (lower.contains("block")) veinKinds |= 4;
+-                    } else if (veinKind(name) != null) veinExact.add(name);
++                    if (veinPartial) veinKinds |= veinKinds(lower);
++                    else if (veinKind(name) != null) veinExact.add(name);
+@@ -1814,2 +1916,6 @@
+ 
++            T detail() {
++                return detail;
++            }
++
+             @SuppressWarnings("unchecked")

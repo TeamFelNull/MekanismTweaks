@@ -1,0 +1,145 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersIkistep.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/FreeRunnersIkistep.java
+@@ -16,2 +15,0 @@
+-import net.minecraft.block.BlockStainedGlass;
+-import net.minecraft.block.state.IBlockState;
+@@ -18,2 +16,4 @@
+ import net.minecraft.client.entity.EntityPlayerSP;
++import net.minecraft.client.entity.EntityClientPlayerMP;
++import net.minecraft.client.renderer.RenderGlobal;
+ import net.minecraft.entity.Entity;
+@@ -25 +24,0 @@
+-import net.minecraft.item.EnumDyeColor;
+@@ -28,3 +27,2 @@
+-import net.minecraft.network.play.client.CPacketPlayer;
+-import net.minecraft.util.math.AxisAlignedBB;
+-import net.minecraft.util.math.BlockPos;
++import net.minecraft.network.play.client.C03PacketPlayer;
++import net.minecraft.util.AxisAlignedBB;
+@@ -45 +43 @@
+-    protected void updateFallState(double y, boolean onGroundIn, IBlockState state, BlockPos pos) {
++    protected void updateFallState(double distanceFallenThisTick, boolean isOnGround) {
+@@ -49 +47 @@
+-    @ModifyExpressionValue(method = "move", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F"))
++    @ModifyExpressionValue(method = "moveEntity", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;stepHeight:F"))
+@@ -56 +54 @@
+-        if (!player.world.isRemote || !player.isUser()) return base; // The client moves its player.
++        if (!player.worldObj.isRemote || !(player instanceof EntityClientPlayerMP)) return base; // The client moves its player.
+@@ -58 +56 @@
+-                : Ikistep.step(player, freeRunners, base, Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown());
++                : Ikistep.step(player, freeRunners, base, Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed());
+@@ -62 +60 @@
+-    @ModifyExpressionValue(method = "move", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;onGround:Z", ordinal = 1)) // The step's; sneaking reads it before.
++    @ModifyExpressionValue(method = "moveEntity", at = @At(value = "FIELD", target = "Lnet/minecraft/entity/Entity;onGround:Z", ordinal = 1)) // The step's; sneaking reads it before.
+@@ -69,2 +67,2 @@
+-        boolean explicit = player.world.isRemote && player.isUser() && Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown();
+-        midair.set(player.world.isRemote && player.isUser() && boots != null
++        boolean explicit = player.worldObj.isRemote && player instanceof EntityClientPlayerMP && Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed();
++        midair.set(player.worldObj.isRemote && player instanceof EntityClientPlayerMP && boots != null
+@@ -78 +76 @@
+-    @ModifyExpressionValue(method = "move", at = @At("MIXINEXTRAS:EXPRESSION"))
++    @ModifyExpressionValue(method = "moveEntity", at = @At("MIXINEXTRAS:EXPRESSION"))
+@@ -82 +80 @@
+-        if (!player.world.isRemote || !player.isUser() || Ikistep.freeRunners(player) == null) return restoreMovement;
++        if (!player.worldObj.isRemote || !(player instanceof EntityClientPlayerMP) || Ikistep.freeRunners(player) == null) return restoreMovement;
+@@ -86,2 +84 @@
+-            BlockPos pos = new BlockPos(player.posX, axisalignedbb.minY - 0.2, player.posZ);
+-            updateFallState(0, true, player.world.getBlockState(pos), pos);
++            updateFallState(0, true);
+@@ -90 +87 @@
+-        float rise = (float) (player.getEntityBoundingBox().minY - axisalignedbb.minY);
++        float rise = (float) (player.boundingBox.minY - axisalignedbb.minY);
+@@ -92 +89 @@
+-            MekanismTweaks.network.sendToServer(new Ikistep.StepMessage(rise, Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown(), midair.get()));
++            MekanismTweaks.network.sendToServer(new Ikistep.StepMessage(rise, Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed(), midair.get()));
+@@ -114,2 +111,2 @@
+-    @WrapWithCondition(method = "tickStart", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityPlayerSP;stepHeight:F", opcode = Opcodes.PUTFIELD, remap = true))
+-    private boolean keepStepHeight(EntityPlayerSP instance, float stepHeight) {
++    @WrapWithCondition(method = "tickStart", at = @At(value = "FIELD", target = "Lnet/minecraft/client/entity/EntityClientPlayerMP;stepHeight:F", opcode = Opcodes.PUTFIELD, remap = true))
++    private boolean keepStepHeight(EntityClientPlayerMP instance, float stepHeight) {
+@@ -124,5 +121,5 @@
+-    /** A player landing on air without moving kicks off the air before a step up (IkistepMidair): the landing shows its dust, as white stained glass's. */
+-    @ModifyExpressionValue(method = "updateFallState", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;isAir(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/IBlockAccess;Lnet/minecraft/util/math/BlockPos;)Z", remap = false))
+-    private boolean kickOffAir(boolean air, @Local(argsOnly = true) double y, @Share("kick") LocalBooleanRef kick) {
+-        kick.set(MekanismTweaks.enableIkistep && MekanismTweaks.ikistepMidair && air && y == 0 && (Object) this instanceof EntityPlayerMP
+-                && Ikistep.isAirStep((EntityPlayer) (Object) this));
+-        return air && !kick.get();
++    /** A player landing on air without moving kicks off the air before a step up (IkistepMidair): the landing shows its dust, as white stained glass's (FreeRunnersIkistepKickClient). */
++    @Expression("?.?() == ?")
++    @ModifyExpressionValue(method = "updateFallState", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1)) // The block's material; isInWater is read before.
++    private boolean kickOffAir(boolean air, @Local(argsOnly = true) double distanceFallenThisTick) {
++        return air && !(MekanismTweaks.enableIkistep && MekanismTweaks.ikistepMidair && distanceFallenThisTick == 0
++                && (Object) this instanceof EntityPlayerMP && Ikistep.isAirStep((EntityPlayer) (Object) this));
+@@ -131,3 +128,22 @@
+-    @ModifyExpressionValue(method = "updateFallState", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;getStateId(Lnet/minecraft/block/state/IBlockState;)I"))
+-    private int kickDust(int stateId, @Share("kick") LocalBooleanRef kick) {
+-        return kick.get() ? Block.getStateId(Blocks.STAINED_GLASS.getDefaultState().withProperty(BlockStainedGlass.COLOR, EnumDyeColor.WHITE)) : stateId;
++}
++
++@Mixin(RenderGlobal.class)
++class FreeRunnersIkistepKickClient {
++
++    @ModifyExpressionValue(method = "playAuxSFX", at = @At(value = "INVOKE", target = "Ljava/lang/Math;min(FF)F", remap = false))
++    private float kickAmount(float amount, @Local(argsOnly = true, ordinal = 4) int data) {
++        return data < 0 ? 0.2F - data / 150F : amount;
++    }
++
++    /** A landing on air, which vanilla never tells, is a kick off the air (FreeRunnersIkistepKick): its dust shows as white stained glass's. */
++    @Expression("?.?() != ?")
++    @ModifyExpressionValue(method = "playAuxSFX", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 1)) // The landing's; breaking a block reads it before.
++    private boolean kickOffAir(boolean solid, @Local(argsOnly = true, ordinal = 4) int data, @Share("kick") LocalBooleanRef kick) {
++        if (!MekanismTweaks.enableIkistep || data >= 0) return solid;
++        kick.set(!solid);
++        return true;
++    }
++
++    @ModifyExpressionValue(method = "playAuxSFX", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;getIdFromBlock(Lnet/minecraft/block/Block;)I"))
++    private int kickDust(int id, @Share("kick") LocalBooleanRef kick) {
++        return kick.get() ? Block.getIdFromBlock(Blocks.stained_glass) : id; // Its metadata, 0 as air's, is white.
+@@ -141 +157 @@
+-    @Shadow public EntityPlayerMP player;
++    @Shadow public EntityPlayerMP playerEntity;
+@@ -146,3 +162,3 @@
+-    @Inject(method = "processPlayer", at = @At(value = "INVOKE", target = "Lnet/minecraft/network/PacketThreadUtil;checkThreadAndEnqueue(Lnet/minecraft/network/Packet;Lnet/minecraft/network/INetHandler;Lnet/minecraft/util/IThreadListener;)V", shift = At.Shift.AFTER))
+-    private void takeStep(CPacketPlayer packetIn, CallbackInfo ci) {
+-        Ikistep.Step step = Ikistep.takeStep(player);
++    @Inject(method = "processPlayer", at = @At("HEAD"))
++    private void takeStep(C03PacketPlayer packetIn, CallbackInfo ci) {
++        Ikistep.Step step = Ikistep.takeStep(playerEntity);
+@@ -158 +174 @@
+-            if (Ikistep.payForStep(player, accepted, nin$explicitStep, true)) Ikistep.kickStep(player, accepted);
++            if (Ikistep.payForStep(player, accepted, nin$explicitStep, true)) Ikistep.kickStep(player, accepted);
+@@ -163,3 +179,3 @@
+-    @ModifyConstant(method = "processPlayer", constant = @Constant(floatValue = 100.0F))
+-    private float allowStep(float maxDistanceSquared) {
+-        return nin$step > 0 ? (float) Math.pow(Math.sqrt(maxDistanceSquared) + nin$step, 2) : maxDistanceSquared;
++    @ModifyConstant(method = "processPlayer", constant = @Constant(doubleValue = 100.0))
++    private double allowStep(double maxDistanceSquared) {
++        return nin$step > 0 ? Math.pow(Math.sqrt(maxDistanceSquared) + nin$step, 2) : maxDistanceSquared;
+@@ -183,14 +199,17 @@
+-        EntityPlayerSP player = (EntityPlayerSP) (Object) this;
+-        boolean jumpKeyDown = Minecraft.getMinecraft().gameSettings.keyBindJump.isKeyDown();
+-        boolean jumpPressed = jumpKeyDown && !nin$jumpKeyDown;
+-        nin$jumpKeyDown = jumpKeyDown;
+-        if (!jumpPressed) return;
+-        boolean enabled = MekanismTweaks.enableIkistep && MekanismTweaks.ikistepMidair;
+-        boolean airborne = !player.onGround;
+-        boolean canPay = enabled && airborne && Ikistep.canPayForAirJump(player);
+-        Ikistep.logAirJump("client", player, enabled, airborne, canPay);
+-        if (!canPay) return;
+-        player.fallDistance = 0;
+-        player.jump();
+-        MekanismTweaks.network.sendToServer(new Ikistep.AirJumpMessage());
++        EntityPlayerSP player = (EntityPlayerSP) (Object) this;
++        boolean jumpKeyDown = Minecraft.getMinecraft().gameSettings.keyBindJump.getIsKeyPressed();
++        boolean jumpPressed = jumpKeyDown && !nin$jumpKeyDown;
++        nin$jumpKeyDown = jumpKeyDown;
++        if (!jumpPressed) return;
++        boolean enabled = MekanismTweaks.enableIkistep && MekanismTweaks.ikistepMidair;
++        boolean airborne = !player.onGround;
++        boolean canPay = enabled && airborne && Ikistep.canPayForAirJump(player);
++        Ikistep.logAirJump("client", player, enabled, airborne, canPay);
++        if (!canPay) return;
++        player.fallDistance = 0;
++        player.jump();
++        MekanismTweaks.network.sendToServer(new Ikistep.AirJumpMessage());

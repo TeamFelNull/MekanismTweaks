@@ -1,0 +1,25 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/EnergyItem.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import dev.felnull.mekanismtweaks.RequiresMod;
+ import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+@@ -8,2 +9,4 @@
+ import mekanism.common.item.ItemFreeRunners;
++import mekanism.mekasuit.common.item.ItemMekaSuitArmor;
++import mekanism.mekasuit.common.item.ItemMekaTool;
+ import net.minecraft.item.ItemStack;
+@@ -21 +24,13 @@
+ }
++
++/** Mekanism CE's modular gear sets its capacity and charge rate itself. */
++@RequiresMod("mekanismmekasuit")
++@Mixin(value = {ItemMekaTool.class, ItemMekaSuitArmor.class}, remap = false)
++class EnergyItemModularGear {
++
++    @ModifyReturnValue(method = {"getMaxEnergy", "getMaxTransfer"}, at = @At("RETURN"))
++    private double holdingCapacity(double original, ItemStack stack) {
++        return EnchantmentEffect.holdingCapacity(original, stack);
++    }
++
++}

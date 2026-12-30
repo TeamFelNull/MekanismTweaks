@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/MiningSections.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/MiningSections.java
+@@ -3,2 +2,0 @@
+-import dev.felnull.mekanismtweaks.misc.mixin.MiningSectionPalette;
+-import net.minecraft.block.state.IBlockState;
+@@ -6,3 +4 @@
+-import net.minecraft.world.WorldType;
+-import net.minecraft.world.chunk.BlockStatePaletteHashMap;
+-import net.minecraft.world.chunk.BlockStatePaletteLinear;
++import net.minecraft.world.ChunkCoordIntPair;
+@@ -10 +5,0 @@
+-import net.minecraft.world.chunk.IBlockStatePalette;
+@@ -13,3 +7,0 @@
+-
+-import java.util.function.BiPredicate;
+-import java.util.function.Consumer;
+@@ -57 +49 @@
+-        return world.getHeight() == 256 && world.getWorldType() != WorldType.DEBUG_ALL_BLOCK_STATES;
++        return world.getHeight() == 256;
+@@ -70,30 +62,2 @@
+-        return world.getChunkProvider().getLoadedChunk(chunkX, chunkZ);
+-    }
+-
+-    public static <T> boolean rejectsPalette(World world, Chunk chunk, int layer, T from, BiPredicate<T, IBlockState> rejects,
+-                                             Consumer<GabaAna.PaletteRejection> remember) {
+-        if (chunk == null || chunk.getClass() != Chunk.class || !canReadStorage(world)) return false;
+-        ExtendedBlockStorage storage = chunk.getBlockStorageArray()[layer];
+-        if (storage == null || storage.getClass() != ExtendedBlockStorage.class || !(storage.getData() instanceof MiningSectionPalette)) return false;
+-        MiningSectionPalette data = (MiningSectionPalette) storage.getData();
+-        IBlockStatePalette palette = data.nin$getPalette();
+-        if (palette.getClass() != BlockStatePaletteLinear.class && palette.getClass() != BlockStatePaletteHashMap.class) return false;
+-        int id = 0;
+-        for (; id < 256; id++) {
+-            IBlockState state = palette.getBlockState(id);
+-            if (state == null) break;
+-            if (!rejects.test(from, state)) return false;
+-        }
+-        int size = id;
+-        if (remember != null) remember.accept(new GabaAna.PaletteRejection() {
+-            @Override
+-            public Object storage() {
+-                return data;
+-            }
+-
+-            @Override
+-            public boolean unchanged() {
+-                return data.nin$getPalette() == palette && (size == 256 || palette.getBlockState(size) == null);
+-            }
+-        });
+-        return true;
++        ChunkProviderServer provider = (ChunkProviderServer) world.getChunkProvider();
++        return (Chunk) provider.loadedChunkHashMap.getValueByKey(ChunkCoordIntPair.chunkXZ2Int(chunkX, chunkZ));

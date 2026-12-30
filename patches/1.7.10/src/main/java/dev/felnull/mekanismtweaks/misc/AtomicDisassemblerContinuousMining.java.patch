@@ -1,0 +1,230 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/AtomicDisassemblerContinuousMining.java
+@@ -2,5 +2,13 @@
+ 
++import cpw.mods.fml.common.eventhandler.SubscribeEvent;
++import cpw.mods.fml.common.gameevent.TickEvent;
++import cpw.mods.fml.common.network.simpleimpl.IMessage;
++import cpw.mods.fml.common.network.simpleimpl.IMessageHandler;
++import cpw.mods.fml.common.network.simpleimpl.MessageContext;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.MinecraftUtil;
+ import io.netty.buffer.ByteBuf;
++import mekanism.api.MekanismConfig.general;
+ import mekanism.api.energy.IEnergizedItem;
++import mekanism.common.item.ItemAtomicDisassembler;
+ import net.minecraft.block.Block;
+@@ -7 +14,0 @@
+-import net.minecraft.block.state.IBlockState;
+@@ -11,4 +18,4 @@
+-import net.minecraft.util.math.BlockPos;
+-import net.minecraft.util.math.MathHelper;
+-import net.minecraft.util.math.RayTraceResult;
+-import net.minecraft.util.math.Vec3d;
++import net.minecraft.server.MinecraftServer;
++import net.minecraft.util.MathHelper;
++import net.minecraft.util.MovingObjectPosition;
++import net.minecraft.util.Vec3;
+@@ -16,4 +22,0 @@
+-import net.minecraft.world.WorldServer;
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessage;
+-import net.minecraftforge.fml.common.network.simpleimpl.IMessageHandler;
+-import net.minecraftforge.fml.common.network.simpleimpl.MessageContext;
+@@ -20,2 +23,5 @@
+ 
++import java.util.ArrayList;
++import java.util.HashMap;
++import java.util.List;
+ import java.util.Map;
+@@ -28,2 +34,3 @@
+     private static final Map<EntityPlayerMP, Burst> bursts = new WeakHashMap<>();
++    private static final Map<EntityPlayerMP, List<Message>> pending = new HashMap<>();
+ 
+@@ -30,2 +37,7 @@
+     private static final class Burst {
++        long tick = Long.MIN_VALUE;
++        int mined;
++        int traced;
++        double spent;
++        boolean working;
+ 
+@@ -32,6 +44 @@
+-        private long tick = Long.MIN_VALUE;
+-        private int mined;
+-        private int traced;
+-        private double spent;
+-        private boolean working;
+-        private Vec3d eye;
++        private Vec3 eye;
+@@ -40,2 +47 @@
+-
+-        private void reset(long time) {
++        void reset(long time) {
+@@ -49,6 +54,0 @@
+-
+-    }
+-
+-    public static void finishPreviousTick(EntityPlayerMP player) {
+-        Burst burst = bursts.get(player);
+-        if (burst != null) burst.reset(player.world.getTotalWorldTime());
+@@ -58,3 +58,3 @@
+         Burst burst = bursts.get(player);
+-        ItemStack stack = player.getHeldItemMainhand();
++        ItemStack stack = player.getHeldItem();
+         int limit = limit(stack);
+@@ -61 +61,2 @@
+-        if (burst == null || burst.tick != player.world.getTotalWorldTime() || limit <= 1 || player.isCreative()) return original.getAsBoolean();
++        if (burst == null || burst.tick != player.worldObj.getTotalWorldTime() || limit <= 1 || player.capabilities.isCreativeMode)
++            return original.getAsBoolean();
+@@ -66,3 +67,3 @@
+     public static void startedMining(EntityPlayerMP player) {
+-        ItemStack stack = player.getHeldItemMainhand();
++        ItemStack stack = player.getHeldItem();
+         int limit = limit(stack);
+@@ -72 +73 @@
+-            burst.reset(player.world.getTotalWorldTime());
++            burst.reset(player.worldObj.getTotalWorldTime());
+@@ -77,8 +78,2 @@
+-    public static boolean canStart(EntityPlayer player, RayTraceResult hit) {
+-        if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK || player.isCreative() || player.isSpectator()) return false;
+-        ItemStack stack = player.getHeldItemMainhand();
+-        if (limit(stack) <= 1) return false;
+-        BlockPos pos = hit.getBlockPos();
+-        if (!player.world.isBlockLoaded(pos) || player.world.isAirBlock(pos)) return false;
+-        IBlockState state = player.world.getBlockState(pos);
+-        return work(player, stack, state, pos) <= 1 && canPay(player, stack, state, pos);
++    public static int limit(ItemStack stack) {
++        return stack != null && stack.getItem() instanceof MiningTool ? ((MiningTool) stack.getItem()).nin$miningLimit(stack) : 1;
+@@ -87,3 +82,27 @@
+-    private static void mine(EntityPlayerMP player, float fromYaw, float fromPitch, float toYaw, float toPitch, int requested) {
+-        ItemStack stack = player.getHeldItemMainhand();
+-        if (!MekanismTweaks.enableMiscFeatures || player.isCreative() || player.isSpectator()) return;
++    public static boolean canStart(EntityPlayer player, MovingObjectPosition hit) {
++        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK || player.capabilities.isCreativeMode) return false;
++        ItemStack stack = player.getHeldItem();
++        if (limit(stack) <= 1) return false;
++        World world = player.worldObj;
++        int x = hit.blockX, y = hit.blockY, z = hit.blockZ;
++        if (!world.blockExists(x, y, z) || world.isAirBlock(x, y, z)) return false;
++        Block block = world.getBlock(x, y, z);
++        return work(player, stack, block, x, y, z) <= 1 && canPay(player, stack, block, x, y, z);
++    }
++
++    @SubscribeEvent
++    public void onServerTick(TickEvent.ServerTickEvent event) {
++        if (event.phase != TickEvent.Phase.END) return;
++        bursts.forEach((player, burst) -> burst.reset(player.worldObj.getTotalWorldTime()));
++        Map<EntityPlayerMP, List<Message>> requests;
++        synchronized (pending) {
++            if (pending.isEmpty()) return;
++            requests = new HashMap<>(pending);
++            pending.clear();
++        }
++        requests.forEach((player, samples) -> samples.forEach(sample -> mine(player, sample)));
++    }
++
++    private static void mine(EntityPlayerMP player, Message aim) {
++        ItemStack stack = player.getHeldItem();
++        if (!MekanismTweaks.enableMiscFeatures || player.capabilities.isCreativeMode) return;
+@@ -91,2 +110,2 @@
+-        if (limit <= 1 || requested <= 0 || !validAim(fromYaw, fromPitch) || !validAim(toYaw, toPitch)) return;
+-        WorldServer world = player.getServerWorld();
++        if (limit <= 1 || !aim.valid()) return;
++        World world = player.worldObj;
+@@ -97 +116 @@
+-        double reach = Math.max(0, (float) player.interactionManager.getBlockReachDistance() - 0.5F);
++        double reach = Math.max(0, (float) player.theItemInWorldManager.getBlockReachDistance() - 0.5F);
+@@ -101,3 +120,3 @@
+-        float turn = MiningAim.turn(fromYaw, toYaw), tilt = toPitch - fromPitch;
+-        Vec3d currentEye = player.getPositionEyes(1);
+-        Vec3d previousEye = burst.eyeWorld == world && burst.eye.squareDistanceTo(currentEye) <= reach * reach ? burst.eye : currentEye;
++        float turn = MiningAim.turn(aim.fromYaw, aim.toYaw), tilt = aim.toPitch - aim.fromPitch;
++        Vec3 currentEye = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
++        Vec3 previousEye = burst.eyeWorld == world && burst.eye.squareDistanceTo(currentEye) <= reach * reach ? burst.eye : currentEye;
+@@ -106,2 +125,2 @@
+-        Vec3d movement = currentEye.subtract(previousEye);
+-        double distance = movement.length();
++        Vec3 movement = previousEye.subtract(currentEye);
++        double distance = movement.lengthVector();
+@@ -109 +128 @@
+-        int samples = MiningAim.samples(turn, tilt, distance, requested, limit, burst.traced);
++        int samples = MiningAim.samples(turn, tilt, distance, aim.requested, limit, burst.traced);
+@@ -112 +131 @@
+-            for (int i = 0; i < samples && burst.mined < limit && player.world == world && player.getHeldItemMainhand() == stack; i++) {
++            for (int i = 0; i < samples && burst.mined < limit && player.worldObj == world && player.getHeldItem() == stack; i++) {
+@@ -115,3 +134,2 @@
+-                // The break hooks use the same sample as the ray, including the blasting face.
+-                yaw = MathHelper.wrapDegrees(fromYaw + turn * fraction);
+-                pitch = fromPitch + tilt * fraction;
++                yaw = MathHelper.wrapAngleTo180_float(aim.fromYaw + turn * fraction);
++                pitch = aim.fromPitch + tilt * fraction;
+@@ -120,2 +138,2 @@
+-                Vec3d eye = previousEye.add(movement.scale(fraction));
+-                boolean mined = mineSample(player, world, stack, burst, reach, yaw, pitch, eye, currentEye);
++                Vec3 eye = previousEye.addVector(movement.xCoord * fraction, movement.yCoord * fraction, movement.zCoord * fraction);
++                boolean mined = mineSample(player, world, stack, burst, reach, eye, currentEye);
+@@ -133,16 +151,15 @@
+-    private static boolean validAim(float yaw, float pitch) {
+-        return Float.isFinite(yaw) && Math.abs(yaw) <= 180 && Float.isFinite(pitch) && Math.abs(pitch) <= 90;
+-    }
+-
+-    private static boolean mineSample(EntityPlayerMP player, WorldServer world, ItemStack stack, Burst burst, double reach, float yaw, float pitch, Vec3d eye, Vec3d currentEye) {
+-        RayTraceResult hit = world.rayTraceBlocks(eye, eye.add(Vec3d.fromPitchYaw(pitch, yaw).scale(reach)), false, false, true);
+-        if (hit == null || hit.typeOfHit != RayTraceResult.Type.BLOCK || currentEye.squareDistanceTo(hit.hitVec) > reach * reach) return false;
+-        BlockPos pos = hit.getBlockPos();
+-        if (!world.isBlockLoaded(pos) || !world.getWorldBorder().contains(pos) || world.getMinecraftServer().isBlockProtected(world, pos, player)) return false;
+-        IBlockState state = world.getBlockState(pos);
+-        if (state.getBlock().isAir(state, world, pos)) return false;
+-        double work = work(player, stack, state, pos);
+-        if (work > 1 - burst.spent || !canPay(player, stack, state, pos)) return false;
+-        player.interactionManager.onBlockClicked(pos, hit.sideHit);
+-        if (world.getBlockState(pos) == state) return false;
+-        BlockBreakEffects.show(player, pos, state);
++    private static boolean mineSample(EntityPlayerMP player, World world, ItemStack stack, Burst burst, double reach, Vec3 eye, Vec3 currentEye) {
++        Vec3 look = MinecraftUtil.lookVector(player);
++        Vec3 end = eye.addVector(look.xCoord * reach, look.yCoord * reach, look.zCoord * reach);
++        MovingObjectPosition hit = world.func_147447_a(eye, end, false, false, true);
++        if (hit == null || hit.typeOfHit != MovingObjectPosition.MovingObjectType.BLOCK || currentEye.squareDistanceTo(hit.hitVec) > reach * reach) return false;
++        int x = hit.blockX, y = hit.blockY, z = hit.blockZ;
++        if (!world.blockExists(x, y, z) || MinecraftServer.getServer().isBlockProtected(world, x, y, z, player)) return false;
++        Block block = world.getBlock(x, y, z);
++        if (block.isAir(world, x, y, z)) return false;
++        double work = work(player, stack, block, x, y, z);
++        if (work > 1 - burst.spent || !canPay(player, stack, block, x, y, z)) return false;
++        int meta = world.getBlockMetadata(x, y, z);
++        player.theItemInWorldManager.onBlockClicked(x, y, z, hit.sideHit);
++        if (world.getBlock(x, y, z) == block && world.getBlockMetadata(x, y, z) == meta) return false;
++        BlockBreakEffects.show(player, x, y, z, block, meta);
+@@ -154,2 +171,2 @@
+-    private static double work(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos) {
+-        return ((MiningTool) stack.getItem()).nin$miningWork(player, stack, state, pos);
++    private static double work(EntityPlayer player, ItemStack stack, Block block, int x, int y, int z) {
++        return ((MiningTool) stack.getItem()).nin$miningWork(player, stack, block, x, y, z);
+@@ -158,2 +175,2 @@
+-    public static int limit(ItemStack stack) {
+-        return stack.getItem() instanceof MiningTool ? ((MiningTool) stack.getItem()).nin$miningLimit(stack) : 1;
++    private static boolean canPay(EntityPlayer player, ItemStack stack, Block block, int x, int y, int z) {
++        return ((IEnergizedItem) stack.getItem()).getEnergy(stack) >= ((MiningTool) stack.getItem()).nin$breakEnergy(player, stack, block, x, y, z);
+@@ -162,2 +179,3 @@
+-    private static boolean canPay(EntityPlayer player, ItemStack stack, IBlockState state, BlockPos pos) {
+-        return ((IEnergizedItem) stack.getItem()).getEnergy(stack) >= ((MiningTool) stack.getItem()).nin$breakEnergy(player, stack, state, pos);
++    /** The Atomic Disassembler's energy for a block per efficiency. */
++    public static double energyPerEfficiency(ItemAtomicDisassembler tool) {
++        return general.DISASSEMBLER_USAGE;
+@@ -179,2 +197,6 @@
+             this.requested = requested;
++        }
++
++        private boolean valid() {
++            return requested > 0 && Math.abs(fromYaw) <= 180 && Math.abs(toYaw) <= 180 && Math.abs(fromPitch) <= 90 && Math.abs(toPitch) <= 90;
+         }
+@@ -203,2 +225,7 @@
+-            EntityPlayerMP player = context.getServerHandler().player;
+-            player.getServerWorld().addScheduledTask(() -> mine(player, message.fromYaw, message.fromPitch, message.toYaw, message.toPitch, message.requested));
++            if (!message.valid()) return null;
++            synchronized (pending) {
++                List<Message> samples = pending.computeIfAbsent(context.getServerHandler().playerEntity, player -> new ArrayList<>());
++                // Keep the latest frame samples if the server is held up for more than a tick.
++                if (samples.size() == 64) samples.remove(0);
++                samples.add(message);
++            }

@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/UpgradeEffect.java
+@@ -3,2 +3,3 @@
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import mekanism.api.MekanismConfig;
+ import mekanism.common.Upgrade;
+@@ -6 +6,0 @@
+-import mekanism.common.config.MekanismConfig;
+@@ -82 +82 @@
+-        return Math.pow(MekanismConfig.current().general.maxUpgradeMultiplier.val(), fraction);
++        return Math.pow(MekanismConfig.general.maxUpgradeMultiplier, fraction);
+@@ -87 +87 @@
+-        return Math.log(effect) / Math.log(MekanismConfig.current().general.maxUpgradeMultiplier.val());
++        return Math.log(effect) / Math.log(MekanismConfig.general.maxUpgradeMultiplier);

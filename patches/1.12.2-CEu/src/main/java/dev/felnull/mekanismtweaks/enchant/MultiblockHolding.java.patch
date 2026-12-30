@@ -1,0 +1,23 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/MultiblockHolding.java
+@@ -6,4 +5,0 @@
+-import mekanism.common.content.boiler.BoilerUpdateProtocol;
+-import mekanism.common.content.boiler.SynchronizedBoilerData;
+-import mekanism.common.content.tank.SynchronizedTankData;
+-import mekanism.common.content.tank.TankUpdateProtocol;
+@@ -25 +21 @@
+-    public static final int WALLS = 0, LOWER = 1, UPPER = 2, DISPERSERS = 3;
++    public static final int WALLS = 0, LOWER = 1, UPPER = 2, DISPERSERS = 3, FUEL = 4, BURN = 5;
+@@ -59,12 +54,0 @@
+-    }
+-
+-    public static int tank(SynchronizedTankData structure) {
+-        return multiply((double) structure.volume * TankUpdateProtocol.FLUID_PER_TANK, factor(structure, WALLS));
+-    }
+-
+-    public static int water(SynchronizedBoilerData structure) {
+-        return multiply((double) structure.waterVolume * BoilerUpdateProtocol.WATER_PER_TANK, factor(structure, LOWER));
+-    }
+-
+-    public static int steam(SynchronizedBoilerData structure) {
+-        return multiply((double) structure.steamVolume * BoilerUpdateProtocol.STEAM_PER_TANK, factor(structure, UPPER));

@@ -1,0 +1,263 @@
+plugins {
+    id 'java'
+    id 'java-library'
+    id 'org.jetbrains.gradle.plugin.idea-ext' version '1.3'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.2'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-${minecraft_version}"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(8)
+        vendor = JvmVendorSpec.AZUL
+    }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+minecraft {
+    mcVersion = minecraft_version
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = mappings_version.replace('stable_', '')
+    username = 'Developer'
+}
+
+['runClient', 'runServer'].each { runTask ->
+    tasks.named(runTask) {
+        extraJvmArgs.add("-Dfml.coreMods.load=${mod_core_plugin.replace('${mod_group}', mod_group)}")
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'CleanroomMC'
+        url = 'https://maven.cleanroommc.com'
+    }
+    maven {
+        name = 'CurseMaven'
+        url = 'https://cursemaven.com'
+    }
+    maven {
+        name = 'ModMaven'
+        url = 'https://modmaven.k-4u.nl'
+    }
+    maven {
+        name = 'Modrinth'
+        url = 'https://api.modrinth.com/maven'
+        content {
+            includeGroup 'maven.modrinth'
+        }
+    }
+}
+
+configurations {
+    ideDecompiler
+}
+
+dependencies {
+    ideDecompiler 'org.vineflower:vineflower:1.10.1'
+
+    String mixin = modUtils.enableMixins('zone.rong:mixinbooter:11.17', mod_mixin_refmap.replace('${mod_id}', mod_id))
+    implementation(mixin) {
+        transitive = false
+    }
+    annotationProcessor mixin
+
+    compileOnly files('libs/compile-api-stubs.jar')
+    compileOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
+    compileOnly(rfg.deobf('curse.maven:apotheosis-313970:2906487')) // Optional Mixin target.
+    compileOnly(rfg.deobf('curse.maven:cyclic-239286:3722420')) // Optional Mixin target.
+    runtimeOnly(rfg.deobf('maven.modrinth:had-enough-items:4.38.1')) // HEI, the maintained JEI for 1.12.2 (modid jei, so JEI's add-ons work).
+    // Test-world utilities only; these dependencies are not bundled into MekanismTweaks.
+    runtimeOnly(rfg.deobf('curse.maven:supermartijn642s-core-lib-454372:4660085'))
+    runtimeOnly(rfg.deobf('curse.maven:trash-cans-394535:4606884'))
+    runtimeOnly(rfg.deobf('curse.maven:hwyla-253449:2568751'))
+    runtimeOnly(rfg.deobf('curse.maven:ctm-267602:2915363'))
+    runtimeOnly(rfg.deobf('curse.maven:cofh-core-69162:2920433'))
+    runtimeOnly(rfg.deobf('curse.maven:redstone-flux-270789:2920436'))
+    runtimeOnly(rfg.deobf('curse.maven:codechicken-lib-1-8-242818:2779848'))
+    runtimeOnly(rfg.deobf('curse.maven:cofh-world-271384:2920434'))
+    runtimeOnly(rfg.deobf('curse.maven:thermal-foundation-222880:2926428'))
+    runtimeOnly(rfg.deobf('curse.maven:thermal-expansion-69163:2926431'))
+    runtimeOnly(rfg.deobf('curse.maven:jei-integration-265917:2951731'))
+    runtimeOnly(rfg.deobf('curse.maven:just-enough-resources-jer-240630:2728585'))
+    runtimeOnly(rfg.deobf('curse.maven:twilight-forest-227639:3051450')) // 3.11.1021; its protected structures try the Digital Miner's and the Flamethrower's permission.
+    compileOnly(rfg.deobf('maven.modrinth:gregtech-ce-unofficial:2.8.10-beta'))
+    runtimeOnly(rfg.deobf('maven.modrinth:gregtech-ce-unofficial:2.8.10-beta')) // GTCEu; its ores try the Atomic Disassembler's vein mining.
+    runtimeOnly(rfg.deobf('curse.maven:stackup-299488:3015268')) // 0.2.5; raises the stack sizes the upgrades' 64 meets.
+    runtimeOnly(rfg.deobf('curse.maven:baubles-227083:2518667')) // 1.5.2; its slots for the armor's checks.
+    runtimeOnly(rfg.deobf('curse.maven:random-things-59816:2905241')) // 4.2.7.4; its Imbuing Station colors the glint too.
+    runtimeOnly(rfg.deobf('curse.maven:autoreglib-250363:2746011')) // 1.3-32, for Quark.
+    runtimeOnly(rfg.deobf('curse.maven:quark-243121:2924091')) // r1.6-179; its runes color the glint too.
+    runtimeOnly(rfg.deobf('curse.maven:placebo-283644:4629597')) // For Apotheosis.
+    runtimeOnly(rfg.deobf('curse.maven:apotheosis-313970:2906487')) // Its enchantments try the equipment.
+    runtimeOnly(rfg.deobf('curse.maven:cyclic-239286:3722420')) // 1.20.12; its enchantments, as those of reach and breaking several blocks, try the equipment.
+}
+
+apply from: '../mcp-method-collisions.gradle' // The repository's, for its versions.
+
+processResources {
+    inputs.property 'version', project.version
+    inputs.property 'mcversion', minecraft_version
+
+    filesMatching('mcmod.info') {
+        expand 'mod_id': mod_id, 'mod_name': mod_name, 'version': project.version,
+                'mcversion': minecraft_version, 'mod_description': mod_description,
+                'mod_author': mod_author
+    }
+}
+
+jar {
+    manifest {
+        attributes(
+                'FMLCorePlugin': mod_core_plugin.replace('${mod_group}', mod_group),
+                'FMLCorePluginContainsFMLMod': 'true',
+                'MixinConfigs': mod_mixin_config.replace('${mod_id}', mod_id),
+        )
+    }
+}
+
+def modReferenceSources = file("${layout.buildDirectory.get().asFile}/rfg/mod-reference-src/java")
+
+// Reference sources are indexed by IntelliJ but are never compiled into the mod.
+sourceSets {
+    modReference {
+        java.srcDir modReferenceSources
+        resources.setSrcDirs([])
+        compileClasspath += sourceSets.main.compileClasspath + sourceSets.patchedMc.output
+    }
+}
+
+// Decompiled reference sources are for searching, not compilation.
+tasks.named('compileModReferenceJava') {
+    enabled = false
+}
+
+// Mekanism's own source (not decompiled) for reading, resolved as a dependency and unpacked into build/rfg/mekanism-src.
+apply from: 'mekanism-source.gradle'
+// In the workspace, the version is composed from its common files and patch groups first; a clone of the repository alone has none.
+if (file('../../../compose.gradle').exists()) apply from: '../../../compose.gradle'
+
+def directModCoordinates = providers.provider {
+    ['api', 'implementation', 'compileOnly', 'runtimeOnly']
+            .collectMany { name ->
+                configurations[name].dependencies.findAll { it instanceof org.gradle.api.artifacts.ModuleDependency }
+                        .collect { "${it.group}:${it.name}:${it.version}" }
+            }.toSet()
+}
+
+def modReferenceArtifacts = providers.provider {
+    def direct = directModCoordinates.get()
+    [configurations.compileClasspath, configurations.runtimeClasspath]
+            .collectMany { it.resolvedConfiguration.resolvedArtifacts }
+            .findAll { artifact ->
+                def id = artifact.moduleVersion.id
+                artifact.file.name.endsWith('.jar') && direct.contains("${id.group}:${id.name}:${id.version}") &&
+                        !(id.name ==~ /(?i)mekanism(-generators|-tools)?-\d+/) // mekanism-source.gradle gives their own source, which would duplicate the classes.
+            }
+            .unique { it.file.absolutePath }
+}
+
+// Project.javaexec is gone from Gradle 9.
+interface InjectedExecOps {
+    @javax.inject.Inject
+    ExecOperations getExecOps()
+}
+def execOperations = objects.newInstance(InjectedExecOps).execOps
+
+tasks.register('prepareModReferenceSources') {
+    description = 'Decompiles direct mod dependencies for IntelliJ project-wide search.'
+    group = 'IDE'
+    inputs.files { modReferenceArtifacts.get()*.file }
+    inputs.files configurations.ideDecompiler
+    outputs.dir modReferenceSources
+
+    doLast {
+        def workDir = file("${layout.buildDirectory.get().asFile}/rfg/mod-reference-work")
+        def lockFile = file("${layout.buildDirectory.get().asFile}/rfg/mod-reference.lock")
+        def stamp = file("${layout.buildDirectory.get().asFile}/rfg/mod-reference.stamp")
+        lockFile.parentFile.mkdirs()
+        def artifacts = modReferenceArtifacts.get()
+        def fingerprint = (artifacts*.file + configurations.ideDecompiler.files).collect { "${it.absolutePath}:${it.length()}:${it.lastModified()}" }.sort().join('\n')
+        synchronized (System.getProperties()) {
+          new RandomAccessFile(lockFile, 'rw').withCloseable { lockHandle ->
+            lockHandle.channel.lock().withCloseable {
+                if (stamp.exists() && modReferenceSources.exists() && stamp.getText('UTF-8') == fingerprint) return
+                delete stamp
+                delete modReferenceSources, workDir
+                modReferenceSources.mkdirs()
+                workDir.mkdirs()
+                artifacts.eachWithIndex { artifact, index ->
+                    def destination = file("${workDir}/${index}")
+                    destination.mkdirs()
+                    execOperations.javaexec {
+                        executable = javaToolchains.launcherFor {
+                            languageVersion = JavaLanguageVersion.of(17)
+                        }.get().executablePath.asFile.absolutePath
+                        classpath = configurations.ideDecompiler
+                        mainClass = 'org.jetbrains.java.decompiler.main.decompiler.ConsoleDecompiler'
+                        args '--folder', '--skip-extra-files', '--thread-count=4',
+                                artifact.file.absolutePath, destination.absolutePath
+                    }
+                    copy {
+                        from destination
+                        include '**/*.java'
+                        into modReferenceSources
+                    }
+                }
+                stamp.setText(fingerprint, 'UTF-8')
+            }
+          }
+        }
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+        iml {
+            withXml {
+                // RFG's generated .iml omits the Minecraft/Forge classes that compileJava uses.
+                def minecraftJar = file("${layout.buildDirectory.get().asFile}/rfg/recompiled_minecraft-${minecraft_version}.jar")
+                def minecraftSources = file("${layout.buildDirectory.get().asFile}/rfg/mcp_patched_ated_minecraft-sources.jar")
+                def minecraftUrl = "jar://${minecraftJar.absolutePath.replace('\\', '/')}!/"
+                def sourcesUrl = "jar://${minecraftSources.absolutePath.replace('\\', '/')}!/"
+                def moduleRoot = it.asNode().component.find { component -> component.@name == 'NewModuleRootManager' }
+                def minecraftLibrary = moduleRoot.appendNode('orderEntry', [type: 'module-library']).appendNode('library')
+                minecraftLibrary.appendNode('CLASSES').appendNode('root', [url: minecraftUrl])
+                minecraftLibrary.appendNode('JAVADOC')
+                minecraftLibrary.appendNode('SOURCES').appendNode('root', [url: sourcesUrl])
+            }
+        }
+    }
+    project {
+        settings {
+            taskTriggers {
+                afterSync tasks.named('prepareModReferenceSources').get()
+            }
+            compiler.javac {
+                afterEvaluate {
+                    javacAdditionalOptions = '-encoding utf8'
+                    moduleJavacAdditionalOptions = [
+                            (project.name + '.main'): tasks.compileJava.options.compilerArgs.collect { '"' + it + '"' }.join(' ')
+                    ]
+                }
+            }
+        }
+    }
+}
+
+tasks.named('ideaModule').configure {
+    dependsOn tasks.named('prepareModReferenceSources'), tasks.named('packagePatchedMc')
+}

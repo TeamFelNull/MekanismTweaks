@@ -1,0 +1,435 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGabaAna.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/AtomicDisassemblerGabaAna.java
+@@ -2,2 +2,6 @@
+ 
++import com.llamalad7.mixinextras.expression.Expression;
++import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
++import com.llamalad7.mixinextras.injector.v2.WrapWithCondition;
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+@@ -5,3 +9,7 @@
+ import com.llamalad7.mixinextras.sugar.Local;
++import com.llamalad7.mixinextras.sugar.Share;
++import com.llamalad7.mixinextras.sugar.ref.LocalDoubleRef;
++import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+ import dev.felnull.mekanismtweaks.MekanismTweaks;
++import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+ import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerDrops;
+@@ -8,2 +16,3 @@
+-import dev.felnull.mekanismtweaks.misc.BlockInfo;
+-import dev.felnull.mekanismtweaks.misc.BlockInfo.Placed;
++import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerEnergy;
++import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerHarvest;
++import dev.felnull.mekanismtweaks.misc.AtomicDisassemblerSearch;
+@@ -11,3 +20,8 @@
+-import dev.felnull.mekanismtweaks.misc.GabaAna.Search;
+-import dev.felnull.mekanismtweaks.misc.GabaAna.Search.Candidate;
+-import dev.felnull.mekanismtweaks.misc.MiningSections;
++import dev.felnull.mekanismtweaks.misc.GabaAna.Harvest;
++import dev.felnull.mekanismtweaks.misc.MekaToolEnergy;
++import dev.felnull.mekanismtweaks.misc.MekaToolPreview;
++import dev.felnull.mekanismtweaks.misc.MiningBlockUpdates;
++import dev.felnull.mekanismtweaks.misc.MiningEffects;
++import it.unimi.dsi.fastutil.objects.Object2IntLinkedOpenHashMap;
++import it.unimi.dsi.fastutil.objects.Object2IntMap;
++import it.unimi.dsi.fastutil.objects.Reference2BooleanMap;
+@@ -14,3 +28,10 @@
+ import mekanism.api.Coord4D;
++import mekanism.api.EnumColor;
++import mekanism.api.energy.IEnergyContainer;
++import mekanism.common.MekanismLang;
++import mekanism.common.content.gear.IBlastingItem;
++import mekanism.common.content.gear.mekatool.ModuleVeinMiningUnit;
+ import mekanism.common.config.MekanismConfig;
++import mekanism.common.config.GeneralConfig;
++import mekanism.common.config.BaseConfig;
+ import mekanism.common.item.ItemAtomicDisassembler;
+@@ -17,3 +38,5 @@
+-import mekanism.common.item.ItemAtomicDisassembler.Finder;
+-import mekanism.common.item.ItemAtomicDisassembler.Mode;
+-import mekanism.common.util.ItemDataUtils;
++import mekanism.common.item.ItemAtomicDisassembler.DisassemblerMode;
++import mekanism.common.item.ItemMekaTool;
++import mekanism.common.lib.radial.data.DisableableEnumRadialData;
++import mekanism.common.util.MekanismUtils;
++import mekanism.common.util.StorageUtils;
+@@ -22,2 +45,3 @@
+ import net.minecraft.entity.player.EntityPlayer;
++import net.minecraft.entity.player.EntityPlayerMP;
+ import net.minecraft.init.Blocks;
+@@ -24,2 +48,5 @@
+ import net.minecraft.item.ItemStack;
++import net.minecraft.server.management.PlayerInteractionManager;
++import net.minecraft.util.ResourceLocation;
++import net.minecraft.util.text.ITextComponent;
+ import net.minecraft.util.math.BlockPos;
+@@ -28,2 +55,5 @@
+-import net.minecraft.world.chunk.Chunk;
+-import org.spongepowered.asm.mixin.Final;
++import net.minecraftforge.common.ForgeHooks;
++import net.minecraftforge.common.util.EnumHelper;
++import net.minecraftforge.fml.relauncher.Side;
++import net.minecraftforge.fml.relauncher.SideOnly;
++import net.minecraftforge.oredict.OreDictionary;
+@@ -33,2 +63,3 @@
+ import org.spongepowered.asm.mixin.injection.At;
++import org.spongepowered.asm.mixin.injection.ModifyArg;
+ 
+@@ -35,4 +66,7 @@
+-import java.util.HashSet;
+-import java.util.LinkedHashSet;
+-import java.util.Set;
+-import java.util.function.BiPredicate;
++import java.util.Collections;
++import java.util.LinkedHashMap;
++import java.util.List;
++import java.util.Map;
++import java.util.function.BooleanSupplier;
++import java.util.function.Predicate;
++import java.util.stream.Stream;
+@@ -40,2 +74,2 @@
+-@Mixin(value = Finder.class, remap = false)
+-abstract class AtomicDisassemblerGabaAna {
++@Mixin(value = GeneralConfig.class, remap = false)
++class AtomicDisassemblerVeinDefault {
+@@ -43,15 +77,3 @@
+-    @Unique private GabaAna nin$settings; // The miner's.
+-    @Unique private BlockInfo nin$blocks;
+-
+-    @Shadow @Final private EntityPlayer player;
+-    @Shadow @Final public World world;
+-    @Shadow @Final public ItemStack stack;
+-    @Shadow @Final public Coord4D location;
+-    @Shadow @Final public Set<Coord4D> found;
+-    @Shadow @Final private RayTraceResult rayTraceResult;
+-    @Shadow @Final private int maxCount;
+-
+-    /** The native break loop consumes this set in discovery order. */
+-    @WrapOperation(method = "<init>", at = @At(value = "NEW", target = "java/util/HashSet"))
+-    private HashSet<Coord4D> orderedVein(Operation<HashSet<Coord4D>> original) {
+-        return new LinkedHashSet<>();
++    @ModifyArg(method = "<init>", at = @At(value = "INVOKE", target = "Lmekanism/common/config/options/BooleanOption;<init>(Lmekanism/common/config/BaseConfig;Ljava/lang/String;ZLjava/lang/String;)V"), index = 2)
++    private boolean enableVeinByDefault(BaseConfig config, String name, boolean enabled, String comment) {
++        return enabled || "DisassemblerVeinMiningMode".equals(name);
+@@ -60,27 +82,7 @@
+-    /**
+-     * Follows veins through nearby blocks by Ore Dictionary matches. Extended mode also compares the blocks and keeps different harvests apart.
+-     * Sneaking or with GabaAnaDisassembler disabled, follows the same block only.
+-     */
+-    @WrapOperation(method = "calc", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$Finder;loop(Lmekanism/api/Coord4D;)V"))
+-    private void findGabaAna(Finder finder, Coord4D start, Operation<Void> original) {
+-        if (!MekanismTweaks.enableGabaAna) {
+-            original.call(finder, start);
+-            return;
+-        }
+-        nin$settings = GabaAna.searching();
+-        boolean extended = Mode.getFromInt(ItemDataUtils.getInt(player.getHeldItemMainhand(), "mode")) == Mode.EXTENDED_VEIN;
+-        nin$blocks = new BlockInfo(world, player, player.getHeldItemMainhand(), rayTraceResult, nin$settings, extended);
+-        if (GabaAna.sneaking() || !nin$settings.disassembler) {
+-            nin$findSameBlock(start, extended);
+-            return;
+-        }
+-        int reach = Math.max(1, MekanismConfig.current().general.disassemblerMiningRange.val());
+-        Search<Placed> search = new Search<>(location, found, maxCount, nin$settings, extended, reach, world);
+-        BlockPos startPos = start.getPos();
+-        IBlockState startState = world.getBlockState(startPos);
+-        Placed first = new Placed(startPos, startState, stack, nin$blocks.hardness(startState, startPos));
+-        BiPredicate<Candidate<?>, IBlockState> rejected = (from, state) -> state.getBlock() == Blocks.AIR
+-                || Search.rejectsCachedState(from, nin$blocks.knownState(state));
+-        search.follow(new Candidate<>(start, search.ores(stack), first, startState, null), this::nin$inspect,
+-                nin$blocks::links, nin$blocks::kind,
+-                (from, chunk, layer, remember) -> MiningSections.rejectsPalette(world, chunk, layer, from, rejected, remember));
++}
++@Mixin(value = ItemAtomicDisassembler.class, remap = false)
++abstract class AtomicDisassemblerGabaAna implements IBlastingItem {
++
++    @Shadow protected abstract double getDestroyEnergy(ItemStack itemStack, float hardness);
++    @Shadow private RayTraceResult doRayTrace(IBlockState state, BlockPos pos, EntityPlayer player) {
++        throw new AssertionError();
+@@ -89,17 +91,39 @@
+-    /** Follows the same block, Pick Block and harvest as the start. */
+-    @Unique
+-    private void nin$findSameBlock(Coord4D start, boolean extended) {
+-        BlockPos startPos = start.getPos();
+-        IBlockState startState = world.getBlockState(startPos);
+-        Block block = startState.getBlock();
+-        boolean hasTileEntity = nin$blocks.state(startState).hasTileEntity;
+-        ItemStack harvest = nin$blocks.harvest(startState, startPos);
+-        int reach = Math.max(1, MekanismConfig.current().general.disassemblerMiningRange.val());
+-        GabaAna.followSameBlock(start, found, maxCount, nin$settings, extended, reach, world, stack, (chunk, position) -> {
+-            int x = position.x, y = position.y, z = position.z;
+-            BlockPos pos = new BlockPos(x, y, z);
+-            IBlockState state;
+-            if (chunk != null) state = chunk.getBlockState(x, y, z);
+-            else {
+-                if (!world.isBlockLoaded(pos)) return false;
+-                state = world.getBlockState(pos);
++    @Override
++    @SideOnly(Side.CLIENT)
++    public Map<BlockPos, IBlockState> getBlastedBlocks(World world, EntityPlayer player, ItemStack itemStack, BlockPos pos, IBlockState state) {
++        if (!MekanismTweaks.enableGabaAna) return Collections.emptyMap();
++        ItemAtomicDisassembler tool = (ItemAtomicDisassembler) (Object) this;
++        DisassemblerMode mode = tool.getMode(itemStack);
++        boolean extended = nin$extended(itemStack);
++        if ((!extended && mode != DisassemblerMode.VEIN) || !ModuleVeinMiningUnit.canVeinBlock(state)) return Collections.emptyMap();
++        RayTraceResult hit = doRayTrace(state, pos, player);
++        return MekaToolPreview.disassembler.get(world, player, itemStack, pos, state, hit.sideHit, () -> {
++            Map<BlockPos, IBlockState> preview = new LinkedHashMap<>();
++            double stored = StorageUtils.getStoredEnergy(itemStack);
++            double originCost = getDestroyEnergy(itemStack, state.getBlockHardness(world, pos));
++            double cost = AtomicDisassemblerEnergy.breakEnergy(originCost, state, player, world, pos);
++            if (stored < cost) return preview;
++            Object2IntMap<BlockPos> jumps = MekaToolPreview.resumeTargets();
++            if (jumps == null) {
++                Block block = state.getBlock() == Blocks.LIT_REDSTONE_ORE ? Blocks.REDSTONE_ORE : state.getBlock();
++                ItemStack pick = block.getPickBlock(state, hit, world, pos, player);
++                if (!extended) {
++                    boolean ore = false;
++                    for (int id : OreDictionary.getOreIDs(pick)) {
++                        if (GabaAna.veinKind(OreDictionary.getOreName(id)) != null) {
++                            ore = true;
++                            break;
++                        }
++                    }
++                    if (!ore) return preview;
++                }
++                Coord4D start = new Coord4D(pos, world);
++                AtomicDisassemblerSearch.VeinPositions candidates = new AtomicDisassemblerSearch.VeinPositions();
++                candidates.put(pos, 0);
++                AtomicDisassemblerSearch search = GabaAna.mining(player, itemStack, start, () -> {
++                    AtomicDisassemblerSearch traversal = nin$search(player, itemStack, hit, start, extended)
++                            .costs(candidates);
++                    traversal.find(start, state, pick);
++                    return traversal;
++                }, traversal -> candidates.size());
++                jumps = MekaToolPreview.keepSearch(search, candidates);
+@@ -107,4 +131,25 @@
+-            return state.getBlock() == block && (state == startState || nin$blocks.state(state).hasTileEntity == hasTileEntity)
+-                    && BlockInfo.sameVariant(stack, nin$blocks.pick(state, pos))
+-                    && BlockInfo.sameDrop(harvest, nin$blocks.harvest(state, pos)) && nin$blocks.hardness(state, pos) >= 0;
+-        }, (from, chunk, layer, remember) -> MiningSections.rejectsPalette(world, chunk, layer, block, (origin, state) -> state.getBlock() != origin, remember));
++            double remaining = stored - cost;
++            double fullBudget = originCost;
++            double fullOutput = originCost;
++            int mined = 1;
++            for (Object2IntMap.Entry<BlockPos> entry : jumps.object2IntEntrySet()) {
++                BlockPos target = entry.getKey();
++                IBlockState next = state;
++                if (!target.equals(pos)) {
++                    if (!world.getWorldBorder().contains(target)) continue;
++                    next = world.getBlockState(target);
++                    int jump = entry.getIntValue();
++                    double base = getDestroyEnergy(itemStack, next.getBlockHardness(world, target));
++                    double multiplier = ((AtomicDisassemblerSearch.VeinPositions) jumps).multiplier(target, mined, jump);
++                    double nextCost = AtomicDisassemblerEnergy.breakEnergy(base, next, player, world, target) * multiplier;
++                    if (nextCost > remaining) return preview;
++                    remaining -= nextCost;
++                    fullBudget = Math.nextUp(fullBudget + base * multiplier);
++                    fullOutput = Math.max(fullOutput, base);
++                    mined++;
++                }
++                preview.put(target, next);
++            }
++            MekaToolPreview.recordFullBudget(Math.max(fullBudget, fullOutput));
++            return preview;
++        });
+@@ -114,10 +159,57 @@
+-    private Candidate<Placed> nin$inspect(Search<Placed> search, Coord4D coord) {
+-        Chunk chunk = search.inspectionChunk();
+-        IBlockState state;
+-        if (chunk != null) state = chunk.getBlockState(coord.x, coord.y, coord.z);
+-        else {
+-            BlockPos pos = coord.getPos();
+-            if (!world.isBlockLoaded(pos)) return Candidate.skip();
+-            state = world.getBlockState(pos);
+-        }
+-        return state.getBlock() == Blocks.AIR ? Candidate.skip() : nin$blocks.inspect(search, coord, state);
++    private AtomicDisassemblerSearch nin$search(EntityPlayer player, ItemStack tool, RayTraceResult hit, Coord4D start, boolean extended) {
++        int reach = Math.max(1, MekanismTweaks.atomicDisassemblerMiningRange);
++        int count = Math.max(0, MekanismConfig.current().general.disassemblerMiningCount.val() - 1);
++        return new AtomicDisassemblerSearch(player, tool, hit, start, extended, count, reach, null);
++    }
++
++    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "FIELD", target = "Lnet/minecraft/world/World;isRemote:Z", remap = true))
++    private boolean skipNestedVein(boolean isRemote, @Local(argsOnly = true) EntityPlayer player) {
++        return isRemote || Harvest.breaking(player);
++    }
++
++    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getMode(Lnet/minecraft/item/ItemStack;)Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;"))
++    private DisassemblerMode allowExtendedMode(DisassemblerMode mode) {
++        return mode.name().equals("EXTENDED_VEIN") ? DisassemblerMode.VEIN : mode;
++    }
++
++    @WrapOperation(method = "changeMode", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;adjust(I)Ljava/lang/Enum;"))
++    private Enum<?> cycleInRadialOrder(DisassemblerMode mode, int shift, Operation<Enum<?>> original, @Local(argsOnly = true) ItemStack stack) {
++        List<DisassemblerMode> modes = ((ItemAtomicDisassembler) (Object) this).getRadialData(stack).getModes();
++        return modes.get(Math.floorMod(modes.indexOf(mode) + shift, modes.size()));
++    }
++
++    @ModifyExpressionValue(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler;getDestroyEnergy(DF)D"))
++    private double reserveOriginEnergy(double cost, @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) EntityPlayer player, @Local IBlockState state) {
++        return AtomicDisassemblerEnergy.breakEnergy(cost, state, player, player.world, pos);
++    }
++
++    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Ljava/util/stream/Stream;anyMatch(Ljava/util/function/Predicate;)Z"))
++    private boolean allowVeinOrigin(Stream<String> names, Predicate<String> predicate, Operation<Boolean> original,
++                                    @Local(argsOnly = true) EntityPlayer player, @Local(argsOnly = true) ItemStack itemstack) {
++        return MekanismTweaks.enableGabaAna && nin$extended(itemstack) || original.call(names, (Predicate<String>) name -> predicate.test(name)
++                || GabaAna.of(player).disassembler && GabaAna.veinKind(name) != null);
++    }
++
++    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/content/gear/mekatool/ModuleVeinMiningUnit;findPositions(Lnet/minecraft/world/World;Ljava/util/Map;ILit/unimi/dsi/fastutil/objects/Reference2BooleanMap;)Lit/unimi/dsi/fastutil/objects/Object2IntMap;"))
++    private Object2IntMap<BlockPos> findVein(World world, Map<BlockPos, IBlockState> initial, int extendedRange, Reference2BooleanMap<Block> oreTracker,
++                                            Operation<Object2IntMap<BlockPos>> original, @Local(argsOnly = true) EntityPlayer player,
++                                            @Local(argsOnly = true) BlockPos pos, @Local(argsOnly = true) ItemStack itemstack, @Local(ordinal = 1) ItemStack pick,
++                                            @Local IEnergyContainer energy, @Local(ordinal = 1) double energyRequired, @Local RayTraceResult raytrace) {
++        if (!MekanismTweaks.enableGabaAna || !(player instanceof EntityPlayerMP)) return original.call(world, initial, extendedRange, oreTracker);
++        EntityPlayerMP user = (EntityPlayerMP) player;
++        Coord4D start = new Coord4D(pos, world.provider.getDimension());
++        boolean extended = nin$extended(itemstack);
++        Object2IntMap<BlockPos> found = new Object2IntLinkedOpenHashMap<>();
++        found.put(pos, 0);
++        GabaAna.mining(user, itemstack, start, () -> {
++            AtomicDisassemblerHarvest.vein(user, itemstack, energy, energyRequired,
++                    (target, state, hardness) -> AtomicDisassemblerEnergy.breakEnergy(getDestroyEnergy(itemstack, hardness), state, user, world, target),
++                    harvest -> nin$search(user, itemstack, raytrace, start, extended).edges(MiningEffects::link).find(start, initial.get(pos), pick));
++            return Collections.singleton(start);
++        });
++        return found;
++    }
++
++    @Unique
++    private boolean nin$extended(ItemStack tool) {
++        return ((ItemAtomicDisassembler) (Object) this).getMode(tool).name().equals("EXTENDED_VEIN");
+@@ -128,2 +220,2 @@
+-@Mixin(value = ItemAtomicDisassembler.class, remap = false)
+-abstract class AtomicDisassemblerGabaAnaStart {
++@Mixin(value = DisassemblerMode.class, remap = false)
++class AtomicDisassemblerExtendedVeinMode {
+@@ -131,4 +223,7 @@
+-    /** Vein mode starts on any block AtomicDisassemblerGabaAna follows, logs and resource blocks too; Mekanism starts only on ores and wood logs. */
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Ljava/lang/String;startsWith(Ljava/lang/String;)Z"))
+-    private boolean startOnVeinName(String instance, String prefix, Operation<Boolean> original, @Local(argsOnly = true) EntityPlayer player) {
+-        return original.call(instance, prefix) || GabaAna.of(player).disassembler && GabaAna.veinKind(instance) != null;
++    @ModifyExpressionValue(method = "color", at = @At(value = "FIELD", target = "Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;color:Lmekanism/api/EnumColor;"))
++    private EnumColor radialColor(EnumColor color) {
++        DisassemblerMode mode = (DisassemblerMode) (Object) this;
++        if (mode == DisassemblerMode.OFF) return EnumColor.GREY;
++        if (mode == DisassemblerMode.SLOW || mode == DisassemblerMode.FAST || mode == DisassemblerMode.NORMAL) return EnumColor.BRIGHT_GREEN;
++        if (mode == DisassemblerMode.VEIN) return EnumColor.AQUA;
++        return mode.name().equals("EXTENDED_VEIN") ? EnumColor.PINK : color;
+@@ -137,4 +232,19 @@
+-    @WrapOperation(method = "onBlockStartBreak", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$Finder;calc()Ljava/util/Set;"))
+-    private Set<Coord4D> searchAsMiner(Finder instance, Operation<Set<Coord4D>> original, @Local(argsOnly = true) EntityPlayer player) {
+-        AtomicDisassemblerDrops.startVein();
+-        return GabaAna.mining(player, instance.stack, instance.location, () -> original.call(instance));
++    @ModifyReturnValue(method = "sliceName", at = @At("RETURN"))
++    private ITextComponent radialName(ITextComponent name) {
++        DisassemblerMode mode = (DisassemblerMode) (Object) this;
++        EnumColor color = radialColor(mode.color());
++        if (mode == DisassemblerMode.OFF) return MekanismLang.RADIAL_EXCAVATION_SPEED_OFF.translateColored(color);
++        if (mode == DisassemblerMode.NORMAL) return MekanismLang.RADIAL_EXCAVATION_SPEED_NORMAL.translateColored(color);
++        if (mode == DisassemblerMode.SLOW) return MekanismLang.RADIAL_EXCAVATION_SPEED_SLOW.translateColored(color);
++        if (mode == DisassemblerMode.FAST) return MekanismLang.RADIAL_EXCAVATION_SPEED_FAST.translateColored(color);
++        if (mode == DisassemblerMode.VEIN) return MekanismLang.RADIAL_VEIN_NORMAL.translateColored(color);
++        return mode.name().equals("EXTENDED_VEIN") ? MekanismLang.RADIAL_VEIN_EXTENDED.translateColored(color) : name;
++    }
++
++    /** Append the mode before CEu copies the enum values for the mode switch and radial menu. */
++    @ModifyExpressionValue(method = "<clinit>", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;values()[Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;"))
++    private static DisassemblerMode[] addExtendedMode(DisassemblerMode[] modes) {
++        EnumHelper.addEnum(DisassemblerMode.class, "EXTENDED_VEIN", new Class<?>[]{String.class, int.class, BooleanSupplier.class, EnumColor.class, ResourceLocation.class},
++                "extended_vein", DisassemblerMode.VEIN.getEfficiency(), (BooleanSupplier) () -> MekanismTweaks.enableGabaAna && MekanismConfig.current().general.disassemblerVeinMining.val(), EnumColor.PINK,
++                MekanismUtils.getResource(MekanismUtils.ResourceType.GUI_RADIAL, "vein_extended.png"));
++        return DisassemblerMode.values();
+@@ -143 +253,90 @@
+ }
++
++@Mixin(value = DisableableEnumRadialData.class, remap = false)
++abstract class AtomicDisassemblerRadialOrder {
++
++    @ModifyReturnValue(method = "getModes", at = @At("RETURN"))
++    private List<Enum<?>> placeExtendedBetweenVeinAndOff(List<Enum<?>> modes) {
++        int off = modes.indexOf(DisassemblerMode.OFF);
++        if (off < 0 || off + 1 >= modes.size() || !modes.get(off + 1).name().equals("EXTENDED_VEIN")) return modes;
++        modes.add(off, modes.remove(off + 1));
++        return modes;
++    }
++
++    @ModifyReturnValue(method = "index(Ljava/util/List;Ljava/lang/Enum;)I", at = @At("RETURN"))
++    private int indexInRadialOrder(int index, List<?> modes, Enum<?> mode) {
++        return mode instanceof DisassemblerMode ? modes.indexOf(mode) : index;
++    }
++
++}
++
++@Mixin(PlayerInteractionManager.class)
++class PlayerActionAtomicDisassemblerEffects {
++
++    @WrapWithCondition(method = "tryHarvestBlock", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playEvent(Lnet/minecraft/entity/player/EntityPlayer;ILnet/minecraft/util/math/BlockPos;I)V"))
++    private boolean showByEachSettings(World instance, EntityPlayer player, int type, BlockPos pos, int data) {
++        return !MiningEffects.hasExtraBlocks();
++    }
++
++}
++
++@Mixin(value = MekanismUtils.class, remap = false)
++class AtomicDisassemblerNativeVeinEnergy {
++
++    @com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod(method = "veinMineArea")
++    private static void beginArea(IEnergyContainer energyContainer, double energyRequired, World world, BlockPos pos, EntityPlayerMP player,
++                                  ItemStack stack, net.minecraft.item.Item usedTool, Object2IntMap<BlockPos> found,
++                                  MekanismUtils.BlastEnergyFunction blastEnergy, MekanismUtils.VeinEnergyFunction veinEnergy, Operation<Void> original) {
++        if (found.size() > 1) {
++            AtomicDisassemblerDrops.startVein();
++            MiningBlockUpdates.during(world, () -> original.call(energyContainer, energyRequired, world, pos, player, stack, usedTool, found, blastEnergy, veinEnergy));
++        } else original.call(energyContainer, energyRequired, world, pos, player, stack, usedTool, found, blastEnergy, veinEnergy);
++    }
++
++    @ModifyExpressionValue(method = "veinMineArea", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils$BlastEnergyFunction;calc(F)D"))
++    private static double useBlastEnergyForBreakTime(double cost, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) World world,
++                                                    @Local(argsOnly = true) EntityPlayerMP player, @Local(name = "foundPos") BlockPos pos,
++                                                    @Local IBlockState state) {
++        return stack.getItem() instanceof ItemMekaTool ? MekaToolEnergy.breakEnergy(cost, state, player, world, pos) : cost;
++    }
++
++    @ModifyExpressionValue(method = "veinMineArea", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils$VeinEnergyFunction;calc(FILnet/minecraft/block/state/IBlockState;)D"))
++    private static double useEnergyForBreakTime(double cost, @Local(argsOnly = true) ItemStack stack, @Local(argsOnly = true) World world,
++                                                @Local(argsOnly = true) EntityPlayerMP player, @Local(name = "foundPos") BlockPos pos,
++                                                @Local IBlockState state, @Share("additionalMined") LocalIntRef additionalMined) {
++        if (stack.getItem() instanceof ItemMekaTool) {
++            return MekaToolEnergy.veinEnergy(MekanismConfig.current().general.disassemblerMiningCount.val(), additionalMined.get() + 1, 1);
++        }
++        if (!(stack.getItem() instanceof ItemAtomicDisassembler)) return cost;
++        ItemAtomicDisassembler tool = (ItemAtomicDisassembler) stack.getItem();
++        double base = (double) MekanismConfig.current().general.disassemblerEnergyUsage.val() *
++                EnchantmentEffect.disassemblerEfficiency(stack, tool.getMode(stack).getEfficiency());
++        if (state.getBlockHardness(world, pos) == 0) base /= 2;
++        return AtomicDisassemblerEnergy.breakEnergy(base, state, player, world, pos) * AtomicDisassemblerEnergy.veinMultiplier(additionalMined.get() + 2);
++    }
++
++    @WrapOperation(method = "veinMineArea", at = @At(value = "INVOKE", target = "Lnet/minecraft/block/Block;removedByPlayer(Lnet/minecraft/block/state/IBlockState;Lnet/minecraft/world/World;Lnet/minecraft/util/math/BlockPos;Lnet/minecraft/entity/player/EntityPlayer;Z)Z"))
++    private static boolean saveEnergy(Block block, IBlockState state, World world, BlockPos pos, EntityPlayer player, boolean willHarvest,
++                                      Operation<Boolean> original, @Local(argsOnly = true) ItemStack stack,
++                                      @Local(name = "destroyEnergy") LocalDoubleRef cost, @Share("additionalMined") LocalIntRef additionalMined) {
++        boolean removed = MiningBlockUpdates.remove(world, pos, () -> original.call(block, state, world, pos, player, willHarvest));
++        if (removed) {
++            MiningEffects.broken(pos, state);
++            additionalMined.set(additionalMined.get() + 1);
++        }
++        return removed;
++    }
++
++}
++
++@Mixin(value = ForgeHooks.class, remap = false)
++class AtomicDisassemblerBreakPrediction {
++
++    /** The rest of a vein only needs the usual chunk updates after breaking. */
++    @Expression("?.?(?) == null")
++    @ModifyExpressionValue(method = "onBlockBreakEvent", at = @At(value = "MIXINEXTRAS:EXPRESSION", ordinal = 0))
++    private static boolean predictBreak(boolean noTileEntity, @Local(argsOnly = true) EntityPlayerMP player, @Local(argsOnly = true) BlockPos pos) {
++        return noTileEntity && !MiningEffects.extraBlock(player, pos) && !Harvest.breaking(player, pos.getX(), pos.getY(), pos.getZ());
++    }
++
++}

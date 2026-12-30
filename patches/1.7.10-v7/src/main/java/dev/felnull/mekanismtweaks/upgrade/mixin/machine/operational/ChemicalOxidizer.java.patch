@@ -1,0 +1,20 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalOxidizer.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ChemicalOxidizer.java
+@@ -6,3 +6,5 @@
+ import dev.felnull.mekanismtweaks.upgrade.Temp;
++import mekanism.common.IUpgradeManagement;
+ import mekanism.common.tile.TileEntityChemicalOxidizer;
++import mekanism.common.util.MekanismUtils;
+ import org.objectweb.asm.Opcodes;
+@@ -22 +24 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityChemicalOxidizer;operate(Lmekanism/common/recipe/machines/OxidationRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/recipe/RecipeHandler;getItemToGasOutput(Lnet/minecraft/item/ItemStack;ZLjava/util/HashMap;)Lmekanism/api/gas/GasStack;"))
+@@ -37 +39 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityChemicalOxidizer;energyUsage:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/util/MekanismUtils;getEnergyPerTick(Lmekanism/common/IUpgradeManagement;D)D"))
+@@ -42 +44 @@
+-    @Shadow public int ticksRequired;
++    @Shadow public int TICKS_REQUIRED;
+@@ -48 +50 @@
+-        return Temp.limitTicksRequired(ticksRequired, MekanismTweaks.maxOperationsOther);
++        return Temp.limitTicksRequired(MekanismUtils.getTicks((IUpgradeManagement) this, TICKS_REQUIRED), MekanismTweaks.maxOperationsOther);

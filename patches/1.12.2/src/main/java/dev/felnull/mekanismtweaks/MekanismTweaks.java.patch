@@ -1,0 +1,12 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/MekanismTweaks.java
+@@ -263 +263 @@
+-                "Joules per XP with Mending for energy equipment and storages, and with Damage Enchantment for Atomic Disassembler.\n" +
++                "Joules per XP with Mending (half with Apotheosis's Life Mending) for energy equipment and storages, and with Damage Enchantment for Atomic Disassembler.\n" +
+@@ -266 +266 @@
+-                "mB of gas or liquid per XP with Mending for equipment and storages of gas or liquid.\n" +
++                "mB of gas or liquid per XP with Mending (half with Apotheosis's Life Mending) for equipment and storages of gas or liquid.\n" +
+@@ -517,2 +517,3 @@
+         network.registerMessage(Ikistep.AirJumpMessage.class, Ikistep.AirJumpMessage.class, id++, Side.SERVER);
++        network.registerMessage(Ikistep.AirKickParticles.class, Ikistep.AirKickParticles.class, id++, Side.CLIENT);
+         network.registerMessage(ServerSettings.class, ServerSettings.class, id++, Side.CLIENT);

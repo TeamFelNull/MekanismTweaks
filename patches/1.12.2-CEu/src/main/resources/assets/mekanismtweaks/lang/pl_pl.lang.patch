@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/pl_pl.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/pl_pl.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Ustawienia renderowania
++mekanismtweaks.module.fortune_level=Poziom szczęścia
++mekanismtweaks.module.luck_level=Poziom szczęścia w łowieniu
++mekanismtweaks.module.frosting_radius=Promień zamrażania
++mekanismtweaks.module.counter_damage=Obrażenia kontrataku
++mekanismtweaks.module.attack_players=Atakuj graczy
++mekanismtweaks.module.attack_hostile=Atakuj wrogie stworzenia
++mekanismtweaks.module.attack_neutral=Atakuj neutralne stworzenia
++mekanismtweaks.module.attack_friendly=Atakuj przyjazne stworzenia
++mekanismtweaks.module.attack_other=Atakuj inne stworzenia
++mekanismtweaks.module.attack_nonliving=Atakuj inne byty
++mekanismtweaks.module.attack_delay=Odstęp między atakami

@@ -1,0 +1,45 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/UnlimitedBox.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/UnlimitedBox.java
+@@ -4 +3,0 @@
+-import dev.felnull.mekanismtweaks.RequiresMod;
+@@ -6,4 +5 @@
+-import mekanism.common.content.boiler.BoilerUpdateProtocol;
+-import mekanism.common.content.matrix.MatrixUpdateProtocol;
+-import mekanism.common.content.tank.TankUpdateProtocol;
+-import mekanism.generators.common.content.turbine.TurbineUpdateProtocol;
++import mekanism.common.tank.TankUpdateProtocol;
+@@ -13 +9 @@
+-class UnlimitedDynamicTank implements UnlimitedSize {
++public class UnlimitedBox implements UnlimitedSize {
+@@ -21,31 +16,0 @@
+-
+-@Mixin(value = MatrixUpdateProtocol.class, remap = false)
+-class UnlimitedInductionMatrix implements UnlimitedSize {
+-
+-    @Override
+-    public boolean nin$isUnlimited() {
+-        return MekanismTweaks.unlimitInductionMatrix;
+-    }
+-
+-}
+-
+-@Mixin(value = BoilerUpdateProtocol.class, remap = false)
+-class UnlimitedThermoelectricBoiler implements UnlimitedSize {
+-
+-    @Override
+-    public boolean nin$isUnlimited() {
+-        return MekanismTweaks.unlimitThermoelectricBoiler;
+-    }
+-
+-}
+-
+-@RequiresMod("mekanismgenerators")
+-@Mixin(value = TurbineUpdateProtocol.class, remap = false)
+-class UnlimitedIndustrialTurbine implements UnlimitedSize {
+-
+-    @Override
+-    public boolean nin$isUnlimited() {
+-        return MekanismTweaks.unlimitIndustrialTurbine;
+-    }
+-
+-}

@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/es_mx.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/es_mx.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Configuración de renderizado
++mekanismtweaks.module.fortune_level=Nivel de fortuna
++mekanismtweaks.module.luck_level=Nivel de suerte de pesca
++mekanismtweaks.module.frosting_radius=Radio de congelación
++mekanismtweaks.module.counter_damage=Daño de contraataque
++mekanismtweaks.module.attack_players=Atacar jugadores
++mekanismtweaks.module.attack_hostile=Atacar criaturas hostiles
++mekanismtweaks.module.attack_neutral=Atacar criaturas neutrales
++mekanismtweaks.module.attack_friendly=Atacar criaturas amistosas
++mekanismtweaks.module.attack_other=Atacar otras criaturas
++mekanismtweaks.module.attack_nonliving=Atacar otras entidades
++mekanismtweaks.module.attack_delay=Intervalo de ataque

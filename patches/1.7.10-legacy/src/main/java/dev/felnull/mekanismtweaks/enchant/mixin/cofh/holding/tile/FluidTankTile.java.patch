@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/FluidTankTile.java
++++ /dev/null
+@@ -1,49 +0,0 @@
+-package dev.felnull.mekanismtweaks.enchant.mixin.cofh.holding.tile;
+-
+-import dev.felnull.mekanismtweaks.enchant.EnchantmentEffect;
+-import dev.felnull.mekanismtweaks.enchant.Holding;
+-import mekanism.common.Tier.FluidTankTier;
+-import mekanism.common.tile.TileEntityFluidTank;
+-import net.minecraftforge.fluids.FluidTank;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Shadow;
+-import org.spongepowered.asm.mixin.Unique;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.ModifyArg;
+-
+-@Mixin(value = TileEntityFluidTank.class, remap = false)
+-public class FluidTankTile implements Holding.Tile {
+-
+-    @Shadow public FluidTankTier tier;
+-
+-    @Shadow public FluidTank fluidTank;
+-
+-    @Unique private int nin$holding;
+-
+-    @Override
+-    public int nin$getHoldingLevel() {
+-        return nin$holding;
+-    }
+-
+-    @Override
+-    public void nin$setHoldingLevel(int level) {
+-        nin$holding = level;
+-        fluidTank.setCapacity(nin$capacity(tier.storage));
+-    }
+-
+-    @Unique
+-    private int nin$capacity(int storage) {
+-        return EnchantmentEffect.holdingCapacity(storage, nin$holding);
+-    }
+-
+-    @ModifyArg(method = {"upgrade", "handlePacketData"}, at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V"))
+-    private int holdingCapacity(int capacity) {
+-        return nin$capacity(capacity);
+-    }
+-
+-    @ModifyArg(method = "readFromNBT", at = @At(value = "INVOKE", target = "Lnet/minecraftforge/fluids/FluidTank;setCapacity(I)V", remap = false), remap = true)
+-    private int holdingCapacityOnLoad(int capacity) {
+-        return nin$capacity(capacity);
+-    }
+-
+-}

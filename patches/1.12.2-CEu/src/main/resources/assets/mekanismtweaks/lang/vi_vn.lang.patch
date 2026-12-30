@@ -1,0 +1,15 @@
+--- a/src/main/resources/assets/mekanismtweaks/lang/vi_vn.lang
++++ b/src/main/resources/assets/mekanismtweaks/lang/vi_vn.lang
+@@ -4 +4,12 @@
+ mekanismtweaks.config.render=Cài đặt kết xuất
++mekanismtweaks.module.fortune_level=Cấp gia tài
++mekanismtweaks.module.luck_level=Cấp may mắn câu cá
++mekanismtweaks.module.frosting_radius=Bán kính đóng băng
++mekanismtweaks.module.counter_damage=Sát thương phản đòn
++mekanismtweaks.module.attack_players=Tấn công người chơi
++mekanismtweaks.module.attack_hostile=Tấn công sinh vật thù địch
++mekanismtweaks.module.attack_neutral=Tấn công sinh vật trung lập
++mekanismtweaks.module.attack_friendly=Tấn công sinh vật thân thiện
++mekanismtweaks.module.attack_other=Tấn công sinh vật khác
++mekanismtweaks.module.attack_nonliving=Tấn công các thực thể khác
++mekanismtweaks.module.attack_delay=Khoảng thời gian tấn công

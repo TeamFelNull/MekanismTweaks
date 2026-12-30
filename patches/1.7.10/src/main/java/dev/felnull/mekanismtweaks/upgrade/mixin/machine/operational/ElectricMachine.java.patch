@@ -1,0 +1,14 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ElectricMachine.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/upgrade/mixin/machine/operational/ElectricMachine.java
+@@ -7 +7 @@
+-import mekanism.common.tile.prefab.TileEntityElectricMachine;
++import mekanism.common.tile.TileEntityElectricMachine;
+@@ -21 +21 @@
+-    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/prefab/TileEntityElectricMachine;operate(Lmekanism/common/recipe/machines/BasicMachineRecipe;)V"))
++    @Inject(method = "onUpdate", at = @At(value = "INVOKE", target = "Lmekanism/common/tile/TileEntityElectricMachine;operate(Lmekanism/common/recipe/machines/BasicMachineRecipe;)V"))
+@@ -31 +31 @@
+-    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityElectricMachine;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
++    @Redirect(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityElectricMachine;operatingTicks:I", opcode = Opcodes.PUTFIELD, ordinal = 1))
+@@ -36 +36 @@
+-    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/prefab/TileEntityElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))
++    @ModifyExpressionValue(method = "onUpdate", at = @At(value = "FIELD", target = "Lmekanism/common/tile/TileEntityElectricMachine;energyPerTick:D", opcode = Opcodes.GETFIELD))

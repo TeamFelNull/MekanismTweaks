@@ -1,0 +1,19 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestTile.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/cofh/holding/tile/PersonalChestTile.java
+@@ -7 +6,0 @@
+-import mekanism.common.tile.prefab.TileEntityContainerBlock;
+@@ -11,2 +10,3 @@
+ 
++import java.util.Arrays;
+ import java.util.stream.IntStream;
+@@ -29,3 +29,4 @@
+-        TileEntityContainerBlock tile = (TileEntityContainerBlock) (Object) this;
+-        tile.inventory = Holding.resize(tile.inventory, 54 * EnchantmentEffect.holdingPages(level));
+-        nin$slots = IntStream.range(0, tile.inventory.size()).toArray();
++        TileEntityPersonalChest tile = (TileEntityPersonalChest) (Object) this;
++        int size = 54 * EnchantmentEffect.holdingPages(level);
++        if (tile.inventory.length != size) tile.inventory = Arrays.copyOf(tile.inventory, size);
++        nin$slots = IntStream.range(0, size).toArray();
+@@ -34 +35 @@
+-    @ModifyReturnValue(method = "getSlotsForFace", at = @At("RETURN"), remap = true)
++    @ModifyReturnValue(method = "getAccessibleSlotsFromSide", at = @At("RETURN"), remap = true)

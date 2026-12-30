@@ -1,0 +1,52 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/ChunkBlockUpdates.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/misc/mixin/ChunkBlockUpdates.java
+@@ -3,2 +2,0 @@
+-import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+-import net.minecraft.server.management.PlayerChunkMapEntry;
+@@ -14 +12,4 @@
+-@Mixin(PlayerChunkMapEntry.class)
++import java.util.Arrays;
++import java.util.BitSet;
++
++@Mixin(targets = "net.minecraft.server.management.PlayerManager$PlayerInstance")
+@@ -17 +18,2 @@
+-    @Shadow private int changes;
++    @Shadow private int numberOfTilesToUpdate;
++    @Shadow private short[] locationOfBlockChange;
+@@ -19 +21 @@
+-    @Unique private boolean nin$sectionPacket;
++    @Unique private BitSet nin$changedPositions;
+@@ -21,5 +23,15 @@
+-    /** Once a section packet will be sent, its section mask is all further changes need to update. */
+-    @Inject(method = "blockChanged", at = @At(value = "FIELD", target = "Lnet/minecraft/server/management/PlayerChunkMapEntry;changedSectionFilter:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER), cancellable = true)
+-    private void keepOnlySections(int x, int y, int z, CallbackInfo ci) {
+-        if (!nin$sectionPacket && changes < Math.max(2, ForgeModContainer.clumpingThreshold)) return;
+-        nin$sectionPacket = true;
++    /** The legacy section packet still needs the changed positions for tile updates. */
++    @Inject(method = "flagChunkForUpdate", at = @At(value = "FIELD", target = "Lnet/minecraft/server/management/PlayerManager$PlayerInstance;flagsYAreasToUpdate:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER), cancellable = true)
++    private void rememberBulkPosition(int x, int y, int z, CallbackInfo ci) {
++        if (nin$changedPositions == null) {
++            if (numberOfTilesToUpdate < ForgeModContainer.clumpingThreshold) return;
++            nin$changedPositions = new BitSet();
++            for (int i = 0; i < numberOfTilesToUpdate; i++) nin$changedPositions.set(Short.toUnsignedInt(locationOfBlockChange[i]));
++        }
++        int position = Short.toUnsignedInt((short) ((x << 12) | (z << 8) | y));
++        if (!nin$changedPositions.get(position)) {
++            if (numberOfTilesToUpdate == locationOfBlockChange.length)
++                locationOfBlockChange = Arrays.copyOf(locationOfBlockChange, numberOfTilesToUpdate * 2);
++            nin$changedPositions.set(position);
++            locationOfBlockChange[numberOfTilesToUpdate++] = (short) position;
++        }
+@@ -29,9 +41,3 @@
+-    /** Keep the chosen packet if the Forge threshold changes before the pending update is sent. */
+-    @ModifyExpressionValue(method = "update", at = @At(value = "FIELD", target = "Lnet/minecraftforge/common/ForgeModContainer;clumpingThreshold:I", opcode = Opcodes.GETSTATIC, remap = false))
+-    private int keepSectionPacket(int threshold) {
+-        return nin$sectionPacket ? Math.min(threshold, changes) : threshold;
+-    }
+-
+-    @Inject(method = "update", at = @At(value = "FIELD", target = "Lnet/minecraft/server/management/PlayerChunkMapEntry;changes:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
+-    private void clearSectionPacket(CallbackInfo ci) {
+-        nin$sectionPacket = false;
++    @Inject(method = "sendChunkUpdate", at = @At(value = "FIELD", target = "Lnet/minecraft/server/management/PlayerManager$PlayerInstance;numberOfTilesToUpdate:I", opcode = Opcodes.PUTFIELD, shift = At.Shift.AFTER))
++    private void clearBulkPositions(CallbackInfo ci) {
++        nin$changedPositions = null;

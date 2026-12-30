@@ -1,0 +1,98 @@
+--- a/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassembler.java
++++ b/src/main/java/dev/felnull/mekanismtweaks/enchant/mixin/equipment/AtomicDisassembler.java
+@@ -3,2 +3,3 @@
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
++import com.llamalad7.mixinextras.injector.ModifyReturnValue;
+ import com.llamalad7.mixinextras.sugar.Local;
+@@ -8,3 +8,0 @@
+-import mekanism.api.energy.IEnergizedItem;
+-import mekanism.common.config.MekanismConfig;
+-import mekanism.common.item.ItemAtomicDisassembler.Mode;
+@@ -11,2 +9,5 @@
+ import mekanism.common.item.ItemAtomicDisassembler;
++import mekanism.common.item.ItemAtomicDisassembler.DisassemblerMode;
++import net.minecraft.enchantment.EnchantmentHelper;
++import net.minecraft.entity.EnumCreatureAttribute;
+ import net.minecraft.entity.player.EntityPlayer;
+@@ -14 +15,2 @@
+-import net.minecraft.util.EnumHand;
++import net.minecraft.util.text.ITextComponent;
++import net.minecraft.util.text.TextComponentString;
+@@ -17,2 +19,3 @@
+ import org.spongepowered.asm.mixin.Mixin;
++import org.spongepowered.asm.mixin.Unique;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -19,2 +22,4 @@
+ import org.spongepowered.asm.mixin.injection.ModifyArg;
++
++import java.util.function.Supplier;
+ 
+@@ -24,5 +29,6 @@
+-    @ModifyExpressionValue(method = "getDestroySpeed", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$Mode;getEfficiency()I", remap = false), remap = true)
+-    private int enchantedSpeed(int efficiency, @Local(argsOnly = true) ItemStack itemstack) {
+-        double rate = MekanismConfig.current().general.disassemblerEnergyUsage.val();
+-        double stored = ((IEnergizedItem) this).getEnergy(itemstack);
+-        return (int) MiningPower.available(EnchantmentEffect.disassemblerEfficiency(itemstack, efficiency), rate, stored);
++    @ModifyReturnValue(method = "getDestroySpeed", at = @At(value = "RETURN", ordinal = 1), remap = true)
++    private float partialChargeSpeed(float speed, @Local(argsOnly = true) ItemStack stack,
++                                     @Local(name = "energyRequired") double energyRequired, @Local(name = "energyAvailable") double energyAvailable) {
++        ItemAtomicDisassembler tool = (ItemAtomicDisassembler) (Object) this;
++        int configured = EnchantmentEffect.disassemblerEfficiency(stack, tool.getMode(stack).getEfficiency());
++        return (float) MiningPower.availableForCost(configured, energyRequired, energyAvailable);
+@@ -31 +37,6 @@
+-    @ModifyExpressionValue(method = "getDestroyEnergy", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$Mode;getEfficiency()I"))
++    @ModifyReturnValue(method = "getDestroySpeed", at = @At(value = "RETURN", ordinal = 2), remap = true)
++    private float enchantedSpeed(float speed, @Local(argsOnly = true) ItemStack stack) {
++        return EnchantmentEffect.disassemblerEfficiency(stack, (int) speed);
++    }
++
++    @ModifyExpressionValue(method = "getDestroyEnergy(Lnet/minecraft/item/ItemStack;)D", at = @At(value = "INVOKE", target = "Lmekanism/common/item/ItemAtomicDisassembler$DisassemblerMode;getEfficiency()I"))
+@@ -36,8 +47,11 @@
+-    @ModifyArg(method = "onItemRightClick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/text/TextComponentString;<init>(Ljava/lang/String;)V"), remap = true)
+-    private String showEnchantedEfficiency(String msg, @Local(argsOnly = true) EntityPlayer entityplayer, @Local(argsOnly = true) EnumHand hand, @Local Mode mode) {
+-        ItemStack stack = entityplayer.getHeldItem(hand);
+-        int efficiency = mode.getEfficiency();
+-        String formula = EnchantmentEffect.disassemblerEfficiencyFormula(stack, efficiency);
+-        String original = EnumColor.AQUA + " (" + efficiency + ")";
+-        if (formula == null || !msg.endsWith(original)) return msg;
+-        return msg.substring(0, msg.length() - original.length()) + EnumColor.AQUA + " (" + formula + EnumColor.AQUA + ")";
++    @ModifyArg(method = "changeMode", at = @At(value = "INVOKE", target = "Lmekanism/common/item/interfaces/IModeItem$DisplayChange;sendMessage(Lnet/minecraft/entity/player/EntityPlayer;Ljava/util/function/Supplier;)V"))
++    private Supplier<ITextComponent> showEnchantedEfficiency(Supplier<ITextComponent> message, @Local(argsOnly = true) ItemStack stack, @Local(ordinal = 1) DisassemblerMode newMode) {
++        return () -> {
++            ITextComponent originalMessage = message.get();
++            String msg = originalMessage.getUnformattedComponentText();
++            int efficiency = newMode.getEfficiency();
++            String formula = EnchantmentEffect.disassemblerEfficiencyFormula(stack, efficiency);
++            String original = EnumColor.AQUA + " (" + efficiency + ")";
++            if (formula == null || !msg.endsWith(original)) return originalMessage;
++            return new TextComponentString(msg.substring(0, msg.length() - original.length()) + " " + formula);
++        };
+@@ -48 +62,11 @@
+-    private Object showEnchantedEfficiencyInTooltip(Object e, @Local(argsOnly = true) ItemStack itemstack, @Local Mode mode) {
++    private Object showEnchantedEfficiencyInTooltip(Object e, @Local(argsOnly = true) ItemStack stack, @Local DisassemblerMode mode) {
++        return nin$efficiencyLine(e, stack, mode);
++    }
++
++    @ModifyArg(method = "addHUDStrings", at = @At(value = "INVOKE", target = "Ljava/util/List;add(Ljava/lang/Object;)Z", ordinal = 1))
++    private Object showEnchantedEfficiencyInHud(Object e, @Local(argsOnly = true) ItemStack stack, @Local DisassemblerMode mode) {
++        return nin$efficiencyLine(e, stack, mode);
++    }
++
++    @Unique
++    private static Object nin$efficiencyLine(Object e, ItemStack stack, DisassemblerMode mode) {
+@@ -50 +74 @@
+-        String formula = EnchantmentEffect.disassemblerEfficiencyFormula(itemstack, efficiency);
++        String formula = EnchantmentEffect.disassemblerEfficiencyFormula(stack, efficiency);
+@@ -57 +81,12 @@
+ }
++
++/** CEu's hit is the attack damage alone, the Meka-Tool's too. Attacks, tooltips and other mods all ask here what the enchantments add to it. */
++@Mixin(EnchantmentHelper.class)
++class AtomicDisassemblerMelee {
++
++    @ModifyReturnValue(method = "getModifierForCreature", at = @At("RETURN"))
++    private static float enchantedDamage(float modifier, ItemStack stack, EnumCreatureAttribute creatureAttribute) {
++        return EnchantmentEffect.toolMeleeBonus(stack, creatureAttribute, modifier);
++    }
++
++}
