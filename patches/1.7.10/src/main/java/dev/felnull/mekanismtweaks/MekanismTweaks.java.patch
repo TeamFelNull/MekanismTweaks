@@ -18,7 +18,12 @@
 +import cpw.mods.fml.relauncher.IFMLLoadingPlugin;
 +import cpw.mods.fml.relauncher.Side;
  import dev.felnull.mekanismtweaks.misc.AdditionalBlockTags;
-@@ -13,14 +27,0 @@
+@@ -10,2 +25,4 @@
+ import dev.felnull.mekanismtweaks.module.Magnet;
++import io.github.tox1cozz.mixinbooterlegacy.ILateMixinLoader;
++import io.github.tox1cozz.mixinbooterlegacy.LateMixin;
+ import net.minecraft.entity.player.EntityPlayerMP;
+@@ -13,14 +29,0 @@
 -import net.minecraftforge.fml.client.event.ConfigChangedEvent;
 -import net.minecraftforge.fml.common.FMLCommonHandler;
 -import net.minecraftforge.fml.common.Mod;
@@ -33,16 +38,25 @@
 -import net.minecraftforge.fml.common.network.simpleimpl.SimpleNetworkWrapper;
 -import net.minecraftforge.fml.relauncher.IFMLLoadingPlugin;
 -import net.minecraftforge.fml.relauncher.Side;
-@@ -33,2 +34 @@
+@@ -30,2 +33,4 @@
+ import java.util.Arrays;
++import java.util.Collections;
++import java.util.List;
+ import java.util.Map;
+@@ -33,2 +38,2 @@
 -@Mod(modid = "mekanismtweaks", dependencies = "required-after:mixinbooter;required-before:mekanism", guiFactory = "dev.felnull.mekanismtweaks.ConfigGuiFactory")
 -@Mod.EventBusSubscriber
++@LateMixin
 +@Mod(modid = "mekanismtweaks", dependencies = "required-after:unimixins;required-before:Mekanism", guiFactory = "dev.felnull.mekanismtweaks.ConfigGuiFactory")
-@@ -101,2 +101,4 @@
+@@ -36 +41 @@
+-public class MekanismTweaks implements IFMLLoadingPlugin {
++public class MekanismTweaks implements IFMLLoadingPlugin, ILateMixinLoader {
+@@ -101,2 +106,4 @@
      public static int atomicDisassemblerNeighborRange;
 +    public static int atomicDisassemblerMiningCount;
 +    public static int atomicDisassemblerMiningRange;
      public static boolean atomicDisassemblerUnifiedVeinCalc;
-@@ -149,4 +151,11 @@
+@@ -149,4 +156,11 @@
          loadConfig(); // Before the mixin plugin reads each category's Enable setting.
      }
  
@@ -54,24 +68,24 @@
 +    }
 +
      @SubscribeEvent
-@@ -153,2 +162,2 @@
+@@ -153,2 +167,2 @@
 -    public static void reloadConfig(ConfigChangedEvent.OnConfigChangedEvent event) {
 -        if (!event.getModID().equals("mekanismtweaks")) return;
 +    public void reloadConfig(ConfigChangedEvent.OnConfigChangedEvent event) {
 +        if (!event.modID.equals("mekanismtweaks")) return;
-@@ -242 +251 @@
+@@ -242 +256 @@
 -                "Allow sword enchantments on Atomic Disassembler, except Sweeping Edge.");
 +                "Allow sword enchantments on Atomic Disassembler.");
-@@ -261 +270 @@
+@@ -261 +275 @@
 -                "Mending recharges energy, gas and fluid from experience.");
 +                "Et Futurum Requiem's Mending recharges energy, gas and fluid from experience.");
-@@ -264 +273 @@
+@@ -264 +278 @@
 -                        "Vanilla Mending repairs 2 durability per XP; 400 is two blocks with Atomic Disassembler in Normal mode.");
 +                        "Mending repairs 2 durability per XP; 400 is two blocks with Atomic Disassembler in Normal mode.");
-@@ -267 +276 @@
+@@ -267 +281 @@
 -                        "Vanilla Mending repairs 2 durability per XP; 10 is ten ticks of Flamethrower, Jetpack or Scuba Tank, and a full Hohlraum.");
 +                        "Mending repairs 2 durability per XP; 10 is ten ticks of Flamethrower, Jetpack or Scuba Tank, and a full Hohlraum.");
-@@ -358,2 +367,6 @@
+@@ -358,2 +372,6 @@
 -                        "0 checks the 6 faces, as in Mekanism. Always nearest first prioritizing the facing direction.\n" +
 -                        "The maximum blocks per vein and the reach of vein mining are set by general/DisassemblerMiningCount and general/DisassemblerMiningRange in mekanism.cfg.");
 +                        "0 checks the 6 faces, as in Mekanism. Always nearest first prioritizing the facing direction.");
@@ -80,22 +94,31 @@
 +        atomicDisassemblerMiningRange = config.getInt("AtomicDisassemblerMiningRange", category, 10, 1, Integer.MAX_VALUE,
 +                "How far from the origin Atomic Disassembler can form veins.\n" +
 +                        "Incidentally, Extended Vein has been backported, as in Mekanism 1.12.2.");
-@@ -371 +384 @@
+@@ -371 +389 @@
 -                        "Extended mode additionally chains blocks with matching Ore Dictionary entries of any type, matching drops and full-block status, or matching sounds and hardness between related classes, yet nonetheless isolates veins for blocks with tile entities, unobtainable blocks like farmland and Twilight Forest magic log cores, and special harvests like grass blocks and tall grasses when using Silk Touch/shears.\n" +
 +                        "Extended mode also compares Ore Dictionary entries, drops, sounds, hardness and related block classes, while isolating different harvests.\n" +
-@@ -392 +405 @@
+@@ -392 +410 @@
 -                        "Also extends hardened clay recipes in Mekanism and GregTech CEu to accept all colors.");
 +                        "Also extends Mekanism's hardened clay recipe to accept all colors.");
-@@ -517,2 +530,3 @@
+@@ -517,2 +535,3 @@
          network.registerMessage(Ikistep.AirJumpMessage.class, Ikistep.AirJumpMessage.class, id++, Side.SERVER);
 +        network.registerMessage(Ikistep.AirKickParticles.class, Ikistep.AirKickParticles.class, id++, Side.CLIENT);
          network.registerMessage(ServerSettings.class, ServerSettings.class, id++, Side.CLIENT);
-@@ -531 +545 @@
+@@ -531 +550 @@
 -    public static void sendServerSettings(PlayerEvent.PlayerLoggedInEvent event) {
 +    public void sendServerSettings(PlayerEvent.PlayerLoggedInEvent event) {
-@@ -536 +550 @@
+@@ -536 +555 @@
 -    public static void forgetServerSettings(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
 +    public void forgetServerSettings(FMLNetworkEvent.ClientDisconnectionFromServerEvent event) {
-@@ -542 +556 @@
+@@ -542 +561 @@
 -    public static void moveMagnet(TickEvent.PlayerTickEvent event) {
 +    public void moveMagnet(TickEvent.PlayerTickEvent event) {
+@@ -548,2 +567,8 @@
+      */
++    @Override
++    public List<String> getMixinConfigs() {
++        return Variant.selected ? Arrays.asList("mekanismtweaks.upgrade.mixins.json", "mekanismtweaks.module.mixins.json", "mekanismtweaks.enchant.mixins.json",
++                "mekanismtweaks.misc.mixins.json", "mekanismtweaks.render.mixins.json", "mekanismtweaks.bugfix.mixins.json") : Collections.emptyList();
++    }
++
+     @Override

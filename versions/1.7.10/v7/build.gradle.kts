@@ -22,10 +22,9 @@ extra["mekanismSourceRevision"] = "1a6a2e953085ebff43ff51a196657c7832f84746"
 apply(from = "mekanism-source.gradle")
 apply(from = "../../../compose.gradle")
 
-// A Mixin config for each category (upgrade.mixin and the others), as in 1.12.2, not GTNHGradle's one mixins.<modid>.json,
-// which it would also write empty where it is missing.
+// MixinBooterLegacy registers these after Forge has added mod jars to the classloader.
 tasks.named<Jar>("jar") {
-    manifest.attributes["MixinConfigs"] = listOf("upgrade", "module", "enchant", "misc", "render", "bugfix").joinToString(",") { "mekanismtweaks.$it.mixins.json" }
+    manifest.attributes.remove("MixinConfigs")
 }
 tasks.named("generateAssets") {
     enabled = false

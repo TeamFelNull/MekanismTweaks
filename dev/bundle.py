@@ -144,6 +144,10 @@ def main():
         with zipfile.ZipFile(jar) as z:
             own = manifest(z.read('META-INF/MANIFEST.MF').decode('utf-8'))
             own_configs = own.pop('MixinConfigs', '').split(',')
+            if own_configs == ['']:
+                # MixinBooterLegacy discovers these through ILateMixinLoader, not the manifest.
+                own_configs = sorted(entry for entry in z.namelist()
+                                     if '/' not in entry and entry.startswith(f'{mod_id}.') and entry.endswith('.mixins.json'))
             if attributes is None: attributes = own
             elif own != attributes: problems.append(f'{name}: its manifest differs from the others: {own}')
             renamed = {c.encode('utf-8'): rename(c).encode('utf-8') for c in own_configs}
@@ -224,7 +228,10 @@ def main():
     files.update({entry: (data, []) for entry, data in shared.items()})
     listed = [(name.lower(), pattern) for name, _, pattern in variants] + [(fallback.lower(), '')] # An empty pattern matches any Mekanism.
     files['META-INF/mekanismtweaks/variants.txt'] = (''.join(f'{package}\t{pattern}\n' for package, pattern in listed).encode('utf-8'), [])
-    attributes['MixinConfigs'] = ','.join(configs)
+    if minecraft == '1.7.10':
+        attributes.pop('MixinConfigs', None)
+    else:
+        attributes['MixinConfigs'] = ','.join(configs)
     with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
         z.writestr(zipfile.ZipInfo('META-INF/MANIFEST.MF', DATE), manifest_text(attributes), zipfile.ZIP_DEFLATED)
         for entry in sorted(files): z.writestr(zipfile.ZipInfo(entry, DATE), files[entry][0], zipfile.ZIP_DEFLATED)

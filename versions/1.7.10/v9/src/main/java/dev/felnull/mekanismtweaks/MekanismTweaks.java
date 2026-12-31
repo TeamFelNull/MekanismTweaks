@@ -23,17 +23,22 @@ import dev.felnull.mekanismtweaks.misc.GabaAna;
 import dev.felnull.mekanismtweaks.misc.Ikistep;
 import dev.felnull.mekanismtweaks.misc.PickBlockMessage;
 import dev.felnull.mekanismtweaks.module.Magnet;
+import io.github.tox1cozz.mixinbooterlegacy.ILateMixinLoader;
+import io.github.tox1cozz.mixinbooterlegacy.LateMixin;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.launchwrapper.Launch;
 
 import javax.annotation.Nullable;
 import java.io.File;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
+@LateMixin
 @Mod(modid = "mekanismtweaks", dependencies = "required-after:unimixins;required-before:Mekanism", guiFactory = "dev.felnull.mekanismtweaks.ConfigGuiFactory")
 @IFMLLoadingPlugin.Name("mekanismtweaks")
-public class MekanismTweaks implements IFMLLoadingPlugin {
+public class MekanismTweaks implements IFMLLoadingPlugin, ILateMixinLoader {
 
     /**
      * Config
@@ -560,6 +565,12 @@ public class MekanismTweaks implements IFMLLoadingPlugin {
     /**
      * CoreMod
      */
+    @Override
+    public List<String> getMixinConfigs() {
+        return Variant.selected ? Arrays.asList("mekanismtweaks.upgrade.mixins.json", "mekanismtweaks.module.mixins.json", "mekanismtweaks.enchant.mixins.json",
+                "mekanismtweaks.misc.mixins.json", "mekanismtweaks.render.mixins.json", "mekanismtweaks.bugfix.mixins.json") : Collections.emptyList();
+    }
+
     @Override
     public String[] getASMTransformerClass() {
         return new String[0];
